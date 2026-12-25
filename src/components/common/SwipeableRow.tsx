@@ -93,7 +93,10 @@ export function SwipeableRow({
   };
 
   return (
-    <div className={`relative overflow-hidden select-none ${roundedClassName} ${className}`}>
+    <div
+      data-no-page-swipe="true"
+      className={`relative overflow-hidden select-none ${roundedClassName} ${className}`}
+    >
       {/* Left Action Tray (revealed on swipe right) */}
       {leftActions.length > 0 && (
         <div className="absolute inset-y-0 left-0 flex items-stretch z-0">

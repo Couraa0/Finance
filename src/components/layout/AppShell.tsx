@@ -1,16 +1,14 @@
-import { type ReactNode } from 'react';
+import { useRef, type ReactNode, type TouchEvent } from 'react';
 import { motion } from 'framer-motion';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
-  Camera,
   Home,
   ListOrdered,
   Lock,
   Plus,
   Settings,
-  Sparkles,
   Target,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
@@ -20,9 +18,10 @@ import { resolveProfileAvatar } from '@/lib/avatars';
 interface AppShellProps {
   children: ReactNode;
   onQuickAdd: () => void;
-  onOpenCamera: () => void;
   onRefresh?: () => Promise<unknown> | void;
 }
+
+const TAB_ROUTES = ['/', '/reports', '/goals', '/transactions', '/settings'] as const;
 
 const PAGE_TITLES: Record<string, string> = {
   '/transactions': 'Riwayat Transaksi',
@@ -46,27 +45,159 @@ function getGreeting(): string {
   return 'Selamat Malam,';
 }
 
-export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppShellProps) {
+function shouldIgnorePageSwipe(target: EventTarget | null): boolean {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body && node !== document.documentElement) {
+    const tag = node.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable) {
+      return true;
+    }
+    if (
+      node.dataset.noPageSwipe === 'true' ||
+      node.getAttribute('role') === 'dialog'
+    ) {
+      return true;
+    }
+    const style = window.getComputedStyle(node);
+    const overflowX = style.overflowX;
+    if (
+      (overflowX === 'auto' || overflowX === 'scroll') &&
+      node.scrollWidth > node.clientWidth + 4
+    ) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function getTabIndex(pathname: string): number {
+  if (pathname === '/') return 0;
+  if (pathname.startsWith('/reports')) return 1;
+  if (pathname.startsWith('/goals')) return 2;
+  if (pathname.startsWith('/transactions')) return 3;
+  if (pathname.startsWith('/settings')) return 4;
+  return -1;
+}
+
+export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { profile, user, lockNow } = useFinanceAuth();
 
   const isHome = pathname === '/';
   const isSettingsSubpage = pathname.startsWith('/settings/');
+  const isSettingsTab = pathname === '/settings' || isSettingsSubpage;
   const backTarget = isSettingsSubpage ? '/settings' : '/';
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Pengguna';
   const shortName = displayName.split(' ')[0];
   const avatar = resolveProfileAvatar(profile?.avatar_color);
 
+  // Horizontal swipe-to-switch-page state
+  const swipeStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const swipeOffsetRef = useRef(0);
+  const swipeDirRef = useRef<'none' | 'horizontal' | 'vertical'>('none');
+  const swipeLayerRef = useRef<HTMLDivElement>(null);
+  const lastDirectionRef = useRef(0);
+
+  const activeTabIdx = getTabIndex(pathname);
+
+  const applySwipeTransform = (px: number, animate: boolean) => {
+    const el = swipeLayerRef.current;
+    if (!el) return;
+    el.style.transition = animate ? 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    el.style.transform = px === 0 ? '' : `translate3d(${px}px, 0, 0)`;
+  };
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (isSettingsSubpage || activeTabIdx < 0) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (shouldIgnorePageSwipe(e.target)) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    if (!t) return;
+    swipeStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+    swipeOffsetRef.current = 0;
+    swipeDirRef.current = 'none';
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    if (!start) return;
+    const t = e.touches[0];
+    if (!t) return;
+
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+
+    if (swipeDirRef.current === 'none') {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        swipeDirRef.current = 'vertical';
+        return;
+      }
+      swipeDirRef.current = 'horizontal';
+    }
+
+    if (swipeDirRef.current !== 'horizontal') return;
+
+    // Slight resistance at the first and last tab edges
+    const atLeftEdge = activeTabIdx === 0 && dx > 0;
+    const atRightEdge = activeTabIdx === TAB_ROUTES.length - 1 && dx < 0;
+    const damped = atLeftEdge || atRightEdge ? dx * 0.18 : Math.max(-72, Math.min(72, dx * 0.36));
+    swipeOffsetRef.current = dx;
+    applySwipeTransform(damped, false);
+  };
+
+  const handleTouchEnd = () => {
+    const start = swipeStartRef.current;
+    const dx = swipeOffsetRef.current;
+    const dir = swipeDirRef.current;
+    swipeStartRef.current = null;
+    swipeOffsetRef.current = 0;
+    swipeDirRef.current = 'none';
+
+    if (!start || dir !== 'horizontal') {
+      applySwipeTransform(0, true);
+      return;
+    }
+
+    const elapsed = Math.max(1, Date.now() - start.time);
+    const velocity = Math.abs(dx) / elapsed;
+    const passed = Math.abs(dx) > 58 || (Math.abs(dx) > 34 && velocity > 0.35);
+
+    if (passed && dx < 0 && activeTabIdx < TAB_ROUTES.length - 1) {
+      lastDirectionRef.current = 1;
+      applySwipeTransform(0, true);
+      window.scrollTo({ top: 0 });
+      navigate(TAB_ROUTES[activeTabIdx + 1]);
+      return;
+    }
+
+    if (passed && dx > 0 && activeTabIdx > 0) {
+      lastDirectionRef.current = -1;
+      applySwipeTransform(0, true);
+      window.scrollTo({ top: 0 });
+      navigate(TAB_ROUTES[activeTabIdx - 1]);
+      return;
+    }
+
+    applySwipeTransform(0, true);
+  };
+
   return (
-    <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col">
-      {/* Stylish Floating Header Pill */}
+    <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col overflow-x-clip">
+      {/* Stylish Floating Header Pill (Settings button removed — now in bottom dock) */}
       <header className="sticky top-0 z-30 px-3 pt-safe pt-2 pb-1 no-print">
         <div className="finora-top-pill max-w-md mx-auto rounded-full backdrop-blur-xl px-3 py-1.5 flex items-center justify-between gap-2">
           {isHome ? (
             <div className="flex items-center gap-2.5 min-w-0 pl-0.5">
               <Link
-                to="/settings"
+                to="/settings/profile"
                 title="Profil & Avatar"
                 className="w-9 h-9 rounded-full overflow-hidden border-2 border-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform bg-sky-50"
               >
@@ -108,16 +239,6 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
           )}
 
           <div className="flex items-center gap-1.5 shrink-0 pr-0.5">
-            {!pathname.startsWith('/settings') && (
-              <Link
-                to="/settings"
-                title="Pengaturan"
-                aria-label="Buka Pengaturan"
-                className="w-8 h-8 rounded-full bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/70 flex items-center justify-center transition-colors"
-              >
-                <Settings size={15} />
-              </Link>
-            )}
             <motion.button
               whileTap={{ scale: 0.92 }}
               type="button"
@@ -130,8 +251,8 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
             </motion.button>
             {!isHome && (
               <Link
-                to="/settings"
-                title="Profil & Pengaturan"
+                to="/settings/profile"
+                title="Profil & Avatar"
                 className="w-8 h-8 rounded-full overflow-hidden border-2 border-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform bg-sky-50"
               >
                 <img
@@ -145,42 +266,83 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
         </div>
       </header>
 
-      {/* Main Content with Native-Feel Pull-to-Refresh */}
-      {onRefresh ? (
-        <PullToRefresh onRefresh={onRefresh}>
-          <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">{children}</main>
-        </PullToRefresh>
-      ) : (
-        <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">{children}</main>
-      )}
-
-      {/* Floating Live Camera FAB (Bottom-Right above Bottom Dock) */}
-      <div className="fixed bottom-[86px] inset-x-0 z-30 pointer-events-none no-print">
-        <div className="max-w-md mx-auto px-4 flex justify-end">
-          <motion.button
-            whileHover={{ scale: 1.06, y: -2 }}
-            whileTap={{ scale: 0.92 }}
-            type="button"
-            onClick={onOpenCamera}
-            title="Scan Foto Struk"
-            aria-label="Buka Kamera Struk"
-            className="pointer-events-auto finora-cta-btn w-12 h-12 rounded-2xl text-white ring-4 ring-white flex items-center justify-center shadow-xl"
-          >
-            <Camera size={21} strokeWidth={2.3} />
-          </motion.button>
+      {/* Main Content with Pull-to-Refresh + Seamless Horizontal Page Swipe */}
+      <div
+        className="flex-1 flex flex-col"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          swipeStartRef.current = null;
+          swipeDirRef.current = 'none';
+          applySwipeTransform(0, true);
+        }}
+      >
+        <div ref={swipeLayerRef} className="flex-1 flex flex-col">
+          {onRefresh ? (
+            <PullToRefresh onRefresh={onRefresh}>
+              <motion.main
+                key={pathname}
+                initial={
+                  lastDirectionRef.current === 0
+                    ? false
+                    : { opacity: 0.85, x: lastDirectionRef.current * 24 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+                className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28"
+              >
+                {children}
+              </motion.main>
+            </PullToRefresh>
+          ) : (
+            <motion.main
+              key={pathname}
+              initial={
+                lastDirectionRef.current === 0
+                  ? false
+                  : { opacity: 0.85, x: lastDirectionRef.current * 24 }
+              }
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28"
+            >
+              {children}
+            </motion.main>
+          )}
         </div>
       </div>
 
-      {/* Floating Detached Animated Bottom Navigation Dock */}
+      {/* Floating Add Transaction FAB (Bottom-Right above Bottom Dock) */}
+      <div className="fixed bottom-[86px] inset-x-0 z-30 pointer-events-none no-print">
+        <div className="max-w-md mx-auto px-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onQuickAdd}
+            title="Catat Transaksi"
+            aria-label="Catat Transaksi Baru"
+            className="pointer-events-auto finora-cta-btn w-[52px] h-[52px] rounded-2xl text-white ring-4 ring-white flex items-center justify-center shadow-xl active:scale-95 transition-transform"
+          >
+            <Plus size={25} strokeWidth={2.7} />
+          </button>
+        </div>
+      </div>
+
+      {/* Floating Detached Bottom Navigation Dock: Home | Analytics | Goals | History | Settings */}
       <nav
         aria-label="Navigasi Utama"
         className="fixed bottom-0 inset-x-0 z-30 px-3 pb-safe pb-2.5 pointer-events-none no-print"
       >
         <div className="finora-bottom-dock max-w-md mx-auto pointer-events-auto rounded-[28px] backdrop-blur-xl h-[66px] px-2 grid grid-cols-5 items-center relative">
-          {/* Home */}
+          {/* 1. Home */}
           <NavLink
             to="/"
             end
+            onClick={() => {
+              if (activeTabIdx >= 0 && 0 !== activeTabIdx) {
+                lastDirectionRef.current = -1;
+              }
+            }}
             className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
           >
             {({ isActive }) => (
@@ -189,11 +351,10 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
                   />
                 )}
-                <motion.div
-                  animate={{ y: isActive ? -1.5 : 0, scale: isActive ? 1.06 : 1 }}
+                <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
                       ? 'text-sky-600'
@@ -202,14 +363,19 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                 >
                   <Home size={18} strokeWidth={isActive ? 2.5 : 2} />
                   <span>Home</span>
-                </motion.div>
+                </div>
               </>
             )}
           </NavLink>
 
-          {/* Analytics */}
+          {/* 2. Analytics */}
           <NavLink
             to="/reports"
+            onClick={() => {
+              if (activeTabIdx >= 0 && 1 !== activeTabIdx) {
+                lastDirectionRef.current = 1 > activeTabIdx ? 1 : -1;
+              }
+            }}
             className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
           >
             {({ isActive }) => (
@@ -218,11 +384,10 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
                   />
                 )}
-                <motion.div
-                  animate={{ y: isActive ? -1.5 : 0, scale: isActive ? 1.06 : 1 }}
+                <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
                       ? 'text-sky-600'
@@ -231,60 +396,51 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                 >
                   <BarChart3 size={18} strokeWidth={isActive ? 2.5 : 2} />
                   <span>Analytics</span>
-                </motion.div>
+                </div>
               </>
             )}
           </NavLink>
 
-          {/* Center Floating Interactive Quick Catat CTA */}
-          <div className="flex items-center justify-center -mt-7">
-            <motion.button
-              whileHover={{ scale: 1.07, y: -2 }}
-              whileTap={{ scale: 0.9 }}
-              type="button"
-              onClick={onQuickAdd}
-              aria-label="Catat Transaksi Cepat"
-              className="finora-cta-btn relative w-14 h-14 rounded-[20px] text-white ring-4 ring-white flex items-center justify-center"
-            >
-              <Plus size={25} strokeWidth={2.7} />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center shadow-sm">
-                <Sparkles size={9} strokeWidth={2.5} />
-              </span>
-            </motion.button>
-          </div>
-
-          {/* Goals */}
+          {/* 3. Center Elevated Tab: Goals */}
           <NavLink
             to="/goals"
-            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+            onClick={() => {
+              if (activeTabIdx >= 0 && 2 !== activeTabIdx) {
+                lastDirectionRef.current = 2 > activeTabIdx ? 1 : -1;
+              }
+            }}
+            className="flex flex-col items-center justify-center -mt-6"
           >
             {({ isActive }) => (
-              <>
-                {isActive && (
-                  <motion.span
-                    layoutId="finance-nav-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
-                  />
-                )}
-                <motion.div
-                  animate={{ y: isActive ? -1.5 : 0, scale: isActive ? 1.06 : 1 }}
-                  className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
+              <div className="flex flex-col items-center gap-0.5">
+                <div
+                  className={`w-[52px] h-[52px] rounded-[18px] ring-4 ring-white flex items-center justify-center transition-all ${
                     isActive
-                      ? 'text-sky-600'
-                      : 'text-slate-400 hover:text-slate-700'
+                      ? 'finora-cta-btn text-white scale-105'
+                      : 'bg-sky-50 text-sky-700 border border-sky-200 shadow-md'
                   }`}
                 >
-                  <Target size={18} strokeWidth={isActive ? 2.5 : 2} />
-                  <span>Goals</span>
-                </motion.div>
-              </>
+                  <Target size={23} strokeWidth={isActive ? 2.6 : 2.2} />
+                </div>
+                <span
+                  className={`text-[9.5px] font-extrabold leading-none ${
+                    isActive ? 'text-sky-600' : 'text-slate-400'
+                  }`}
+                >
+                  Goals
+                </span>
+              </div>
             )}
           </NavLink>
 
-          {/* History */}
+          {/* 4. History */}
           <NavLink
             to="/transactions"
+            onClick={() => {
+              if (activeTabIdx >= 0 && 3 !== activeTabIdx) {
+                lastDirectionRef.current = 3 > activeTabIdx ? 1 : -1;
+              }
+            }}
             className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
           >
             {({ isActive }) => (
@@ -293,11 +449,10 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
                   />
                 )}
-                <motion.div
-                  animate={{ y: isActive ? -1.5 : 0, scale: isActive ? 1.06 : 1 }}
+                <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
                       ? 'text-sky-600'
@@ -306,7 +461,40 @@ export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppS
                 >
                   <ListOrdered size={18} strokeWidth={isActive ? 2.5 : 2} />
                   <span>History</span>
-                </motion.div>
+                </div>
+              </>
+            )}
+          </NavLink>
+
+          {/* 5. Settings (far right) */}
+          <NavLink
+            to="/settings"
+            onClick={() => {
+              if (activeTabIdx >= 0 && 4 !== activeTabIdx) {
+                lastDirectionRef.current = 1;
+              }
+            }}
+            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+          >
+            {() => (
+              <>
+                {isSettingsTab && (
+                  <motion.span
+                    layoutId="finance-nav-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                  />
+                )}
+                <div
+                  className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
+                    isSettingsTab
+                      ? 'text-sky-600'
+                      : 'text-slate-400 hover:text-slate-700'
+                  }`}
+                >
+                  <Settings size={18} strokeWidth={isSettingsTab ? 2.5 : 2} />
+                  <span>Settings</span>
+                </div>
               </>
             )}
           </NavLink>

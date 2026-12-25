@@ -115,7 +115,6 @@ function UnlockedWorkspace() {
     <>
       <AppShell
         onQuickAdd={() => openNewTx('expense')}
-        onOpenCamera={() => setCameraOpen(true)}
         onRefresh={invalidateAll}
       >
         <Routes>
