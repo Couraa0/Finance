@@ -10,6 +10,19 @@ export function formatIDR(amount: number, masked = false): string {
   return IDR_FORMATTER.format(val);
 }
 
+/**
+ * Format akuntansi IDR: angka positif tampil `Rp 1.500.000`,
+ * angka negatif tampil `(Rp 1.500.000)`.
+ */
+export function formatAccountingIDR(amount: number, masked = false): string {
+  if (masked) return 'Rp •••••••';
+  const val = Number.isFinite(amount) ? Math.round(amount) : 0;
+  if (val < 0) {
+    return `(${IDR_FORMATTER.format(Math.abs(val))})`;
+  }
+  return IDR_FORMATTER.format(val);
+}
+
 export function formatCompactIDR(amount: number, masked = false): string {
   if (masked) return 'Rp •••';
   const abs = Math.abs(amount);

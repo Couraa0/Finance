@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" rx="100" fill="#dbeafe" />
+  <circle cx="155" cy="46" r="16" fill="#fff" opacity="0.5" />
+  <!-- Cute Cat Ears -->
+  <path d="M48 82 L54 32 L92 60 Z" fill="#f97316" />
+  <path d="M56 74 L60 44 L82 60 Z" fill="#fed7aa" />
+  <path d="M152 82 L146 32 L108 60 Z" fill="#f97316" />
+  <path d="M144 74 L140 44 L118 60 Z" fill="#fed7aa" />
+  <!-- Body -->
+  <path d="M46 200 C50 156 72 142 100 142 C128 142 150 156 154 200 Z" fill="#0284c7" />
+  <!-- Head -->
+  <ellipse cx="100" cy="100" rx="54" ry="48" fill="#fb923c" />
+  <ellipse cx="100" cy="112" rx="34" ry="26" fill="#fff7ed" />
+  <!-- Forehead Stripes -->
+  <path d="M92 56 L92 68 M100 54 L100 70 M108 56 L108 68" stroke="#c2410c" stroke-width="4" stroke-linecap="round" />
+  <!-- Cute Eyes -->
+  <circle cx="78" cy="92" r="6" fill="#0f172a" />
+  <circle cx="122" cy="92" r="6" fill="#0f172a" />
+  <circle cx="80" cy="90" r="2" fill="#fff" />
+  <circle cx="124" cy="90" r="2" fill="#fff" />
+  <!-- Cheeks & Whiskers -->
+  <circle cx="64" cy="106" r="7" fill="#fb7185" opacity="0.4" />
+  <circle cx="136" cy="106" r="7" fill="#fb7185" opacity="0.4" />
+  <path d="M95 104 L105 104 L100 110 Z" fill="#fb7185" />
+  <path d="M92 114 Q100 121 108 114" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" fill="none" />
+  <path d="M44 100 L64 104 M44 110 L64 110 M156 100 L136 104 M156 110 L136 110" stroke="#9a3412" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+</svg>

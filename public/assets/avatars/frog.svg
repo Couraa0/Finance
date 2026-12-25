@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" rx="100" fill="#d1fae5" />
+  <!-- Body -->
+  <path d="M44 200 C48 158 72 144 100 144 C128 144 152 158 156 200 Z" fill="#0284c7" />
+  <!-- Big Frog Eye Bumps -->
+  <circle cx="68" cy="66" r="22" fill="#34d399" />
+  <circle cx="132" cy="66" r="22" fill="#34d399" />
+  <ellipse cx="100" cy="106" rx="58" ry="42" fill="#34d399" />
+  <ellipse cx="100" cy="122" rx="38" ry="20" fill="#a7f3d0" />
+  <!-- Eyes -->
+  <circle cx="68" cy="66" r="13" fill="#ffffff" />
+  <circle cx="132" cy="66" r="13" fill="#ffffff" />
+  <circle cx="69" cy="66" r="6.5" fill="#0f172a" />
+  <circle cx="131" cy="66" r="6.5" fill="#0f172a" />
+  <circle cx="71" cy="64" r="2" fill="#fff" />
+  <circle cx="133" cy="64" r="2" fill="#fff" />
+  <!-- Cute Smile -->
+  <circle cx="62" cy="104" r="8" fill="#fb7185" opacity="0.45" />
+  <circle cx="138" cy="104" r="8" fill="#fb7185" opacity="0.45" />
+  <path d="M84 104 Q100 118 116 104" stroke="#065f46" stroke-width="3.5" stroke-linecap="round" fill="none" />
+</svg>

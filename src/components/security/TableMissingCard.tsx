@@ -17,28 +17,28 @@ export function TableMissingCard({ onRetry }: { onRetry: () => void }) {
   };
 
   return (
-    <div className="min-h-dvh flex items-center justify-center p-4 bg-[#f0f7ff] dark:bg-slate-950">
-      <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-amber-200 dark:border-amber-800 p-6 space-y-4 shadow-lg">
-        <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center">
+    <div className="min-h-dvh finance-canvas flex items-center justify-center p-4">
+      <div className="finora-card max-w-md w-full rounded-[28px] p-6 space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
           <AlertTriangle size={24} />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-extrabold text-slate-900">
             Schema Database Belum Dijalankan
           </h2>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-xs leading-relaxed text-slate-600">
             Tabel keuangan (<code className="font-mono font-bold">finance_settings</code>,{' '}
             <code className="font-mono font-bold">finance_wallets</code>, dll.) belum tersedia di Supabase Anda.
             Jalankan file SQL migrasi di <strong>Supabase SQL Editor</strong> terlebih dahulu:
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono">
+        <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-100 text-xs font-mono">
           <span className="truncate">supabase/migrations/001_finance_schema.sql</span>
           <button
             type="button"
             onClick={handleCopyPath}
-            className="shrink-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-[11px] font-sans font-bold flex items-center gap-1"
+            className="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-sans font-bold flex items-center gap-1"
           >
             {copied ? <Check size={13} /> : <Copy size={13} />}
             <span>{copied ? 'Disalin' : 'Salin'}</span>

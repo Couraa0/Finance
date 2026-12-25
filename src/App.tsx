@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { Toaster } from 'sonner';
@@ -31,9 +31,13 @@ function FinanceGate() {
 
   if (pinStatus === 'checking') {
     return (
-      <div className="min-h-dvh flex flex-col items-center justify-center gap-3 bg-[#f0f7ff] dark:bg-slate-950 text-sky-600">
-        <Loader2 size={28} className="animate-spin" />
-        <p className="text-xs font-bold text-slate-500">Memuat Rakha Finance...</p>
+      <div className="min-h-dvh finance-canvas flex flex-col items-center justify-center gap-3 text-sky-600">
+        <div className="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-lg shadow-sky-600/25">
+          <Loader2 size={22} className="animate-spin" />
+        </div>
+        <p className="text-xs font-extrabold text-slate-600">
+          Mendeteksi profil &amp; memuat brankas...
+        </p>
       </div>
     );
   }
@@ -58,10 +62,18 @@ function FinanceGate() {
 }
 
 function UnlockedWorkspace() {
+  const navigate = useNavigate();
+  const { shouldRedirectHome, clearRedirectHome } = useFinanceAuth();
   const { activeWallets, categories, invalidateAll } = useFinanceData();
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txInitialType, setTxInitialType] = useState<TransactionType>('expense');
   const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
+
+  useEffect(() => {
+    if (!shouldRedirectHome) return;
+    navigate('/', { replace: true });
+    clearRedirectHome();
+  }, [shouldRedirectHome, clearRedirectHome, navigate]);
 
   const openNewTx = (type: TransactionType = 'expense') => {
     setEditingTx(null);
@@ -79,7 +91,10 @@ function UnlockedWorkspace() {
     <>
       <AppShell onQuickAdd={() => openNewTx('expense')}>
         <Routes>
-          <Route path="/" element={<HomePage onOpenTxModal={openNewTx} />} />
+          <Route
+            path="/"
+            element={<HomePage onOpenTxModal={openNewTx} onEditTransaction={openEditTx} />}
+          />
           <Route
             path="/transactions"
             element={<TransactionsPage onEditTransaction={openEditTx} />}

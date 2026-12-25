@@ -12,12 +12,15 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { AccountingInput } from '@/components/common/AccountingInput';
+import { FinanceSelect } from '@/components/common/FinanceSelect';
+import { CategoryFormModal } from '@/components/categories/CategoryFormModal';
 import {
   createTransaction,
   updateTransaction,
   uploadReceiptFile,
 } from '@/lib/finance-db';
-import { parseNumericInput, toLocalDateTimeInputValue } from '@/lib/format';
+import { toLocalDateTimeInputValue } from '@/lib/format';
 import { compressReceiptImage, extractReceiptWithAI } from '@/lib/receipt-ocr';
 import type {
   FinanceCategory,
@@ -53,7 +56,7 @@ export function TransactionFormModal({
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
   const [type, setType] = useState<TransactionType>(initialType);
-  const [amountRaw, setAmountRaw] = useState('');
+  const [amount, setAmount] = useState<number>(0);
   const [walletId, setWalletId] = useState('');
   const [destinationWalletId, setDestinationWalletId] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -68,6 +71,7 @@ export function TransactionFormModal({
   const [ocrResult, setOcrResult] = useState<ReceiptOcrResult | null>(null);
   const [scanningReceipt, setScanningReceipt] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [catModalOpen, setCatModalOpen] = useState(false);
 
   const filteredCategories = categories.filter((c) => c.type === type);
 
@@ -75,7 +79,7 @@ export function TransactionFormModal({
     if (!open) return;
     if (editingTx) {
       setType(editingTx.type);
-      setAmountRaw(String(editingTx.amount));
+      setAmount(Number(editingTx.amount) || 0);
       setWalletId(editingTx.wallet_id);
       setDestinationWalletId(editingTx.destination_wallet_id || '');
       setCategoryId(editingTx.category_id || '');
@@ -88,7 +92,7 @@ export function TransactionFormModal({
       setOcrResult(editingTx.ocr_raw || null);
     } else {
       setType(initialType);
-      setAmountRaw('');
+      setAmount(0);
       setWalletId(wallets[0]?.id || '');
       setDestinationWalletId(wallets[1]?.id || '');
       const firstCat = categories.find((c) => c.type === initialType);
@@ -133,7 +137,7 @@ export function TransactionFormModal({
       setOcrResult(ocr);
 
       if (ocr.amount && ocr.amount > 0) {
-        setAmountRaw(String(ocr.amount));
+        setAmount(ocr.amount);
       }
       if (ocr.merchant && !merchant.trim()) {
         setMerchant(ocr.merchant);
@@ -159,7 +163,6 @@ export function TransactionFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const amount = parseNumericInput(amountRaw);
     if (amount <= 0) {
       toast.error('Masukkan nominal transaksi lebih dari 0.');
       return;
@@ -215,21 +218,21 @@ export function TransactionFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-sky-200 dark:border-slate-800 shadow-2xl p-5 pb-safe space-y-4 max-h-[92dvh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[92dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-base font-extrabold text-slate-900">
             {editingTx ? 'Edit Transaksi' : 'Catat Transaksi'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"
           >
             <X size={16} />
           </button>
@@ -253,14 +256,14 @@ export function TransactionFormModal({
         />
 
         {/* Type Switcher */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-sky-50 dark:bg-slate-800 border border-sky-200/70 dark:border-slate-700">
+        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-sky-50 border border-sky-200/70">
           <button
             type="button"
             onClick={() => setType('expense')}
             className={`h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               type === 'expense'
                 ? 'bg-rose-500 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
+                : 'text-slate-600'
             }`}
           >
             <TrendingDown size={14} /> Keluar
@@ -271,7 +274,7 @@ export function TransactionFormModal({
             className={`h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               type === 'income'
                 ? 'bg-emerald-500 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
+                : 'text-slate-600'
             }`}
           >
             <TrendingUp size={14} /> Masuk
@@ -282,7 +285,7 @@ export function TransactionFormModal({
             className={`h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
               type === 'transfer'
                 ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300'
+                : 'text-slate-600'
             }`}
           >
             <ArrowLeftRight size={14} /> Transfer
@@ -290,10 +293,10 @@ export function TransactionFormModal({
         </div>
 
         {/* Receipt Photo / OCR Strip */}
-        <div className="rounded-2xl bg-sky-50/80 dark:bg-slate-800/70 border border-dashed border-sky-300 dark:border-slate-700 p-3 space-y-2.5">
+        <div className="rounded-2xl bg-sky-50/80 border border-dashed border-sky-300 p-3 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 flex items-center justify-center shrink-0">
                 {scanningReceipt ? (
                   <Loader2 size={16} className="animate-spin" />
                 ) : (
@@ -301,10 +304,10 @@ export function TransactionFormModal({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                <p className="text-xs font-bold text-slate-800 truncate">
                   {scanningReceipt ? 'Membaca foto struk...' : 'Foto Struk Belanja'}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-[11px] text-slate-500 truncate">
                   Lampirkan struk atau isi form otomatis
                 </p>
               </div>
@@ -322,7 +325,7 @@ export function TransactionFormModal({
                 type="button"
                 disabled={scanningReceipt}
                 onClick={() => galleryInputRef.current?.click()}
-                className="h-8 px-2.5 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-sky-200 dark:border-slate-600 text-[11px] font-bold flex items-center gap-1"
+                className="h-8 px-2.5 rounded-lg bg-white text-slate-700 border border-sky-200 text-[11px] font-bold flex items-center gap-1"
               >
                 <ImagePlus size={13} /> Galeri
               </button>
@@ -330,7 +333,7 @@ export function TransactionFormModal({
           </div>
 
           {receiptPreviewUrl && (
-            <div className="relative rounded-xl overflow-hidden border border-sky-200 dark:border-slate-700">
+            <div className="relative rounded-xl overflow-hidden border border-sky-200">
               <img
                 src={receiptPreviewUrl}
                 alt="Preview Struk"
@@ -349,7 +352,7 @@ export function TransactionFormModal({
             </div>
           )}
           {!receiptPreviewUrl && existingReceiptPath && (
-            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+            <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
               <Check size={13} /> Struk sebelumnya sudah tersimpan di brankas privat.
             </p>
           )}
@@ -358,26 +361,23 @@ export function TransactionFormModal({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {/* Amount */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Nominal (Rp)
             </label>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={amountRaw ? parseNumericInput(amountRaw).toLocaleString('id-ID') : ''}
-              onChange={(e) => setAmountRaw(e.target.value)}
+            <AccountingInput
+              size="lg"
+              value={amount}
+              onChange={setAmount}
               placeholder="0"
-              className="w-full h-12 px-3.5 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-lg font-mono font-extrabold text-slate-900 dark:text-white focus:outline-none focus:border-sky-500"
+              ariaLabel="Nominal Transaksi"
             />
             <div className="flex flex-wrap gap-1.5">
               {QUICK_AMOUNTS.map((q) => (
                 <button
                   key={q}
                   type="button"
-                  onClick={() =>
-                    setAmountRaw(String(parseNumericInput(amountRaw) + q))
-                  }
-                  className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-slate-800 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-slate-700 text-[11px] font-bold"
+                  onClick={() => setAmount((prev) => prev + q)}
+                  className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold"
                 >
                   +{q >= 1000 ? `${q / 1000}rb` : q}
                 </button>
@@ -388,63 +388,71 @@ export function TransactionFormModal({
           {/* Wallet Selector */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 {type === 'transfer' ? 'Dari Sumber Dana' : 'Sumber Dana'}
               </label>
-              <select
+              <FinanceSelect
                 value={walletId}
-                onChange={(e) => setWalletId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
-              >
-                {wallets.length === 0 && <option value="">Belum ada sumber dana</option>}
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setWalletId}
+                placeholder="Belum ada sumber dana"
+                ariaLabel="Pilih Sumber Dana"
+                options={wallets.map((w) => ({
+                  value: w.id,
+                  label: w.name,
+                  dotColor: w.color,
+                }))}
+              />
             </div>
 
             {type === 'transfer' ? (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-bold text-slate-600">
                   Ke Sumber Dana
                 </label>
-                <select
+                <FinanceSelect
                   value={destinationWalletId}
-                  onChange={(e) => setDestinationWalletId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setDestinationWalletId}
+                  placeholder="Pilih tujuan"
+                  ariaLabel="Pilih Sumber Dana Tujuan"
+                  options={wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    dotColor: w.color,
+                  }))}
+                />
               </div>
             ) : (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                  Kategori
-                </label>
-                <select
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-slate-600">
+                    Kategori
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setCatModalOpen(true)}
+                    className="text-[11px] font-bold text-sky-600 hover:underline"
+                  >
+                    + / Edit Kategori
+                  </button>
+                </div>
+                <FinanceSelect
                   value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
-                >
-                  {filteredCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCategoryId}
+                  placeholder="Pilih kategori"
+                  ariaLabel="Pilih Kategori"
+                  options={filteredCategories.map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                    dotColor: c.color,
+                  }))}
+                />
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Merchant / Judul
               </label>
               <input
@@ -452,25 +460,25 @@ export function TransactionFormModal({
                 value={merchant}
                 onChange={(e) => setMerchant(e.target.value)}
                 placeholder="Alfamart, Gaji Bulanan..."
-                className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Waktu Transaksi
               </label>
               <input
                 type="datetime-local"
                 value={occurredAt}
                 onChange={(e) => setOccurredAt(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500"
+                className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-sky-500 focus:bg-white"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Catatan (Opsional)
             </label>
             <textarea
@@ -478,7 +486,7 @@ export function TransactionFormModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Detail barang, keterangan transfer, dll..."
-              className="w-full p-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
+              className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:bg-white"
             />
           </div>
 
@@ -492,6 +500,13 @@ export function TransactionFormModal({
           </button>
         </form>
       </div>
+
+      <CategoryFormModal
+        open={catModalOpen}
+        category={categories.find((c) => c.id === categoryId) || null}
+        onClose={() => setCatModalOpen(false)}
+        onSaved={onSaved}
+      />
     </div>
   );
 }

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <defs>
+    <linearGradient id="ewGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <filter id="ewSh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0284c7" flood-opacity="0.22" />
+    </filter>
+  </defs>
+  <ellipse cx="100" cy="144" rx="68" ry="10" fill="#e0f2fe" />
+  <g filter="url(#ewSh)">
+    <!-- Cute Cartoon Wallet -->
+    <rect x="34" y="44" width="132" height="86" rx="26" fill="url(#ewGrad)" />
+    <path d="M34 66 H166" stroke="#bae6fd" stroke-width="4" opacity="0.5" />
+    <rect x="122" y="74" width="52" height="32" rx="14" fill="#ffffff" />
+    <circle cx="138" cy="90" r="6" fill="#0284c7" />
+    <!-- Cute Smiling Face on Wallet -->
+    <circle cx="68" cy="90" r="4" fill="#ffffff" />
+    <circle cx="96" cy="90" r="4" fill="#ffffff" />
+    <path d="M76 102 Q82 108 88 102" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" />
+  </g>
+  <!-- Floating Coins -->
+  <circle cx="72" cy="28" r="14" fill="#facc15" stroke="#ffffff" stroke-width="3" />
+  <circle cx="118" cy="24" r="11" fill="#facc15" stroke="#ffffff" stroke-width="2.5" />
+  <path d="M166 28 L169 34 L175 37 L169 40 L166 46 L163 40 L157 37 L163 34 Z" fill="#38bdf8" />
+</svg>

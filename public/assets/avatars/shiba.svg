@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" rx="100" fill="#fef3c7" />
+  <!-- Shiba Ears -->
+  <path d="M46 84 L54 34 L88 62 Z" fill="#d97706" />
+  <path d="M54 76 L58 46 L80 62 Z" fill="#fef3c7" />
+  <path d="M154 84 L146 34 L112 62 Z" fill="#d97706" />
+  <path d="M146 76 L142 46 L120 62 Z" fill="#fef3c7" />
+  <!-- Scarf & Body -->
+  <path d="M46 200 C50 156 72 142 100 142 C128 142 150 156 154 200 Z" fill="#0284c7" />
+  <!-- Head -->
+  <ellipse cx="100" cy="100" rx="54" ry="46" fill="#f59e0b" />
+  <path d="M48 104 C62 88 86 92 100 102 C114 92 138 88 152 104 C148 134 126 146 100 146 C74 146 52 134 48 104 Z" fill="#fffbeb" />
+  <!-- Eyebrows & Happy Eyes -->
+  <circle cx="80" cy="80" r="4" fill="#fef3c7" />
+  <circle cx="120" cy="80" r="4" fill="#fef3c7" />
+  <path d="M72 94 Q78 88 84 94" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <path d="M116 94 Q122 88 128 94" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <circle cx="64" cy="108" r="6" fill="#fb7185" opacity="0.45" />
+  <circle cx="136" cy="108" r="6" fill="#fb7185" opacity="0.45" />
+  <ellipse cx="100" cy="106" rx="6" ry="4.5" fill="#0f172a" />
+  <path d="M92 114 Q100 122 108 114" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none" />
+</svg>

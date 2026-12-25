@@ -135,7 +135,8 @@ CREATE TABLE IF NOT EXISTS public.finance_settings (
   pin_salt TEXT NOT NULL,
   auto_lock_minutes INTEGER NOT NULL DEFAULT 5,
   currency TEXT NOT NULL DEFAULT 'IDR',
-  theme TEXT NOT NULL DEFAULT 'light' CHECK (theme IN ('light', 'dark', 'system')),
+  theme TEXT NOT NULL DEFAULT 'blue' CHECK (theme IN ('blue', 'green', 'black', 'pink', 'light', 'dark', 'system')),
+  monthly_budget_limit BIGINT NOT NULL DEFAULT 0,
   hide_balance_default BOOLEAN NOT NULL DEFAULT FALSE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

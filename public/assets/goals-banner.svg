@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" fill="none">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="640" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c4a6e" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <radialGradient id="gOrb" cx="80%" cy="28%" r="42%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+      <stop offset="48%" stop-color="#7dd3fc" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="mB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#gSky)" />
+  <rect width="640" height="240" fill="url(#gOrb)" />
+
+  <!-- Glowing Sun & Sparkle Stars -->
+  <circle cx="512" cy="68" r="34" fill="#fef08a" opacity="0.92" />
+  <path d="M120 34 L124 44 L134 48 L124 52 L120 62 L116 52 L106 48 L116 44 Z" fill="#ffffff" opacity="0.85" />
+  <path d="M342 26 L345 33 L352 36 L345 39 L342 46 L339 39 L332 36 L339 33 Z" fill="#fde047" />
+  <circle cx="240" cy="48" r="3" fill="#fff" opacity="0.7" />
+
+  <!-- Soft Cartoon Clouds -->
+  <g fill="#ffffff" opacity="0.22">
+    <rect x="38" y="54" width="116" height="24" rx="12" />
+    <circle cx="76" cy="52" r="16" />
+    <circle cx="110" cy="56" r="12" />
+  </g>
+
+  <!-- Layered Peaks -->
+  <path d="M0 240 L0 166 L146 92 L292 174 L440 66 L592 156 L640 124 L640 240 Z" fill="url(#mA)" />
+  <path d="M440 66 L390 108 L420 100 L440 116 L462 98 L488 108 Z" fill="#ffffff" opacity="0.92" />
+  <path d="M0 240 L0 186 Q190 142 360 190 T640 168 L640 240 Z" fill="url(#mB)" opacity="0.92" />
+
+  <!-- Cute Cartoon Rocket Launching -->
+  <g transform="translate(534 72) rotate(24)">
+    <path d="M0 54 Q8 76 16 54" fill="#fb923c" />
+    <path d="M4 54 Q8 68 12 54" fill="#fef08a" />
+    <path d="M8 0 C18 14 20 34 16 54 L0 54 C-4 34 -2 14 8 0 Z" fill="#ffffff" />
+    <path d="M0 38 L-8 52 L2 50 Z" fill="#38bdf8" />
+    <path d="M16 38 L24 52 L14 50 Z" fill="#38bdf8" />
+    <circle cx="8" cy="24" r="5" fill="#0284c7" stroke="#bae6fd" stroke-width="2" />
+  </g>
+
+  <!-- Summit Flag -->
+  <line x1="440" y1="66" x2="440" y2="34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M440 35 L470 44 L440 54 Z" fill="#facc15" />
+</svg>

@@ -2,8 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { AccountingInput } from '@/components/common/AccountingInput';
 import { createWallet, deleteWallet, updateWallet } from '@/lib/finance-db';
-import { parseNumericInput } from '@/lib/format';
 import type { FinanceWallet, WalletType } from '@/types/finance';
 
 const WALLET_TYPE_OPTIONS: Array<{ value: WalletType; label: string }> = [
@@ -27,7 +27,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
   const { user } = useFinanceAuth();
   const [name, setName] = useState('');
   const [walletType, setWalletType] = useState<WalletType>('bank');
-  const [initialBalance, setInitialBalance] = useState('0');
+  const [initialBalance, setInitialBalance] = useState<number>(0);
   const [color, setColor] = useState('#0284c7');
   const [isArchived, setIsArchived] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -37,13 +37,13 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
     if (wallet) {
       setName(wallet.name);
       setWalletType(wallet.wallet_type);
-      setInitialBalance(String(wallet.initial_balance));
+      setInitialBalance(Number(wallet.initial_balance) || 0);
       setColor(wallet.color || '#0284c7');
       setIsArchived(Boolean(wallet.is_archived));
     } else {
       setName('');
       setWalletType('bank');
-      setInitialBalance('');
+      setInitialBalance(0);
       setColor('#0284c7');
       setIsArchived(false);
     }
@@ -59,7 +59,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
     }
     setSaving(true);
     try {
-      const bal = parseNumericInput(initialBalance);
+      const bal = initialBalance;
       if (wallet) {
         await updateWallet(wallet.id, {
           name: name.trim(),
@@ -111,21 +111,21 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-sky-200 dark:border-slate-800 shadow-2xl p-5 pb-safe space-y-4 max-h-[90dvh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[90dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-base font-extrabold text-slate-900">
             {wallet ? 'Edit Sumber Dana' : 'Tambah Sumber Dana'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"
           >
             <X size={16} />
           </button>
@@ -133,7 +133,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Nama Sumber Dana
             </label>
             <input
@@ -141,12 +141,12 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Gaji BCA, Tabungan Darurat, GoPay"
-              className="w-full h-11 px-3.5 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
+              className="w-full h-11 px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:bg-white"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Tipe Akun
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -158,7 +158,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
                   className={`h-10 px-3 rounded-xl text-xs font-bold border text-left transition-all ${
                     walletType === opt.value
                       ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
-                      : 'bg-sky-50/50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-sky-200/80 dark:border-slate-700'
+                      : 'bg-sky-50/70 text-slate-700 border-sky-200/80'
                   }`}
                 >
                   {opt.label}
@@ -168,25 +168,20 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Saldo Awal (Rp)
             </label>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={
-                initialBalance
-                  ? parseNumericInput(initialBalance).toLocaleString('id-ID')
-                  : ''
-              }
-              onChange={(e) => setInitialBalance(e.target.value)}
+            <AccountingInput
+              size="md"
+              value={initialBalance}
+              onChange={setInitialBalance}
               placeholder="0"
-              className="w-full h-11 px-3.5 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm font-mono font-bold focus:outline-none focus:border-sky-500"
+              ariaLabel="Saldo Awal"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Warna Kartu
             </label>
             <div className="flex items-center gap-2.5">
@@ -206,7 +201,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
           </div>
 
           {wallet && (
-            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
               <input
                 type="checkbox"
                 checked={isArchived}
@@ -223,7 +218,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
                 type="button"
                 onClick={handleDelete}
                 disabled={saving}
-                className="h-11 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 border border-rose-200 dark:border-rose-800 font-bold text-xs flex items-center gap-1.5"
+                className="h-11 px-4 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs flex items-center gap-1.5"
               >
                 <Trash2 size={15} />
                 Hapus

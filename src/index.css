@@ -2,29 +2,154 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 4 App Color Palettes (Biru default, Hijau, Hitam, Pink) */
+:root,
+:root[data-theme='blue'] {
+  color-scheme: light;
+  --rf-50: 240 249 255;
+  --rf-100: 224 242 254;
+  --rf-200: 186 230 253;
+  --rf-300: 125 211 252;
+  --rf-400: 56 189 248;
+  --rf-500: 14 165 233;
+  --rf-600: 2 132 199;
+  --rf-700: 3 105 161;
+  --rf-800: 7 89 133;
+  --rf-900: 12 74 110;
+  --rf-950: 8 47 73;
+}
+
+:root[data-theme='green'] {
+  --rf-50: 236 253 245;
+  --rf-100: 209 250 229;
+  --rf-200: 167 243 208;
+  --rf-300: 110 231 183;
+  --rf-400: 52 211 153;
+  --rf-500: 16 185 129;
+  --rf-600: 5 150 105;
+  --rf-700: 4 120 87;
+  --rf-800: 6 95 70;
+  --rf-900: 6 78 59;
+  --rf-950: 2 44 34;
+}
+
+:root[data-theme='black'] {
+  --rf-50: 244 244 245;
+  --rf-100: 228 228 231;
+  --rf-200: 212 212 216;
+  --rf-300: 161 161 170;
+  --rf-400: 113 113 122;
+  --rf-500: 63 63 70;
+  --rf-600: 24 24 27;
+  --rf-700: 24 24 27;
+  --rf-800: 15 15 18;
+  --rf-900: 9 9 11;
+  --rf-950: 0 0 0;
+}
+
+:root[data-theme='pink'] {
+  --rf-50: 253 242 248;
+  --rf-100: 252 231 243;
+  --rf-200: 251 207 232;
+  --rf-300: 249 168 212;
+  --rf-400: 244 114 182;
+  --rf-500: 236 72 153;
+  --rf-600: 219 39 119;
+  --rf-700: 190 24 93;
+  --rf-800: 157 23 77;
+  --rf-900: 131 24 67;
+  --rf-950: 80 7 36;
+}
+
 @layer base {
-  :root {
-    color-scheme: light;
-  }
-
-  html.dark {
-    color-scheme: dark;
-  }
-
   body {
-    @apply bg-[#f0f7ff] text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-sky-200 selection:text-sky-900;
+    @apply bg-white text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-900;
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
+.finance-canvas {
+  background-color: #ffffff;
+}
+
+/* Signature Theme Gradient Card (adapts cleanly to Biru / Hijau / Hitam / Pink) */
+.finora-blue-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgb(var(--rf-900)) 0%,
+    rgb(var(--rf-700)) 45%,
+    rgb(var(--rf-600)) 82%,
+    rgb(var(--rf-500)) 100%
+  );
+  box-shadow:
+    0 18px 36px -14px rgb(var(--rf-600) / 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.finora-blue-card::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -20%;
+  width: 240px;
+  height: 240px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(var(--rf-300) / 0.32) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Theme-tinted Floating Header & Dock */
+.finora-top-pill {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgb(var(--rf-200) / 0.85);
+  box-shadow: 0 10px 28px -12px rgb(var(--rf-600) / 0.22);
+}
+
+.finora-bottom-dock {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgb(var(--rf-200) / 0.85);
+  box-shadow:
+    0 18px 40px -12px rgb(var(--rf-600) / 0.26),
+    0 2px 10px -2px rgba(15, 23, 42, 0.06);
+}
+
+.finora-cta-btn {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--rf-400)) 0%,
+    rgb(var(--rf-600)) 55%,
+    rgb(var(--rf-700)) 100%
+  );
+  box-shadow: 0 12px 26px -6px rgb(var(--rf-600) / 0.55);
+}
+
+/* Clean White Card */
+.finora-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.06);
+}
+
+/* Soft Tinted Summary Box */
+.finora-soft-box {
+  background-color: #f8fafc;
+  border: 1px solid #eef2f6;
+}
+
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
 }
 
 .pt-safe {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-top: max(0.55rem, env(safe-area-inset-top));
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="rb" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="100" fill="url(#rb)" />
+  <!-- Antenna -->
+  <line x1="100" y1="42" x2="100" y2="24" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+  <circle cx="100" cy="22" r="8" fill="#facc15" stroke="#fff" stroke-width="2.5" />
+  <!-- Body -->
+  <path d="M52 200 C56 160 76 146 100 146 C124 146 144 160 148 200 Z" fill="#ffffff" />
+  <circle cx="100" cy="176" r="12" fill="#0284c7" />
+  <!-- Robot Head -->
+  <rect x="46" y="44" width="108" height="94" rx="34" fill="#ffffff" stroke="#7dd3fc" stroke-width="3" />
+  <rect x="58" y="60" width="84" height="58" rx="22" fill="#0f172a" />
+  <!-- Glowing Happy Eyes -->
+  <path d="M74 86 Q82 76 90 86" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" />
+  <path d="M110 86 Q118 76 126 86" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none" />
+  <path d="M88 102 Q100 111 112 102" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" fill="none" />
+</svg>

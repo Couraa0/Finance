@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" fill="none">
+  <defs>
+    <linearGradient id="gzSky" x1="0" y1="0" x2="680" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="50%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <radialGradient id="gzAura1" cx="82%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.85" />
+      <stop offset="48%" stop-color="#7dd3fc" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="gzAura2" cx="18%" cy="76%" r="36%">
+      <stop offset="0%" stop-color="#a5b4fc" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="hoodie" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe1c6" />
+      <stop offset="100%" stop-color="#f3b688" />
+    </linearGradient>
+    <linearGradient id="beanbag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+    <filter id="drop" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0284c7" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Soft Bright Backdrop & City Silhouette -->
+  <rect width="680" height="420" rx="34" fill="url(#gzSky)" />
+  <rect width="680" height="420" rx="34" fill="url(#gzAura1)" />
+  <rect width="680" height="420" rx="34" fill="url(#gzAura2)" />
+  <circle cx="556" cy="92" r="42" fill="#fef08a" opacity="0.9" />
+
+  <!-- Subtle Dot Matrix Pattern -->
+  <g fill="#0284c7" opacity="0.12">
+    <circle cx="48" cy="48" r="2.5" /><circle cx="72" cy="48" r="2.5" /><circle cx="96" cy="48" r="2.5" />
+    <circle cx="48" cy="72" r="2.5" /><circle cx="72" cy="72" r="2.5" /><circle cx="96" cy="72" r="2.5" />
+    <circle cx="48" cy="96" r="2.5" /><circle cx="72" cy="96" r="2.5" /><circle cx="96" cy="96" r="2.5" />
+  </g>
+
+  <!-- Cozy City Skyline -->
+  <g fill="#bae6fd" opacity="0.5">
+    <rect x="444" y="156" width="40" height="160" rx="10" />
+    <rect x="494" y="128" width="46" height="188" rx="10" />
+    <rect x="550" y="168" width="38" height="148" rx="10" />
+    <rect x="596" y="142" width="48" height="174" rx="10" />
+  </g>
+
+  <!-- Beanbag / Lounge Terrace Floor -->
+  <rect x="34" y="294" width="612" height="104" rx="30" fill="url(#beanbag)" filter="url(#drop)" />
+  <ellipse cx="290" cy="296" rx="150" ry="26" fill="#ffffff" stroke="#bae6fd" stroke-width="2" />
+
+  <!-- Cute Monstera Plant Left -->
+  <g transform="translate(64 208)">
+    <path d="M18 66 C0 40 8 10 32 4 C42 26 40 50 28 68 Z" fill="#38bdf8" />
+    <path d="M34 68 C28 32 48 4 68 14 C64 38 54 56 42 70 Z" fill="#0284c7" />
+    <path d="M46 70 C54 44 76 32 86 44 C76 62 64 70 50 72 Z" fill="#7dd3fc" />
+    <rect x="20" y="68" width="44" height="36" rx="12" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.5" />
+  </g>
+
+  <!-- Floating Glass Stat Card Top Right -->
+  <g filter="url(#drop)" transform="translate(404 62) rotate(3)">
+    <rect x="0" y="0" width="212" height="132" rx="24" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" />
+    <circle cx="24" cy="26" r="9" fill="#10b981" />
+    <rect x="42" y="20" width="84" height="11" rx="5.5" fill="#cbd5e1" />
+    <rect x="20" y="42" width="114" height="18" rx="9" fill="#0284c7" />
+    <!-- Neon Rising Bars -->
+    <rect x="22" y="92" width="18" height="22" rx="7" fill="#e0f2fe" />
+    <rect x="48" y="82" width="18" height="32" rx="7" fill="#bae6fd" />
+    <rect x="74" y="86" width="18" height="28" rx="7" fill="#7dd3fc" />
+    <rect x="100" y="72" width="18" height="42" rx="7" fill="#38bdf8" />
+    <rect x="126" y="78" width="18" height="36" rx="7" fill="#0ea5e9" />
+    <rect x="152" y="62" width="18" height="52" rx="7" fill="#0284c7" />
+    <rect x="178" y="54" width="18" height="60" rx="7" fill="#10b981" />
+  </g>
+
+  <!-- Floating Sticker Badge: +Goals! Top Left -->
+  <g filter="url(#drop)" transform="translate(86 88) rotate(-8)">
+    <rect x="0" y="0" width="106" height="44" rx="22" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" />
+    <circle cx="24" cy="22" r="13" fill="#facc15" />
+    <text x="24" y="26" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#ffffff">Rp</text>
+    <rect x="44" y="16" width="46" height="11" rx="5.5" fill="#0284c7" />
+  </g>
+
+  <!-- Sparkles -->
+  <path d="M368 48 L373 60 L385 65 L373 70 L368 82 L363 70 L351 65 L363 60 Z" fill="#facc15" />
+  <path d="M164 176 L167 183 L174 186 L167 189 L164 196 L161 189 L154 186 L161 183 Z" fill="#38bdf8" />
+  <circle cx="614" cy="228" r="12" fill="#facc15" stroke="#ffffff" stroke-width="3" />
+
+  <!-- Gen-Z Character in Oversized Blue Hoodie & Headphones -->
+  <g transform="translate(204 82)">
+    <!-- Relaxed Cargo Pants & Chunky Sneakers -->
+    <path d="M56 184 L162 184 C180 184 192 200 182 216 L68 216 C46 216 40 194 56 184 Z" fill="#1e293b" />
+    <rect x="166" y="188" width="50" height="28" rx="14" fill="#ffffff" stroke="#93c5fd" stroke-width="2.5" />
+    <rect x="168" y="206" width="46" height="10" rx="5" fill="#0284c7" />
+
+    <!-- Hoodie Torso -->
+    <path d="M38 104 C38 76 62 66 90 66 C118 66 140 78 142 106 L146 192 L36 192 Z" fill="url(#hoodie)" />
+    <!-- Hoodie Pocket & Drawstrings -->
+    <rect x="64" y="138" width="56" height="30" rx="12" fill="#0369a1" opacity="0.45" />
+    <line x1="78" y1="74" x2="78" y2="104" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round" />
+    <line x1="102" y1="74" x2="102" y2="100" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round" />
+
+    <!-- Neck & Head -->
+    <rect x="78" y="48" width="24" height="24" rx="11" fill="url(#skin)" />
+    <circle cx="90" cy="36" r="30" fill="url(#skin)" />
+
+    <!-- Cool Stylish Hair -->
+    <path d="M59 34 C57 6 82 -6 108 2 C124 8 126 26 122 38 C110 22 86 20 68 30 Z" fill="#0f172a" />
+
+    <!-- Chunky Gen-Z Wireless Headphones -->
+    <path d="M58 34 C58 8 122 8 122 34" stroke="#0f172a" stroke-width="6" stroke-linecap="round" fill="none" />
+    <rect x="52" y="24" width="14" height="24" rx="7" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5" />
+    <rect x="114" y="24" width="14" height="24" rx="7" fill="#38bdf8" stroke="#0f172a" stroke-width="2.5" />
+
+    <!-- Round Trend Glasses & Cheerful Smile -->
+    <circle cx="94" cy="34" r="7.5" fill="#ffffff" fill-opacity="0.25" stroke="#0f172a" stroke-width="2.5" />
+    <circle cx="111" cy="34" r="7.5" fill="#ffffff" fill-opacity="0.25" stroke="#0f172a" stroke-width="2.5" />
+    <circle cx="95" cy="34" r="2.6" fill="#0f172a" />
+    <circle cx="112" cy="34" r="2.6" fill="#0f172a" />
+    <path d="M97 46 C102 50 108 50 112 45" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round" fill="none" />
+
+    <!-- Arm + Glowing Smartphone -->
+    <path d="M56 96 C40 124 72 142 124 142" stroke="#0ea5e9" stroke-width="24" stroke-linecap="round" fill="none" />
+    <circle cx="128" cy="142" r="11" fill="url(#skin)" />
+    <g transform="translate(126 98) rotate(-10)">
+      <rect x="0" y="0" width="44" height="72" rx="12" fill="#0f172a" stroke="#bae6fd" stroke-width="2" />
+      <rect x="4" y="5" width="36" height="62" rx="8" fill="#e0f2fe" />
+      <path d="M10 46 L19 34 L26 39 L34 24" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="34" cy="24" r="3.5" fill="#10b981" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <rect width="200" height="200" rx="100" fill="#e0e7ff" />
+  <!-- Long Bunny Ears -->
+  <rect x="60" y="16" width="24" height="68" rx="12" transform="rotate(-10 72 50)" fill="#ffffff" stroke="#a5b4fc" stroke-width="2" />
+  <rect x="66" y="26" width="12" height="46" rx="6" transform="rotate(-10 72 50)" fill="#f9a8d4" />
+  <rect x="116" y="16" width="24" height="68" rx="12" transform="rotate(10 128 50)" fill="#ffffff" stroke="#a5b4fc" stroke-width="2" />
+  <rect x="122" y="26" width="12" height="46" rx="6" transform="rotate(10 128 50)" fill="#f9a8d4" />
+  <!-- Body -->
+  <path d="M48 200 C52 158 74 146 100 146 C126 146 148 158 152 200 Z" fill="#6366f1" />
+  <!-- Head -->
+  <ellipse cx="100" cy="108" rx="52" ry="44" fill="#ffffff" />
+  <circle cx="80" cy="104" r="5" fill="#1e1b4b" />
+  <circle cx="120" cy="104" r="5" fill="#1e1b4b" />
+  <circle cx="82" cy="102" r="1.8" fill="#fff" />
+  <circle cx="122" cy="102" r="1.8" fill="#fff" />
+  <circle cx="67" cy="116" r="7" fill="#f9a8d4" opacity="0.65" />
+  <circle cx="133" cy="116" r="7" fill="#f9a8d4" opacity="0.65" />
+  <ellipse cx="100" cy="114" rx="5" ry="3.5" fill="#f472b6" />
+  <path d="M93 122 Q100 128 107 122" stroke="#4f46e5" stroke-width="2.6" stroke-linecap="round" fill="none" />
+</svg>

@@ -2,13 +2,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { AccountingInput } from '@/components/common/AccountingInput';
+import { FinanceSelect } from '@/components/common/FinanceSelect';
 import {
   createSavingsGoal,
   deleteSavingsGoal,
   recordGoalContribution,
   updateSavingsGoal,
 } from '@/lib/finance-db';
-import { formatIDR, parseNumericInput } from '@/lib/format';
+import { formatIDR } from '@/lib/format';
 import { calculateGoalProgress } from '@/lib/savings';
 import type { ContributionType, FinanceSavingsGoal, FinanceWallet } from '@/types/finance';
 
@@ -29,8 +31,8 @@ export function GoalFormModal({
 }) {
   const { user } = useFinanceAuth();
   const [title, setTitle] = useState('');
-  const [targetRaw, setTargetRaw] = useState('');
-  const [currentRaw, setCurrentRaw] = useState('');
+  const [targetAmount, setTargetAmount] = useState<number>(0);
+  const [currentAmount, setCurrentAmount] = useState<number>(0);
   const [targetDate, setTargetDate] = useState('');
   const [walletId, setWalletId] = useState('');
   const [color, setColor] = useState('#0284c7');
@@ -40,15 +42,15 @@ export function GoalFormModal({
     if (!open) return;
     if (goal) {
       setTitle(goal.title);
-      setTargetRaw(String(goal.target_amount));
-      setCurrentRaw(String(goal.current_amount));
+      setTargetAmount(Number(goal.target_amount) || 0);
+      setCurrentAmount(Number(goal.current_amount) || 0);
       setTargetDate(goal.target_date || '');
       setWalletId(goal.wallet_id || '');
       setColor(goal.color || '#0284c7');
     } else {
       setTitle('');
-      setTargetRaw('');
-      setCurrentRaw('0');
+      setTargetAmount(0);
+      setCurrentAmount(0);
       setTargetDate('');
       const savingsWallet = wallets.find((w) => w.wallet_type === 'savings') || wallets[0];
       setWalletId(savingsWallet?.id || '');
@@ -60,9 +62,6 @@ export function GoalFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const targetAmount = parseNumericInput(targetRaw);
-    const currentAmount = parseNumericInput(currentRaw);
-
     if (!title.trim() || targetAmount <= 0) {
       toast.error('Judul dan nominal target wajib diisi.');
       return;
@@ -123,21 +122,21 @@ export function GoalFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-sky-200 dark:border-slate-800 shadow-2xl p-5 pb-safe space-y-4 max-h-[90dvh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[90dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-base font-extrabold text-slate-900">
             {goal ? 'Edit Target Tabungan' : 'Buat Target Tabungan'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"
           >
             <X size={16} />
           </button>
@@ -145,7 +144,7 @@ export function GoalFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Nama Target
             </label>
             <input
@@ -153,74 +152,74 @@ export function GoalFormModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Dana Darurat, MacBook Pro, Liburan..."
-              className="w-full h-11 px-3.5 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500"
+              className="w-full h-11 px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:bg-white"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Target Nominal (Rp)
               </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={targetRaw ? parseNumericInput(targetRaw).toLocaleString('id-ID') : ''}
-                onChange={(e) => setTargetRaw(e.target.value)}
+              <AccountingInput
+                size="md"
+                value={targetAmount}
+                onChange={setTargetAmount}
                 placeholder="10.000.000"
-                className="w-full h-11 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm font-mono font-bold focus:outline-none focus:border-sky-500"
+                ariaLabel="Target Nominal"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Terkumpul Saat Ini (Rp)
               </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={currentRaw ? parseNumericInput(currentRaw).toLocaleString('id-ID') : ''}
-                onChange={(e) => setCurrentRaw(e.target.value)}
+              <AccountingInput
+                size="md"
+                value={currentAmount}
+                onChange={setCurrentAmount}
                 placeholder="0"
-                className="w-full h-11 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm font-mono font-bold focus:outline-none focus:border-sky-500"
+                ariaLabel="Terkumpul Saat Ini"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Batas Waktu (Opsional)
               </label>
               <input
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500"
+                className="w-full h-10 px-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-sky-500 focus:bg-white"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Sumber Dana Utama
               </label>
-              <select
+              <FinanceSelect
                 value={walletId}
-                onChange={(e) => setWalletId(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-xs focus:outline-none focus:border-sky-500"
-              >
-                <option value="">-- Pilih --</option>
-                {wallets.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setWalletId}
+                placeholder="-- Pilih --"
+                ariaLabel="Sumber Dana Utama Target"
+                options={[
+                  { value: '', label: '-- Tidak dihubungkan --' },
+                  ...wallets.map((w) => ({
+                    value: w.id,
+                    label: w.name,
+                    dotColor: w.color,
+                  })),
+                ]}
+              />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Warna Aksen
             </label>
             <div className="flex items-center gap-2.5">
@@ -244,7 +243,7 @@ export function GoalFormModal({
                 type="button"
                 onClick={handleDelete}
                 disabled={saving}
-                className="h-11 px-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 border border-rose-200 dark:border-rose-800 font-bold text-xs flex items-center gap-1"
+                className="h-11 px-4 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs flex items-center gap-1"
               >
                 <Trash2 size={15} /> Hapus
               </button>
@@ -278,7 +277,7 @@ export function GoalContributionModal({
   onSaved: () => Promise<void> | void;
 }) {
   const { user } = useFinanceAuth();
-  const [amountRaw, setAmountRaw] = useState('');
+  const [amount, setAmount] = useState<number>(0);
   const [walletId, setWalletId] = useState('');
   const [syncWallet, setSyncWallet] = useState(true);
   const [notes, setNotes] = useState('');
@@ -286,7 +285,7 @@ export function GoalContributionModal({
 
   useEffect(() => {
     if (!goal) return;
-    setAmountRaw('');
+    setAmount(0);
     setWalletId(goal.wallet_id || wallets[0]?.id || '');
     setSyncWallet(true);
     setNotes('');
@@ -298,7 +297,6 @@ export function GoalContributionModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const amount = parseNumericInput(amountRaw);
     if (amount <= 0) {
       toast.error('Masukkan nominal setoran/penarikan.');
       return;
@@ -336,16 +334,16 @@ export function GoalContributionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-sky-200 dark:border-slate-800 shadow-2xl p-5 pb-safe space-y-4"
+        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-base font-extrabold text-slate-900">
               {mode === 'deposit' ? 'Setor Tabungan' : 'Tarik dari Tabungan'}
             </h2>
             <p className="text-xs text-slate-500">{goal.title}</p>
@@ -353,20 +351,20 @@ export function GoalContributionModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500"
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"
           >
             <X size={16} />
           </button>
         </div>
 
-        <div className="rounded-2xl bg-sky-50 dark:bg-slate-800 border border-sky-200/80 dark:border-slate-700 p-3 text-xs space-y-1">
+        <div className="rounded-2xl bg-sky-50 border border-sky-200/80 p-3 text-xs space-y-1">
           <div className="flex justify-between">
             <span className="text-slate-500">Terkumpul:</span>
-            <strong className="text-slate-900 dark:text-white">{formatIDR(goal.current_amount)}</strong>
+            <strong className="font-mono tabular-nums text-slate-900">{formatIDR(goal.current_amount)}</strong>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-500">Kurang lagi:</span>
-            <strong className="text-sky-600 dark:text-sky-400">
+            <strong className="font-mono tabular-nums text-sky-600">
               {metrics.isCompleted ? 'Target Tercapai!' : formatIDR(metrics.shortageAmount)}
             </strong>
           </div>
@@ -375,49 +373,50 @@ export function GoalContributionModal({
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="text-xs font-bold text-slate-600">
                 Nominal (Rp)
               </label>
               {mode === 'deposit' && metrics.shortageAmount > 0 && (
                 <button
                   type="button"
-                  onClick={() => setAmountRaw(String(metrics.shortageAmount))}
+                  onClick={() => setAmount(metrics.shortageAmount)}
                   className="text-[11px] font-bold text-sky-600 hover:underline"
                 >
                   Lunasi sisa ({formatIDR(metrics.shortageAmount)})
                 </button>
               )}
             </div>
-            <input
-              type="text"
-              inputMode="numeric"
-              value={amountRaw ? parseNumericInput(amountRaw).toLocaleString('id-ID') : ''}
-              onChange={(e) => setAmountRaw(e.target.value)}
+            <AccountingInput
+              size="lg"
+              value={amount}
+              onChange={setAmount}
               placeholder="500.000"
-              className="w-full h-11 px-3.5 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-base font-mono font-extrabold focus:outline-none focus:border-sky-500"
+              ariaLabel="Nominal Setoran atau Penarikan"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <label className="text-xs font-bold text-slate-600">
               Sumber Dana Terkait
             </label>
-            <select
+            <FinanceSelect
               value={walletId}
-              onChange={(e) => setWalletId(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm"
-            >
-              <option value="">-- Tidak dihubungkan ke dompet --</option>
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
+              onChange={setWalletId}
+              placeholder="-- Tidak dihubungkan ke dompet --"
+              ariaLabel="Sumber Dana Terkait"
+              options={[
+                { value: '', label: '-- Tidak dihubungkan ke dompet --' },
+                ...wallets.map((w) => ({
+                  value: w.id,
+                  label: w.name,
+                  dotColor: w.color,
+                })),
+              ]}
+            />
           </div>
 
           {walletId && (
-            <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <label className="flex items-start gap-2.5 text-xs text-slate-600">
               <input
                 type="checkbox"
                 checked={syncWallet}
@@ -437,7 +436,7 @@ export function GoalContributionModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Catatan singkat (opsional)"
-            className="w-full h-10 px-3 rounded-xl bg-sky-50/60 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 text-sm"
+            className="w-full h-10 px-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:bg-white"
           />
 
           <button

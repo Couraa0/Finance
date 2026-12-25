@@ -3,11 +3,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Pencil,
   Printer,
-  TrendingDown,
-  TrendingUp,
 } from 'lucide-react';
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -35,11 +36,21 @@ import {
   buildMultiMonthTrend,
   buildTransactionsCSV,
 } from '@/lib/reports';
+import { getCategoryIcon } from '@/lib/category-icons';
+import { getAppTheme } from '@/lib/themes';
+import type { FinanceCategory } from '@/types/finance';
+import { CategoryFormModal } from '@/components/categories/CategoryFormModal';
+import { MonthlyBudgetModal } from '@/components/reports/MonthlyBudgetModal';
 
 export function ReportsPage() {
-  const { hideBalance } = useFinanceAuth();
-  const { transactions, categories, wallets } = useFinanceData();
+  const { hideBalance, theme, monthlyBudgetLimit } = useFinanceAuth();
+  const themePalette = getAppTheme(theme);
+  const { transactions, categories, wallets, invalidateAll } = useFinanceData();
   const [monthKey, setMonthKey] = useState(() => getMonthKey());
+  const [chartMode, setChartMode] = useState<'area' | 'bar'>('area');
+  const [editingCategory, setEditingCategory] = useState<FinanceCategory | null>(null);
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
 
   const report = useMemo(
     () => buildMonthlyReport(transactions, categories, monthKey),
@@ -56,6 +67,27 @@ export function ReportsPage() {
     [transactions, categories, monthKey]
   );
 
+  const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
+
+  const categoryBudgetSum = useMemo(
+    () =>
+      categories
+        .filter((c) => c.type === 'expense')
+        .reduce((s, c) => s + (Number(c.monthly_budget) || 0), 0),
+    [categories]
+  );
+
+  const effectiveBudgetLimit =
+    monthlyBudgetLimit > 0 ? monthlyBudgetLimit : categoryBudgetSum;
+  const effectiveBudgetSpent =
+    monthlyBudgetLimit > 0
+      ? report.totalExpense
+      : budgetProgress.reduce((s, b) => s + b.spent, 0);
+  const effectiveBudgetPct =
+    effectiveBudgetLimit > 0
+      ? Math.min(100, Math.round((effectiveBudgetSpent / effectiveBudgetLimit) * 100))
+      : 0;
+
   const handleExportMonthCSV = () => {
     const monthTx = transactions.filter((t) => getMonthKey(t.occurred_at) === monthKey);
     const csv = buildTransactionsCSV(monthTx, wallets, categories);
@@ -71,27 +103,27 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Month Navigator + Export Actions */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3 flex items-center justify-between gap-2 shadow-sm">
-        <div className="flex items-center gap-1">
+      {/* Month Navigator + Actions */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 rounded-full bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => setMonthKey((k) => shiftMonthKey(k, -1))}
-            className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-slate-800 hover:bg-sky-100 flex items-center justify-center text-sky-700 dark:text-sky-300"
+            className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm"
             aria-label="Bulan Sebelumnya"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={16} />
           </button>
-          <span className="px-2 text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white min-w-[130px] text-center">
+          <span className="px-2.5 text-xs font-extrabold text-slate-800 min-w-[116px] text-center">
             {formatMonthLabel(monthKey)}
           </span>
           <button
             type="button"
             onClick={() => setMonthKey((k) => shiftMonthKey(k, 1))}
-            className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-slate-800 hover:bg-sky-100 flex items-center justify-center text-sky-700 dark:text-sky-300"
+            className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm"
             aria-label="Bulan Berikutnya"
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={16} />
           </button>
         </div>
 
@@ -99,206 +131,310 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={handleExportMonthCSV}
-            className="h-9 px-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-xs font-bold flex items-center gap-1"
-            title="Download CSV Bulanan"
+            className="h-9 px-3 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
           >
-            <Download size={14} /> CSV
+            <Download size={13} /> CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="h-9 px-2.5 rounded-xl bg-sky-50 dark:bg-slate-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1"
-            title="Cetak / Print PDF"
+            className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center"
+            title="Cetak PDF"
           >
             <Printer size={14} />
           </button>
         </div>
       </div>
 
-      {/* 4 Monthly KPI Cards */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>Pemasukan</span>
-            <TrendingUp size={14} className="text-emerald-500" />
-          </div>
-          <p className="text-base font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-            {formatCompactIDR(report.totalIncome, hideBalance)}
-          </p>
-          {report.incomeDeltaPct !== null && (
-            <p className="text-[10px] text-slate-400 mt-1">
-              {report.incomeDeltaPct >= 0 ? `+${report.incomeDeltaPct}%` : `${report.incomeDeltaPct}%`} vs bulan lalu
+      {/* Hero Total Spending + Area/Bar Chart (Bankify & Finora style) */}
+      <section className="finora-card rounded-[24px] p-4 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500">Total Spending</p>
+            <p className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
+              {formatIDR(report.totalExpense, hideBalance)}
             </p>
-          )}
+            <div className="flex items-center gap-2 mt-1 text-[11px]">
+              <span className="font-bold font-mono tabular-nums text-emerald-600">
+                Masuk: {formatCompactIDR(report.totalIncome, hideBalance)}
+              </span>
+              <span className="text-slate-300">•</span>
+              <span className="font-bold tabular-nums text-sky-600">
+                Savings: {report.savingsRatePct}%
+              </span>
+            </div>
+          </div>
+
+          <div className="flex rounded-full bg-slate-100 p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setChartMode('area')}
+              className={`px-2.5 py-1 rounded-full transition-colors ${
+                chartMode === 'area'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600'
+              }`}
+            >
+              Kurva
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartMode('bar')}
+              className={`px-2.5 py-1 rounded-full transition-colors ${
+                chartMode === 'bar'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600'
+              }`}
+            >
+              Batang
+            </button>
+          </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
-            <span>Pengeluaran</span>
-            <TrendingDown size={14} className="text-rose-500" />
-          </div>
-          <p className="text-base font-extrabold font-mono text-rose-600 dark:text-rose-400 mt-1">
-            {formatCompactIDR(report.totalExpense, hideBalance)}
-          </p>
-          {report.expenseDeltaPct !== null && (
-            <p className="text-[10px] text-slate-400 mt-1">
-              {report.expenseDeltaPct >= 0 ? `+${report.expenseDeltaPct}%` : `${report.expenseDeltaPct}%`} vs bulan lalu
-            </p>
-          )}
+        <div className="h-44 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            {chartMode === 'area' ? (
+              <AreaChart data={sixMonthTrend}>
+                <defs>
+                  <linearGradient id="blueAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={themePalette.primaryHex} stopOpacity={0.32} />
+                    <stop offset="95%" stopColor={themePalette.primaryHex} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis
+                  tick={{ fontSize: 10 }}
+                  width={42}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) =>
+                    v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`
+                  }
+                />
+                <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
+                <Area
+                  type="monotone"
+                  dataKey="expense"
+                  name="Pengeluaran"
+                  stroke={themePalette.primaryHex}
+                  strokeWidth={2.5}
+                  fill="url(#blueAreaGrad)"
+                />
+              </AreaChart>
+            ) : (
+              <BarChart data={sixMonthTrend}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis
+                  tick={{ fontSize: 10 }}
+                  width={42}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) =>
+                    v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`
+                  }
+                />
+                <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
+                <Bar dataKey="income" name="Pemasukan" fill={themePalette.lightHex} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="expense" name="Pengeluaran" fill={themePalette.primaryHex} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            )}
+          </ResponsiveContainer>
         </div>
+      </section>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-500">Net Cashflow</span>
-          <p
-            className={`text-base font-extrabold font-mono mt-1 ${
-              report.netCashflow >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600'
-            }`}
+      {/* Monthly Budget Summary Card (Editable Nominal + Category fallback) */}
+      <section className="finora-blue-card rounded-[24px] p-4 text-white space-y-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold text-white/80">Monthly Budget</p>
+            <p className="text-xl font-extrabold font-mono mt-0.5">
+              {effectiveBudgetLimit > 0
+                ? formatIDR(effectiveBudgetLimit, hideBalance)
+                : 'Belum Diatur'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBudgetModalOpen(true)}
+            className="h-8 px-3 rounded-full bg-white text-sky-700 font-extrabold text-xs inline-flex items-center gap-1 shadow-sm hover:scale-105 transition-transform shrink-0"
           >
-            {report.netCashflow >= 0 ? '+' : ''}
-            {formatCompactIDR(report.netCashflow, hideBalance)}
-          </p>
-          <p className="text-[10px] text-slate-400 mt-1">
-            {report.netCashflow >= 0 ? 'Surplus' : 'Defisit'} • {report.txCount} transaksi
-          </p>
+            <Pencil size={12} /> {effectiveBudgetLimit > 0 ? 'Edit' : 'Atur Budget'}
+          </button>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-500">Savings Rate</span>
-          <p className="text-base font-extrabold font-mono text-slate-900 dark:text-white mt-1">
-            {report.savingsRatePct}%
-          </p>
-          <p className="text-[10px] text-slate-400 mt-1">
-            Rasio tabungan dari pemasukan
-          </p>
-        </div>
-      </div>
-
-      {/* Category Breakdown Donut Chart */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
-        <h3 className="text-xs font-extrabold text-slate-800 dark:text-white">
-          Komposisi Pengeluaran per Kategori
-        </h3>
-        {report.expenseByCategory.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6 text-center">
-            Belum ada pengeluaran tercatat di bulan ini.
-          </p>
+        {effectiveBudgetLimit > 0 ? (
+          <>
+            <div className="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-white transition-all"
+                style={{ width: `${effectiveBudgetPct}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-[11px] text-white/85 font-medium">
+              <span>
+                {formatCompactIDR(effectiveBudgetSpent, hideBalance)} terpakai ({effectiveBudgetPct}%)
+              </span>
+              <span>
+                {effectiveBudgetSpent > effectiveBudgetLimit
+                  ? `Over ${formatCompactIDR(effectiveBudgetSpent - effectiveBudgetLimit, hideBalance)}`
+                  : `${formatCompactIDR(effectiveBudgetLimit - effectiveBudgetSpent, hideBalance)} tersisa`}
+              </span>
+            </div>
+          </>
         ) : (
-          <div className="space-y-3">
-            <div className="h-48 w-full">
+          <p className="text-[11px] text-white/85">
+            Klik <strong>Atur Budget</strong> untuk menetapkan batas pengeluaran bulanan Anda.
+          </p>
+        )}
+      </section>
+
+      {/* Donut Spending Breakdown + Top Categories (Bankify / Finora style) */}
+      <section className="finora-card rounded-[24px] p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-extrabold text-slate-900">
+            Top Categories &amp; Breakdown
+          </h3>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCategory(null);
+              setCatModalOpen(true);
+            }}
+            className="text-xs font-bold text-sky-600"
+          >
+            + Kategori
+          </button>
+        </div>
+
+        {report.expenseByCategory.length === 0 ? (
+          <div className="py-4 flex flex-col items-center text-center space-y-2">
+            <img
+              src="/assets/analytics-art.svg"
+              alt="Ilustrasi Analitik"
+              className="w-40 h-28 object-contain"
+            />
+            <p className="text-xs text-slate-500">
+              Belum ada pengeluaran tercatat di bulan ini.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="relative h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={report.expenseByCategory}
                     dataKey="amount"
                     nameKey="name"
-                    innerRadius={48}
-                    outerRadius={76}
+                    innerRadius={50}
+                    outerRadius={74}
                     paddingAngle={3}
                   >
                     {report.expenseByCategory.map((item) => (
                       <Cell key={item.categoryId} fill={item.color} />
                     ))}
                   </Pie>
-                  <Tooltip
-                    formatter={(val: number) => formatIDR(val, hideBalance)}
-                  />
+                  <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
                 </PieChart>
               </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-xs font-extrabold font-mono tabular-nums text-slate-900">
+                  {formatCompactIDR(report.totalExpense, hideBalance)}
+                </span>
+                <span className="text-[10px] text-slate-400">spent</span>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              {report.expenseByCategory.map((cat) => (
-                <div key={cat.categoryId} className="space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: cat.color }}
-                      />
-                      {cat.name} ({cat.pct}%)
-                    </span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">
-                      {formatIDR(cat.amount, hideBalance)}
-                    </span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="space-y-3">
+              {report.expenseByCategory.map((item) => {
+                const fullCat = catMap.get(item.categoryId);
+                const CatIcon = getCategoryIcon(fullCat?.icon);
+                return (
+                  <div key={item.categoryId} className="flex items-center gap-3">
                     <div
-                      className="h-full rounded-full"
-                      style={{ width: `${cat.pct}%`, backgroundColor: cat.color }}
-                    />
+                      className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${item.color}18`, color: item.color }}
+                    >
+                      <CatIcon size={16} />
+                    </div>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800 truncate">
+                          {item.name}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-mono tabular-nums font-extrabold text-slate-900">
+                            {formatIDR(item.amount, hideBalance)}
+                          </span>
+                          <span className="text-[11px] font-bold tabular-nums text-slate-400 w-9 text-right">
+                            {item.pct}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${item.pct}%`, backgroundColor: item.color }}
+                        />
+                      </div>
+                    </div>
+                    {fullCat && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCategory(fullCat);
+                          setCatModalOpen(true);
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600"
+                        title={`Edit kategori ${fullCat.name}`}
+                      >
+                        <Pencil size={13} />
+                      </button>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
       </section>
 
-      {/* 6-Month Cashflow Trend */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
-        <h3 className="text-xs font-extrabold text-slate-800 dark:text-white">
-          Tren 6 Bulan Terakhir (Masuk vs Keluar)
-        </h3>
-        <div className="h-52 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={sixMonthTrend}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis
-                tick={{ fontSize: 10 }}
-                width={48}
-                tickFormatter={(v) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`)}
-              />
-              <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
-              <Bar dataKey="income" name="Pemasukan" fill="#10b981" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="expense" name="Pengeluaran" fill="#f43f5e" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+      {/* Gen-Z Money Tip Card */}
+      <section className="rounded-[22px] bg-sky-50/75 border border-sky-200/80 p-3.5 flex items-center gap-3">
+        <img
+          src="/assets/money-tip.svg"
+          alt="Money Tip"
+          className="w-14 h-14 object-contain shrink-0"
+        />
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-xs font-extrabold text-slate-900">Money Tip</p>
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            {effectiveBudgetLimit > 0
+              ? effectiveBudgetPct <= 70
+                ? `Mantap! Pemakaian budget bulan ini masih ${effectiveBudgetPct}%, pertahankan di bawah 70%.`
+                : effectiveBudgetPct <= 100
+                  ? `Budget sudah terpakai ${effectiveBudgetPct}%. Rem pengeluaran non-prioritas akhir bulan ya!`
+                  : `Budget terlewati (${effectiveBudgetPct}%). Cek kategori terbesar di atas atau sesuaikan limit budget.`
+              : 'Atur Monthly Budget bulanan agar cashflow tetap terkontrol dan target tabungan cepat tercapai!'}
+          </p>
         </div>
       </section>
 
-      {/* Monthly Budgets */}
-      {budgetProgress.length > 0 && (
-        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
-          <h3 className="text-xs font-extrabold text-slate-800 dark:text-white">
-            Kontrol Budget Bulanan
-          </h3>
-          <div className="space-y-3">
-            {budgetProgress.map((b) => (
-              <div key={b.category.id} className="space-y-1 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-700 dark:text-slate-200">
-                    {b.category.name}
-                  </span>
-                  <span
-                    className={`font-mono font-bold ${
-                      b.status === 'over'
-                        ? 'text-rose-600'
-                        : b.status === 'warning'
-                          ? 'text-amber-600'
-                          : 'text-emerald-600'
-                    }`}
-                  >
-                    {formatCompactIDR(b.spent, hideBalance)} / {formatCompactIDR(b.limit, hideBalance)} ({b.pct}%)
-                  </span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      b.status === 'over'
-                        ? 'bg-rose-500'
-                        : b.status === 'warning'
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500'
-                    }`}
-                    style={{ width: `${Math.min(100, b.pct)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <CategoryFormModal
+        open={catModalOpen}
+        category={editingCategory}
+        onClose={() => setCatModalOpen(false)}
+        onSaved={invalidateAll}
+      />
+
+      <MonthlyBudgetModal
+        open={budgetModalOpen}
+        currentSpent={report.totalExpense}
+        categoryBudgetSum={categoryBudgetSum}
+        onClose={() => setBudgetModalOpen(false)}
+      />
     </div>
   );
 }

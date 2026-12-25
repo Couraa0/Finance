@@ -17,6 +17,7 @@ import {
   updateFinanceProfile,
   upsertFinanceSettings,
 } from '@/lib/finance-db';
+import { getAppTheme, normalizeThemePreference } from '@/lib/themes';
 import type {
   FinanceProfile,
   FinanceSettings,
@@ -109,11 +110,15 @@ interface FinanceAuthContextValue {
   toggleHideBalance: () => void;
   theme: ThemePreference;
   setThemePreference: (pref: ThemePreference) => Promise<void>;
+  monthlyBudgetLimit: number;
+  setMonthlyBudgetLimit: (amount: number) => Promise<void>;
   autoLockMinutes: number;
   setAutoLockMinutes: (mins: number) => Promise<void>;
   failedAttempts: number;
   cooldownRemainingSec: number;
   signIn: (email: string, password: string) => Promise<void>;
+  shouldRedirectHome: boolean;
+  clearRedirectHome: () => void;
   switchUser: () => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<FinanceProfile, 'full_name' | 'avatar_color'>>) => Promise<void>;
@@ -136,25 +141,33 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
   const [pinStatus, setPinStatus] = useState<PinGateStatus>('checking');
   const [hideBalance, setHideBalance] = useState(false);
   const [theme, setTheme] = useState<ThemePreference>(() => {
-    const saved = localStorage.getItem('rakha_finance_theme') as ThemePreference | null;
-    return saved || 'light';
+    return normalizeThemePreference(localStorage.getItem('rakha_finance_color_theme'));
   });
+  const [monthlyBudgetLimit, setMonthlyBudgetState] = useState<number>(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const idleTimerRef = useRef<number | null>(null);
   const hiddenAtRef = useRef<number | null>(null);
+  const loadedUserIdRef = useRef<string | null>(null);
+  const pinStatusRef = useRef<PinGateStatus>('checking');
+  const justSignedInRef = useRef(false);
+  const [shouldRedirectHome, setShouldRedirectHome] = useState(false);
+
+  useEffect(() => {
+    pinStatusRef.current = pinStatus;
+  }, [pinStatus]);
 
   useEffect(() => {
     const root = document.documentElement;
-    const apply = (pref: ThemePreference) => {
-      const dark =
-        pref === 'dark' ||
-        (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      root.classList.toggle('dark', dark);
-    };
-    apply(theme);
-    localStorage.setItem('rakha_finance_theme', theme);
+    root.classList.remove('dark');
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('rakha_finance_color_theme', theme);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', getAppTheme(theme).primaryHex);
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -173,6 +186,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
 
   const loadUserSessionData = useCallback(async (currentUser: User | null) => {
     if (!isSupabaseConfigured || !currentUser) {
+      loadedUserIdRef.current = null;
       setProfile(null);
       setSettings(null);
       setFailedAttempts(0);
@@ -181,6 +195,15 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    // Jangan re-lock sesi jika TOKEN_REFRESHED datang saat user yang sama sedang aktif (unlocked)
+    if (
+      loadedUserIdRef.current === currentUser.id &&
+      pinStatusRef.current === 'unlocked'
+    ) {
+      return;
+    }
+
+    loadedUserIdRef.current = currentUser.id;
     const guard = readAttemptState(currentUser.id);
     setFailedAttempts(guard.failedCount);
     setCooldownUntil(guard.cooldownUntil);
@@ -201,8 +224,29 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       } else {
         setSettings(userSettings);
         setHideBalance(Boolean(userSettings.hide_balance_default));
-        if (userSettings.theme) setTheme(userSettings.theme);
-        setPinStatus('locked');
+        const localBudgetRaw = localStorage.getItem(`rakha_finance_monthly_budget_${currentUser.id}`);
+        if (typeof userSettings.monthly_budget_limit === 'number' && userSettings.monthly_budget_limit >= 0) {
+          setMonthlyBudgetState(userSettings.monthly_budget_limit);
+        } else if (localBudgetRaw !== null) {
+          setMonthlyBudgetState(Math.max(0, Number(localBudgetRaw) || 0));
+        }
+        const userLocalTheme = localStorage.getItem(`rakha_finance_color_theme_${currentUser.id}`);
+        if (userLocalTheme) {
+          setTheme(normalizeThemePreference(userLocalTheme));
+        } else if (
+          userSettings.theme &&
+          ['blue', 'green', 'black', 'pink'].includes(userSettings.theme)
+        ) {
+          setTheme(normalizeThemePreference(userSettings.theme));
+        }
+        // Jika baru saja login pakai email + password, langsung masuk ke Home Page!
+        if (justSignedInRef.current) {
+          justSignedInRef.current = false;
+          setShouldRedirectHome(true);
+          setPinStatus('unlocked');
+        } else {
+          setPinStatus('locked');
+        }
       }
     } catch (err) {
       if (isTableMissingError(err)) {
@@ -222,9 +266,12 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       void loadUserSessionData(u);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user ?? null;
       setUser(u);
+      if (event === 'TOKEN_REFRESHED' && u && loadedUserIdRef.current === u.id) {
+        return;
+      }
       void loadUserSessionData(u);
     });
 
@@ -279,12 +326,22 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
   }, [pinStatus, autoLockMinutes, lockNow]);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+    justSignedInRef.current = true;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        justSignedInRef.current = false;
+        throw error;
+      }
+    } catch (err) {
+      justSignedInRef.current = false;
+      throw err;
+    }
   };
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    loadedUserIdRef.current = null;
     setProfile(null);
     setSettings(null);
     setPinStatus('unauthenticated');
@@ -313,6 +370,32 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
     setSavedAccounts(saveQuickAccount(updated));
   };
 
+  const persistSettingsSafe = async (
+    targetUserId: string,
+    payload: Omit<FinanceSettings, 'user_id' | 'updated_at'>
+  ): Promise<FinanceSettings> => {
+    try {
+      return await upsertFinanceSettings(targetUserId, payload);
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      const msg = (err as { message?: string })?.message || '';
+      const safePayload = { ...payload };
+      if (code === '42703' || msg.includes('monthly_budget_limit')) {
+        delete safePayload.monthly_budget_limit;
+        return upsertFinanceSettings(targetUserId, safePayload);
+      }
+      // Fallback jika DB user masih memakai check constraint lama ('light'/'dark'/'system')
+      if (code === '23514') {
+        delete safePayload.monthly_budget_limit;
+        return upsertFinanceSettings(targetUserId, {
+          ...safePayload,
+          theme: 'light' as unknown as ThemePreference,
+        });
+      }
+      throw err;
+    }
+  };
+
   const setupPin = async (newPin: string) => {
     if (!user) throw new Error('User belum terdeteksi.');
     if (!isValidPinFormat(newPin)) {
@@ -320,7 +403,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
     }
     const salt = generateSalt();
     const hash = await hashPin(newPin, salt);
-    const saved = await upsertFinanceSettings(user.id, {
+    const saved = await persistSettingsSafe(user.id, {
       pin_hash: hash,
       pin_salt: salt,
       auto_lock_minutes: settings?.auto_lock_minutes ?? 5,
@@ -332,6 +415,8 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
     writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
     setFailedAttempts(0);
     setCooldownUntil(0);
+    justSignedInRef.current = false;
+    setShouldRedirectHome(true);
     setPinStatus('unlocked');
   };
 
@@ -343,6 +428,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
       setFailedAttempts(0);
       setCooldownUntil(0);
+      setShouldRedirectHome(true);
       setPinStatus('unlocked');
       return true;
     }
@@ -378,7 +464,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
     }
     const salt = generateSalt();
     const hash = await hashPin(newPin, salt);
-    const updated = await upsertFinanceSettings(user.id, {
+    const updated = await persistSettingsSafe(user.id, {
       pin_hash: hash,
       pin_salt: salt,
       auto_lock_minutes: settings.auto_lock_minutes,
@@ -391,14 +477,18 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const setThemePreference = async (pref: ThemePreference) => {
-    setTheme(pref);
+    const normalized = normalizeThemePreference(pref);
+    setTheme(normalized);
+    if (user) {
+      localStorage.setItem(`rakha_finance_color_theme_${user.id}`, normalized);
+    }
     if (!settings || !user) return;
-    const updated = await upsertFinanceSettings(user.id, {
+    const updated = await persistSettingsSafe(user.id, {
       pin_hash: settings.pin_hash,
       pin_salt: settings.pin_salt,
       auto_lock_minutes: settings.auto_lock_minutes,
       currency: settings.currency,
-      theme: pref,
+      theme: normalized,
       hide_balance_default: hideBalance,
     });
     setSettings(updated);
@@ -406,12 +496,31 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
 
   const setAutoLockMinutes = async (mins: number) => {
     if (!settings || !user) return;
-    const updated = await upsertFinanceSettings(user.id, {
+    const updated = await persistSettingsSafe(user.id, {
       pin_hash: settings.pin_hash,
       pin_salt: settings.pin_salt,
       auto_lock_minutes: mins,
       currency: settings.currency,
       theme,
+      monthly_budget_limit: monthlyBudgetLimit,
+      hide_balance_default: hideBalance,
+    });
+    setSettings(updated);
+  };
+
+  const setMonthlyBudgetLimit = async (amount: number) => {
+    const clean = Math.max(0, Math.round(Number(amount) || 0));
+    setMonthlyBudgetState(clean);
+    if (!user) return;
+    localStorage.setItem(`rakha_finance_monthly_budget_${user.id}`, String(clean));
+    if (!settings) return;
+    const updated = await persistSettingsSafe(user.id, {
+      pin_hash: settings.pin_hash,
+      pin_salt: settings.pin_salt,
+      auto_lock_minutes: settings.auto_lock_minutes,
+      currency: settings.currency,
+      theme,
+      monthly_budget_limit: clean,
       hide_balance_default: hideBalance,
     });
     setSettings(updated);
@@ -431,11 +540,15 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
         toggleHideBalance: () => setHideBalance((prev) => !prev),
         theme,
         setThemePreference,
+        monthlyBudgetLimit,
+        setMonthlyBudgetLimit,
         autoLockMinutes,
         setAutoLockMinutes,
         failedAttempts,
         cooldownRemainingSec,
         signIn,
+        shouldRedirectHome,
+        clearRedirectHome: () => setShouldRedirectHome(false),
         switchUser,
         signOut,
         updateProfile,

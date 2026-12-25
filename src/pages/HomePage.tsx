@@ -2,34 +2,43 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
-  ArrowRight,
   Camera,
   CheckCircle2,
-  Clock,
+  CreditCard,
   Landmark,
   Pencil,
   PiggyBank,
   Plus,
   Receipt,
   Repeat,
+  Send,
   Smartphone,
   Target,
-  TrendingDown,
+  Trash2,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
-import { advanceDueDate, createTransaction, updateRecurringRule } from '@/lib/finance-db';
+import {
+  advanceDueDate,
+  createTransaction,
+  deleteTransaction,
+  updateRecurringRule,
+} from '@/lib/finance-db';
 import { formatCompactIDR, formatDateID, formatIDR, getMonthKey } from '@/lib/format';
 import { buildMonthlyReport } from '@/lib/reports';
 import { calculateGoalProgress } from '@/lib/savings';
-import type { FinanceWallet, TransactionType } from '@/types/finance';
+import { getCategoryIcon } from '@/lib/category-icons';
+import { SwipeableRow } from '@/components/common/SwipeableRow';
+import type { FinanceTransaction, FinanceWallet, TransactionType } from '@/types/finance';
 import { WalletFormModal } from '@/components/wallets/WalletFormModal';
+import { MonthlyBudgetModal } from '@/components/reports/MonthlyBudgetModal';
 
 interface HomePageProps {
   onOpenTxModal: (type?: TransactionType) => void;
+  onEditTransaction: (tx: FinanceTransaction) => void;
 }
 
 const WALLET_TYPE_LABEL: Record<string, string> = {
@@ -43,19 +52,19 @@ const WALLET_TYPE_LABEL: Record<string, string> = {
 function WalletIcon({ type }: { type: string }) {
   switch (type) {
     case 'savings':
-      return <PiggyBank size={16} />;
+      return <PiggyBank size={15} />;
     case 'bank':
     case 'salary':
-      return <Landmark size={16} />;
+      return <Landmark size={15} />;
     case 'ewallet':
-      return <Smartphone size={16} />;
+      return <Smartphone size={15} />;
     default:
-      return <Wallet size={16} />;
+      return <Wallet size={15} />;
   }
 }
 
-export function HomePage({ onOpenTxModal }: HomePageProps) {
-  const { hideBalance, user } = useFinanceAuth();
+export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
+  const { hideBalance, user, monthlyBudgetLimit } = useFinanceAuth();
   const {
     activeWallets,
     totalNetBalance,
@@ -70,6 +79,7 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<FinanceWallet | null>(null);
   const [processingRuleId, setProcessingRuleId] = useState<string | null>(null);
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
 
   const monthKey = getMonthKey();
   const monthlyReport = useMemo(
@@ -77,8 +87,12 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
     [transactions, categories, monthKey]
   );
 
+  const totalGoalSaved = useMemo(
+    () => goals.reduce((s, g) => s + (Number(g.current_amount) || 0), 0),
+    [goals]
+  );
   const activeGoals = useMemo(
-    () => goals.filter((g) => g.status !== 'completed').slice(0, 3),
+    () => goals.filter((g) => g.status !== 'completed').slice(0, 2),
     [goals]
   );
 
@@ -94,9 +108,23 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
     [activeWallets]
   );
   const catMap = useMemo(
-    () => new Map(categories.map((c) => [c.id, c.name])),
+    () => new Map(categories.map((c) => [c.id, c])),
     [categories]
   );
+
+  const categoryBudgetSum = useMemo(
+    () =>
+      categories
+        .filter((c) => c.type === 'expense')
+        .reduce((s, c) => s + (Number(c.monthly_budget) || 0), 0),
+    [categories]
+  );
+  const effectiveBudget =
+    monthlyBudgetLimit > 0 ? monthlyBudgetLimit : categoryBudgetSum;
+  const budgetPct =
+    effectiveBudget > 0
+      ? Math.min(100, Math.round((monthlyReport.totalExpense / effectiveBudget) * 100))
+      : 0;
 
   const handleRecordRecurring = async (ruleId: string) => {
     const rule = recurringRules.find((r) => r.id === ruleId);
@@ -125,121 +153,198 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
     }
   };
 
+  const handleQuickDeleteTx = async (tx: FinanceTransaction) => {
+    if (!window.confirm('Hapus transaksi ini?')) return;
+    try {
+      await deleteTransaction(tx.id, tx.receipt_path);
+      toast.success('Transaksi dihapus.');
+      await invalidateAll();
+    } catch (err) {
+      toast.error((err as Error).message || 'Gagal menghapus transaksi.');
+    }
+  };
+
+  const monthDelta = monthlyReport.totalIncome - monthlyReport.totalExpense;
+
   return (
-    <div className="space-y-4">
-      {/* 1. Hero Total Balance Card */}
-      <section className="rounded-3xl bg-gradient-to-br from-sky-500 via-sky-600 to-sky-700 text-white p-5 shadow-lg shadow-sky-600/20 space-y-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold text-sky-100">Total Saldo Bersih</p>
-            <p className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5 font-mono">
+    <div className="space-y-5">
+      {/* 1. Rich Theme Gradient Hero Balance Card (Finora / Bankify style) */}
+      <section className="finora-blue-card rounded-[24px] p-5 text-white">
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs font-medium text-white/80">Total Balance</p>
+            <p className="text-[26px] font-extrabold tracking-tight font-mono tabular-nums leading-tight">
               {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
             </p>
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold">
-            {activeWallets.length} Sumber Dana
-          </span>
-        </div>
-
-        {/* Month In / Out Pills */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-white/12 border border-white/15 px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] text-sky-100 font-semibold">
-              <TrendingUp size={13} className="text-emerald-300" />
-              <span>Masuk Bulan Ini</span>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+              <span>{monthDelta >= 0 ? '▲' : '▼'}</span>
+              <span className="font-mono tabular-nums">
+                {formatCompactIDR(Math.abs(monthDelta), hideBalance)} bulan ini
+              </span>
             </div>
-            <p className="text-sm font-extrabold mt-0.5 font-mono">
-              {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
-            </p>
           </div>
 
-          <div className="rounded-2xl bg-white/12 border border-white/15 px-3 py-2.5">
-            <div className="flex items-center gap-1.5 text-[11px] text-sky-100 font-semibold">
-              <TrendingDown size={13} className="text-rose-300" />
-              <span>Keluar Bulan Ini</span>
+          {/* Decorative Mini Debit/Vault Card matching active theme */}
+          <div className="shrink-0 w-24 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 p-2.5 flex flex-col justify-between shadow-lg rotate-2">
+            <div className="flex items-center justify-between">
+              <div className="w-5 h-3.5 rounded bg-amber-300/90" />
+              <CreditCard size={12} className="text-white/90" />
             </div>
-            <p className="text-sm font-extrabold mt-0.5 font-mono">
-              {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
-            </p>
+            <p className="text-[9px] font-mono tracking-widest text-white/95">•••• 0505</p>
           </div>
-        </div>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-4 gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => onOpenTxModal('expense')}
-            className="rounded-2xl bg-white/15 hover:bg-white/25 py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition-colors"
-          >
-            <Camera size={17} />
-            <span>Foto Struk</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenTxModal('income')}
-            className="rounded-2xl bg-white/15 hover:bg-white/25 py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition-colors"
-          >
-            <TrendingUp size={17} />
-            <span>Pemasukan</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenTxModal('transfer')}
-            className="rounded-2xl bg-white/15 hover:bg-white/25 py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition-colors"
-          >
-            <ArrowLeftRight size={17} />
-            <span>Transfer</span>
-          </button>
-          <Link
-            to="/goals"
-            className="rounded-2xl bg-white/15 hover:bg-white/25 py-2.5 px-1 flex flex-col items-center gap-1 text-[11px] font-bold transition-colors"
-          >
-            <Target size={17} />
-            <span>Target</span>
-          </Link>
         </div>
       </section>
 
-      {/* 2. Recurring Due Reminders */}
+      {/* 2. 4 Clean Circular Action Buttons (Finora / Bankify style) */}
+      <section className="grid grid-cols-4 gap-2 text-center">
+        <button
+          type="button"
+          onClick={() => onOpenTxModal('expense')}
+          className="flex flex-col items-center gap-1.5 group"
+        >
+          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-sky-50 group-hover:text-sky-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+            <Camera size={19} />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600">
+            Struk
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenTxModal('income')}
+          className="flex flex-col items-center gap-1.5 group"
+        >
+          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+            <TrendingUp size={19} />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600">
+            Masuk
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenTxModal('transfer')}
+          className="flex flex-col items-center gap-1.5 group"
+        >
+          <div className="w-12 h-12 rounded-full bg-sky-600 text-white group-hover:bg-sky-700 flex items-center justify-center transition-colors shadow-md shadow-slate-900/15">
+            <Send size={18} />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600">
+            Transfer
+          </span>
+        </button>
+
+        <Link to="/goals" className="flex flex-col items-center gap-1.5 group">
+          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-sky-50 group-hover:text-sky-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+            <Target size={19} />
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600">
+            Goals
+          </span>
+        </Link>
+      </section>
+
+      {/* 3. Quick Overview 2x2 Grid (Bankify style) */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-extrabold text-slate-900">
+            Quick Overview
+          </h2>
+          <Link to="/reports" className="text-xs font-bold text-sky-600">
+            This Month →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
+            <p className="text-[11px] font-semibold text-slate-500">Income</p>
+            <div className="flex items-baseline justify-between gap-1">
+              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
+              </p>
+              {monthlyReport.incomeDeltaPct !== null && (
+                <span className="text-[10px] font-bold text-emerald-600 shrink-0">
+                  {monthlyReport.incomeDeltaPct >= 0 ? `+${monthlyReport.incomeDeltaPct}%` : `${monthlyReport.incomeDeltaPct}%`}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
+            <p className="text-[11px] font-semibold text-slate-500">Expenses</p>
+            <div className="flex items-baseline justify-between gap-1">
+              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
+              </p>
+              {monthlyReport.expenseDeltaPct !== null && (
+                <span className="text-[10px] font-bold text-rose-600 shrink-0">
+                  {monthlyReport.expenseDeltaPct >= 0 ? `+${monthlyReport.expenseDeltaPct}%` : `${monthlyReport.expenseDeltaPct}%`}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
+            <p className="text-[11px] font-semibold text-slate-500">Transactions</p>
+            <div className="flex items-baseline justify-between gap-1">
+              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900">
+                {monthlyReport.txCount}
+              </p>
+              <span className="text-[10px] font-bold text-sky-600">Bulan Ini</span>
+            </div>
+          </div>
+
+          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
+            <p className="text-[11px] font-semibold text-slate-500">Savings</p>
+            <div className="flex items-baseline justify-between gap-1">
+              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(totalGoalSaved, hideBalance)}
+              </p>
+              <span className="text-[10px] font-bold text-emerald-600">
+                {goals.length} Target
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Recurring Due Reminders */}
       {dueRules.length > 0 && (
-        <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 p-3.5 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800 dark:text-amber-300">
+        <section className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800">
             <Repeat size={14} />
             <span>Jadwal Rutin Jatuh Tempo ({dueRules.length})</span>
           </div>
-          <div className="space-y-2">
-            {dueRules.map((rule) => (
-              <div
-                key={rule.id}
-                className="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-amber-200/80 dark:border-amber-800/50"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
-                    {rule.title}
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    {formatIDR(rule.amount, hideBalance)} • Tempo {formatDateID(rule.next_due_date)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={processingRuleId === rule.id}
-                  onClick={() => handleRecordRecurring(rule.id)}
-                  className="shrink-0 h-8 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold flex items-center gap-1"
-                >
-                  <CheckCircle2 size={13} />
-                  <span>Catat</span>
-                </button>
+          {dueRules.map((rule) => (
+            <div
+              key={rule.id}
+              className="flex items-center justify-between gap-2 bg-white rounded-xl p-2.5 border border-amber-200/70"
+            >
+              <div className="min-w-0">
+                <p className="text-xs font-bold truncate">{rule.title}</p>
+                <p className="text-[11px] text-slate-500">
+                  {formatIDR(rule.amount, hideBalance)} • {formatDateID(rule.next_due_date)}
+                </p>
               </div>
-            ))}
-          </div>
+              <button
+                type="button"
+                disabled={processingRuleId === rule.id}
+                onClick={() => handleRecordRecurring(rule.id)}
+                className="shrink-0 h-8 px-3 rounded-lg bg-sky-600 text-white text-[11px] font-bold flex items-center gap-1"
+              >
+                <CheckCircle2 size={13} /> Catat
+              </button>
+            </div>
+          ))}
         </section>
       )}
 
-      {/* 3. Sumber Dana (Wallets) */}
+      {/* 4. Sumber Dana (Accounts) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-extrabold text-slate-800 dark:text-white">
+          <h2 className="text-sm font-extrabold text-slate-900">
             Sumber Dana
           </h2>
           <button
@@ -248,17 +353,21 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
               setEditingWallet(null);
               setWalletModalOpen(true);
             }}
-            className="text-xs font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1"
+            className="text-xs font-bold text-sky-600 inline-flex items-center gap-1"
           >
-            <Plus size={14} /> Tambah Sumber Dana
+            <Plus size={14} /> Tambah
           </button>
         </div>
 
         {activeWallets.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-4 text-center space-y-2">
+          <div className="finora-card rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
+            <img
+              src="/assets/empty-wallet.svg"
+              alt="Dompet Kosong"
+              className="w-28 h-22 object-contain"
+            />
             <p className="text-xs text-slate-500">
-              Belum ada sumber dana. Tambahkan sumber dana seperti <strong>Gaji</strong> atau{' '}
-              <strong>Tabungan</strong> untuk mulai mencatat!
+              Belum ada sumber dana. Buat akun <strong>Gaji</strong> atau <strong>Tabungan</strong>!
             </p>
             <button
               type="button"
@@ -266,9 +375,9 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
                 setEditingWallet(null);
                 setWalletModalOpen(true);
               }}
-              className="h-9 px-4 rounded-xl bg-sky-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-9 px-4 rounded-full bg-sky-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <Plus size={14} /> Buat Sumber Dana Pertama
+              <Plus size={14} /> Tambah Sumber Dana
             </button>
           </div>
         ) : (
@@ -280,7 +389,7 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
                   setEditingWallet(w);
                   setWalletModalOpen(true);
                 }}
-                className="min-w-[164px] rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm hover:border-sky-400 transition-colors cursor-pointer shrink-0 space-y-2"
+                className="finora-card min-w-[158px] rounded-2xl p-3.5 hover:border-sky-400 transition-colors cursor-pointer shrink-0 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div
@@ -290,17 +399,17 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
                     <WalletIcon type={w.wallet_type} />
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 dark:bg-slate-800 text-sky-700 dark:text-sky-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
                       {WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
                     </span>
-                    <Pencil size={12} className="text-slate-400" />
+                    <Pencil size={11} className="text-slate-400" />
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                  <p className="text-xs font-bold text-slate-600 truncate">
                     {w.name}
                   </p>
-                  <p className="text-sm font-extrabold font-mono text-slate-900 dark:text-white mt-0.5">
+                  <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
                     {formatIDR(w.current_balance, hideBalance)}
                   </p>
                 </div>
@@ -310,57 +419,77 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
         )}
       </section>
 
-      {/* 4. Target Tabungan Aktif */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-extrabold text-slate-800 dark:text-white">
-            Target Tabungan
-          </h2>
-          <Link
-            to="/goals"
-            className="text-xs font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1"
-          >
-            Semua Target <ArrowRight size={13} />
-          </Link>
+      {/* 4b. Quick Monthly Budget Strip */}
+      <section className="finora-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <img
+          src="/assets/money-tip.svg"
+          alt="Budget Bulanan"
+          className="w-11 h-11 object-contain shrink-0"
+        />
+        <div className="flex-1 min-w-0 space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-extrabold text-slate-900">Monthly Budget</span>
+            <span className="font-mono tabular-nums font-bold text-sky-600">
+              {effectiveBudget > 0
+                ? `${formatCompactIDR(monthlyReport.totalExpense, hideBalance)} / ${formatCompactIDR(effectiveBudget, hideBalance)}`
+                : 'Belum Diatur'}
+            </span>
+          </div>
+          {effectiveBudget > 0 ? (
+            <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-sky-600 transition-all"
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
+          ) : (
+            <p className="text-[11px] text-slate-400">Tentukan limit pengeluaran bulan ini</p>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={() => setBudgetModalOpen(true)}
+          className="h-8 px-3 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-extrabold shrink-0"
+        >
+          {effectiveBudget > 0 ? 'Edit' : 'Atur'}
+        </button>
+      </section>
 
-        {activeGoals.length === 0 ? (
-          <Link
-            to="/goals"
-            className="block rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-4 text-center text-xs text-slate-500 hover:border-sky-400 transition-colors"
-          >
-            Belum ada target tabungan aktif. Ketuk untuk membuat target baru!
-          </Link>
-        ) : (
-          <div className="space-y-2.5">
+      {/* 5. Active Goals Mini Preview */}
+      {activeGoals.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Target Tabungan
+            </h2>
+            <Link to="/goals" className="text-xs font-bold text-sky-600">
+              See All →
+            </Link>
+          </div>
+          <div className="space-y-2">
             {activeGoals.map((goal) => {
               const m = calculateGoalProgress(goal);
               return (
                 <Link
                   key={goal.id}
                   to="/goals"
-                  className="block rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 p-3.5 shadow-sm space-y-2 hover:border-sky-400 transition-colors"
+                  className="finora-card block rounded-2xl p-3.5 space-y-2"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-extrabold text-slate-800 dark:text-white truncate">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-extrabold text-slate-900 truncate">
                       {goal.title}
-                    </p>
-                    <span className="text-[11px] font-extrabold text-sky-600 dark:text-sky-400 shrink-0">
-                      {m.progressPct}%
                     </span>
+                    <span className="font-bold tabular-nums text-sky-600">{m.progressPct}%</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-sky-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        width: `${m.progressPct}%`,
-                        backgroundColor: goal.color || '#0284c7',
-                      }}
+                      className="h-full rounded-full bg-sky-600"
+                      style={{ width: `${m.progressPct}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                    <span>Terkumpul {formatCompactIDR(goal.current_amount, hideBalance)}</span>
-                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                  <div className="flex justify-between text-[11px] text-slate-500">
+                    <span className="font-mono tabular-nums">{formatCompactIDR(goal.current_amount, hideBalance)}</span>
+                    <span className="font-semibold font-mono tabular-nums text-amber-600">
                       Kurang {formatIDR(m.shortageAmount, hideBalance)}
                     </span>
                   </div>
@@ -368,92 +497,118 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {/* 5. Transaksi Terakhir */}
+      {/* 6. Recent Transactions (Swipe Kanan = Edit, Swipe Kiri = Hapus) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-extrabold text-slate-800 dark:text-white">
-            Transaksi Terakhir
-          </h2>
-          <Link
-            to="/transactions"
-            className="text-xs font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1"
-          >
-            Lihat Semua <ArrowRight size={13} />
+          <div>
+            <h2 className="text-sm font-extrabold text-slate-900">
+              Recent Transactions
+            </h2>
+            <p className="text-[10.5px] text-slate-400">Geser kiri/kanan pada item untuk aksi cepat</p>
+          </div>
+          <Link to="/transactions" className="text-xs font-bold text-sky-600">
+            See All →
           </Link>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-sky-200/80 dark:border-slate-800 divide-y divide-sky-100 dark:divide-slate-800 overflow-hidden">
+        <div className="space-y-2">
           {transactions.length === 0 ? (
-            <div className="p-5 text-center text-xs text-slate-500">
-              Belum ada transaksi tercatat. Tap tombol <strong>+</strong> di bawah untuk mencatat!
+            <div className="finora-card rounded-2xl p-5 flex flex-col items-center text-center space-y-2">
+              <img
+                src="/assets/receipt-scan.svg"
+                alt="Catat Transaksi"
+                className="w-32 h-24 object-contain"
+              />
+              <p className="text-xs text-slate-500">
+                Belum ada transaksi. Tap tombol <strong>+</strong> di bawah atau foto struk belanja!
+              </p>
             </div>
           ) : (
             transactions.slice(0, 5).map((tx) => {
+              const cat = tx.category_id ? catMap.get(tx.category_id) : undefined;
+              const CatIcon =
+                tx.type === 'transfer' ? ArrowLeftRight : getCategoryIcon(cat?.icon);
+              const iconBg =
+                tx.type === 'transfer'
+                  ? '#0284c7'
+                  : cat?.color || (tx.type === 'income' ? '#059669' : '#e11d48');
+
               const title =
                 tx.merchant ||
-                (tx.category_id ? catMap.get(tx.category_id) : null) ||
+                cat?.name ||
                 (tx.type === 'transfer' ? 'Transfer Saldo' : 'Transaksi');
               const sub =
                 tx.type === 'transfer'
                   ? `${walletMap.get(tx.wallet_id) || '-'} → ${
                       walletMap.get(tx.destination_wallet_id || '') || '-'
                     }`
-                  : `${walletMap.get(tx.wallet_id) || '-'} • ${formatDateID(tx.occurred_at)}`;
+                  : `${cat?.name || walletMap.get(tx.wallet_id) || 'Umum'} • ${formatDateID(
+                      tx.occurred_at
+                    )}`;
 
               return (
-                <Link
+                <SwipeableRow
                   key={tx.id}
-                  to="/transactions"
-                  className="flex items-center justify-between gap-3 p-3.5 hover:bg-sky-50/50 dark:hover:bg-slate-800/40 transition-colors"
+                  leftActions={[
+                    {
+                      label: 'Edit',
+                      icon: <Pencil size={14} />,
+                      tone: 'primary',
+                      onTrigger: () => onEditTransaction(tx),
+                    },
+                  ]}
+                  rightActions={[
+                    {
+                      label: 'Hapus',
+                      icon: <Trash2 size={14} />,
+                      tone: 'danger',
+                      onTrigger: () => void handleQuickDeleteTx(tx),
+                    },
+                  ]}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  <Link
+                    to="/transactions"
+                    className="finora-card flex items-center justify-between gap-3 p-3 rounded-2xl hover:border-sky-300 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: `${iconBg}18`,
+                          color: iconBg,
+                        }}
+                      >
+                        <CatIcon size={17} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-extrabold text-slate-900 truncate">
+                            {title}
+                          </p>
+                          {tx.receipt_path && (
+                            <Receipt size={11} className="text-sky-500 shrink-0" />
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-400 truncate">{sub}</p>
+                      </div>
+                    </div>
+                    <p
+                      className={`text-xs font-extrabold font-mono tabular-nums shrink-0 ${
                         tx.type === 'income'
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400'
+                          ? 'text-emerald-600'
                           : tx.type === 'transfer'
-                            ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400'
-                            : 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400'
+                            ? 'text-sky-600'
+                            : 'text-slate-900'
                       }`}
                     >
-                      {tx.type === 'income' ? (
-                        <TrendingUp size={16} />
-                      ) : tx.type === 'transfer' ? (
-                        <ArrowLeftRight size={16} />
-                      ) : (
-                        <TrendingDown size={16} />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
-                          {title}
-                        </p>
-                        {tx.receipt_path && (
-                          <Receipt size={12} className="text-sky-500 shrink-0" />
-                        )}
-                      </div>
-                      <p className="text-[11px] text-slate-500 truncate flex items-center gap-1">
-                        <Clock size={10} /> {sub}
-                      </p>
-                    </div>
-                  </div>
-                  <p
-                    className={`text-xs font-extrabold font-mono shrink-0 ${
-                      tx.type === 'income'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : tx.type === 'transfer'
-                          ? 'text-sky-600 dark:text-sky-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
-                    {formatIDR(tx.amount, hideBalance)}
-                  </p>
-                </Link>
+                      {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
+                      {formatIDR(tx.amount, hideBalance)}
+                    </p>
+                  </Link>
+                </SwipeableRow>
               );
             })
           )}
@@ -465,6 +620,13 @@ export function HomePage({ onOpenTxModal }: HomePageProps) {
         wallet={editingWallet}
         onClose={() => setWalletModalOpen(false)}
         onSaved={invalidateAll}
+      />
+
+      <MonthlyBudgetModal
+        open={budgetModalOpen}
+        currentSpent={monthlyReport.totalExpense}
+        categoryBudgetSum={categoryBudgetSum}
+        onClose={() => setBudgetModalOpen(false)}
       />
     </div>
   );

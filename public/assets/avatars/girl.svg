@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="queenBg" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="100%" stop-color="#7dd3fc" />
+    </linearGradient>
+    <linearGradient id="tiaraGold" x1="66" y1="16" x2="134" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="100" fill="url(#queenBg)" />
+  <circle cx="44" cy="48" r="14" fill="#fff" opacity="0.35" />
+
+  <!-- Royal Queen Gown & Collar -->
+  <path d="M36 200 C40 148 66 132 100 132 C134 132 160 148 164 200 Z" fill="#0284c7" />
+  <path d="M74 134 Q100 162 126 134 L120 148 Q100 172 80 148 Z" fill="#ffffff" opacity="0.9" />
+  <circle cx="100" cy="146" r="4.5" fill="#f472b6" stroke="#fde047" stroke-width="1.5" />
+
+  <!-- Long Flowing Hair & Royal Hijab/Veil Frame -->
+  <path d="M54 96 C52 54 74 36 100 36 C126 36 148 54 146 96 L154 166 C136 176 64 176 46 166 Z" fill="#1e293b" />
+
+  <!-- Neck & Face -->
+  <rect x="88" y="118" width="24" height="22" rx="10" fill="#ffe0c4" />
+  <rect x="66" y="54" width="68" height="74" rx="34" fill="#ffe0c4" />
+
+  <!-- Sweet Bangs -->
+  <path d="M65 80 C76 58 100 54 135 80 C128 52 72 52 65 80 Z" fill="#0f172a" />
+
+  <!-- Queen Tiara Crown -->
+  <path d="M70 50 L68 32 L84 40 L100 18 L116 40 L132 32 L130 50 Z" fill="url(#tiaraGold)" stroke="#ca8a04" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M69 47 Q100 53 131 47" stroke="#eab308" stroke-width="4" stroke-linecap="round" fill="none" />
+  <!-- Tiara Gems -->
+  <circle cx="100" cy="34" r="4" fill="#ec4899" stroke="#fff" stroke-width="1.2" />
+  <circle cx="82" cy="42" r="2.6" fill="#38bdf8" />
+  <circle cx="118" cy="42" r="2.6" fill="#38bdf8" />
+
+  <!-- Cute Sparkling Eyes, Blush & Smile -->
+  <circle cx="84" cy="91" r="4.4" fill="#0f172a" />
+  <circle cx="116" cy="91" r="4.4" fill="#0f172a" />
+  <circle cx="85.5" cy="89.5" r="1.5" fill="#fff" />
+  <circle cx="117.5" cy="89.5" r="1.5" fill="#fff" />
+  <path d="M79 86 Q84 82 89 85" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" fill="none" />
+  <path d="M111 85 Q116 82 121 86" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" fill="none" />
+  <circle cx="74" cy="102" r="6" fill="#fb7185" opacity="0.45" />
+  <circle cx="126" cy="102" r="6" fill="#fb7185" opacity="0.45" />
+  <path d="M91 110 C96 116 104 116 109 110" stroke="#9a3412" stroke-width="2.8" stroke-linecap="round" />
+</svg>

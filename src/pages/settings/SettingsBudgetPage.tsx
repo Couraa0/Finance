@@ -1,0 +1,237 @@
+import { useMemo, useState } from 'react';
+import { Pencil, PiggyBank, Plus, Tag, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { useFinanceData } from '@/hooks/useFinanceData';
+import { deleteCategory } from '@/lib/finance-db';
+import { formatIDR, getMonthKey } from '@/lib/format';
+import { buildMonthlyReport } from '@/lib/reports';
+import { getCategoryIcon } from '@/lib/category-icons';
+import { SwipeableRow } from '@/components/common/SwipeableRow';
+import { CategoryFormModal } from '@/components/categories/CategoryFormModal';
+import { MonthlyBudgetModal } from '@/components/reports/MonthlyBudgetModal';
+import type { CategoryType, FinanceCategory } from '@/types/finance';
+
+export function SettingsBudgetPage() {
+  const { monthlyBudgetLimit } = useFinanceAuth();
+  const { categories, transactions, invalidateAll } = useFinanceData();
+
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<FinanceCategory | null>(null);
+  const [catTab, setCatTab] = useState<CategoryType>('expense');
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
+
+  const currentMonthReport = useMemo(
+    () => buildMonthlyReport(transactions, categories, getMonthKey()),
+    [transactions, categories]
+  );
+
+  const categoryBudgetSum = useMemo(
+    () =>
+      categories
+        .filter((c) => c.type === 'expense')
+        .reduce((s, c) => s + (Number(c.monthly_budget) || 0), 0),
+    [categories]
+  );
+
+  const effectiveBudget =
+    monthlyBudgetLimit > 0 ? monthlyBudgetLimit : categoryBudgetSum;
+  const budgetPct =
+    effectiveBudget > 0
+      ? Math.min(100, Math.round((currentMonthReport.totalExpense / effectiveBudget) * 100))
+      : 0;
+
+  const filteredCategories = useMemo(
+    () => categories.filter((c) => c.type === catTab),
+    [categories, catTab]
+  );
+
+  const handleDeleteCategory = async (c: FinanceCategory) => {
+    if (!window.confirm(`Hapus kategori "${c.name}"?`)) return;
+    try {
+      await deleteCategory(c.id);
+      toast.success(`Kategori "${c.name}" dihapus.`);
+      await invalidateAll();
+    } catch (err) {
+      toast.error((err as Error).message || 'Gagal menghapus kategori.');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Monthly Budget Hero Card */}
+      <section className="finora-blue-card rounded-[24px] p-5 text-white space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5">
+            <p className="text-[11px] font-semibold text-white/80 inline-flex items-center gap-1.5">
+              <PiggyBank size={13} /> Monthly Budget Utama
+            </p>
+            <p className="text-2xl font-extrabold font-mono tabular-nums">
+              {effectiveBudget > 0 ? formatIDR(effectiveBudget) : 'Belum Diatur'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setBudgetModalOpen(true)}
+            className="h-9 px-3.5 rounded-full bg-white text-sky-700 text-xs font-extrabold flex items-center gap-1 shadow-sm shrink-0"
+          >
+            <Pencil size={12} /> {effectiveBudget > 0 ? 'Edit' : 'Atur'}
+          </button>
+        </div>
+
+        {effectiveBudget > 0 ? (
+          <div className="space-y-1.5">
+            <div className="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-white transition-all"
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-[11px] text-white/85 font-mono tabular-nums">
+              <span>Terpakai {formatIDR(currentMonthReport.totalExpense)} ({budgetPct}%)</span>
+              <span>
+                {monthlyBudgetLimit > 0 ? 'Limit Kustom' : 'Total Kategori'}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-[11px] text-white/85">
+            Atur nominal batas pengeluaran bulanan atau isi limit per kategori di bawah.
+          </p>
+        )}
+      </section>
+
+      {/* Categories CRUD */}
+      <section className="finora-card rounded-[24px] p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <Tag size={15} />
+            </div>
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">
+                Daftar Kategori
+              </h2>
+              <p className="text-[11px] text-slate-500">Geser kiri/kanan untuk edit atau hapus</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingCategory(null);
+              setCatModalOpen(true);
+            }}
+            className="h-8 px-3 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center gap-1 shrink-0"
+          >
+            <Plus size={13} /> Tambah
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+          <button
+            type="button"
+            onClick={() => setCatTab('expense')}
+            className={`h-8 rounded-lg text-xs font-bold transition-all ${
+              catTab === 'expense'
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'text-slate-600'
+            }`}
+          >
+            Pengeluaran ({categories.filter((c) => c.type === 'expense').length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setCatTab('income')}
+            className={`h-8 rounded-lg text-xs font-bold transition-all ${
+              catTab === 'income'
+                ? 'bg-sky-600 text-white shadow-sm'
+                : 'text-slate-600'
+            }`}
+          >
+            Pemasukan ({categories.filter((c) => c.type === 'income').length})
+          </button>
+        </div>
+
+        <div className="space-y-1.5">
+          {filteredCategories.map((c) => {
+            const CatIcon = getCategoryIcon(c.icon);
+            return (
+              <SwipeableRow
+                key={c.id}
+                roundedClassName="rounded-xl"
+                leftActions={[
+                  {
+                    label: 'Edit',
+                    icon: <Pencil size={13} />,
+                    tone: 'primary',
+                    onTrigger: () => {
+                      setEditingCategory(c);
+                      setCatModalOpen(true);
+                    },
+                  },
+                ]}
+                rightActions={[
+                  {
+                    label: 'Hapus',
+                    icon: <Trash2 size={13} />,
+                    tone: 'danger',
+                    onTrigger: () => void handleDeleteCategory(c),
+                  },
+                ]}
+              >
+                <div className="py-2.5 px-2.5 bg-white rounded-xl border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: `${c.color || '#0284c7'}18`,
+                        color: c.color || '#0284c7',
+                      }}
+                    >
+                      <CatIcon size={15} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-800 truncate">{c.name}</p>
+                      <p className="text-[10.5px] text-slate-400 font-mono tabular-nums">
+                        {c.type === 'income'
+                          ? 'Pemasukan'
+                          : c.monthly_budget > 0
+                            ? `Budget: ${formatIDR(c.monthly_budget)}/bln`
+                            : 'Tanpa limit budget'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingCategory(c);
+                      setCatModalOpen(true);
+                    }}
+                    className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-600 text-slate-600 font-bold text-[11px] flex items-center gap-1 shrink-0"
+                  >
+                    <Pencil size={12} /> Edit
+                  </button>
+                </div>
+              </SwipeableRow>
+            );
+          })}
+        </div>
+      </section>
+
+      <CategoryFormModal
+        open={catModalOpen}
+        category={editingCategory}
+        onClose={() => setCatModalOpen(false)}
+        onSaved={invalidateAll}
+      />
+
+      <MonthlyBudgetModal
+        open={budgetModalOpen}
+        currentSpent={currentMonthReport.totalExpense}
+        categoryBudgetSum={categoryBudgetSum}
+        onClose={() => setBudgetModalOpen(false)}
+      />
+    </div>
+  );
+}

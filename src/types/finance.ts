@@ -4,7 +4,7 @@ export type CategoryType = 'income' | 'expense';
 export type GoalStatus = 'active' | 'completed' | 'paused';
 export type ContributionType = 'deposit' | 'withdraw';
 export type RecurringFrequency = 'monthly' | 'weekly';
-export type ThemePreference = 'light' | 'dark' | 'system';
+export type ThemePreference = 'blue' | 'green' | 'black' | 'pink';
 
 export interface FinanceProfile {
   id: string;
@@ -133,6 +133,7 @@ export interface FinanceSettings {
   auto_lock_minutes: number;
   currency: string;
   theme: ThemePreference;
+  monthly_budget_limit?: number;
   hide_balance_default: boolean;
   updated_at: string;
 }

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" fill="none">
+  <defs>
+    <linearGradient id="rcPhone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <filter id="rcSh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0284c7" flood-opacity="0.2" />
+    </filter>
+  </defs>
+  <ellipse cx="110" cy="144" rx="74" ry="9" fill="#e0f2fe" />
+  <!-- Phone Frame -->
+  <g filter="url(#rcSh)">
+    <rect x="64" y="16" width="92" height="122" rx="22" fill="url(#rcPhone)" />
+    <rect x="71" y="24" width="78" height="106" rx="16" fill="#ffffff" />
+  </g>
+  <!-- Cute Receipt Inside -->
+  <path d="M84 34 H136 V114 L128 108 L120 114 L112 108 L104 114 L96 108 L84 114 Z" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2" />
+  <rect x="92" y="44" width="36" height="6" rx="3" fill="#0284c7" />
+  <rect x="92" y="56" width="24" height="5" rx="2.5" fill="#94a3b8" />
+  <rect x="92" y="66" width="32" height="5" rx="2.5" fill="#cbd5e1" />
+  <rect x="92" y="84" width="36" height="9" rx="4.5" fill="#10b981" />
+  <!-- Glowing Scan Laser Line -->
+  <rect x="75" y="72" width="70" height="4" rx="2" fill="#38bdf8" />
+  <!-- Sparkles -->
+  <path d="M40 44 L43 51 L50 54 L43 57 L40 64 L37 57 L30 54 L37 51 Z" fill="#facc15" />
+  <circle cx="176" cy="54" r="14" fill="#10b981" stroke="#ffffff" stroke-width="3" />
+  <path d="M170 54 L174 58 L182 49" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</svg>

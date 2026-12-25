@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" fill="none">
+  <defs>
+    <linearGradient id="pvBody" x1="30" y1="20" x2="220" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <filter id="pvSh" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0284c7" flood-opacity="0.24" />
+    </filter>
+  </defs>
+
+  <ellipse cx="130" cy="196" rx="82" ry="12" fill="#e0f2fe" />
+
+  <!-- Floating Rp Coins & Sparkles -->
+  <g filter="url(#pvSh)">
+    <circle cx="44" cy="64" r="18" fill="#facc15" stroke="#ffffff" stroke-width="3" />
+    <text x="44" y="69" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="800" fill="#ffffff">Rp</text>
+    <circle cx="218" cy="52" r="14" fill="#facc15" stroke="#ffffff" stroke-width="2.5" />
+  </g>
+  <path d="M210 100 L213 107 L220 110 L213 113 L210 120 L207 113 L200 110 L207 107 Z" fill="#38bdf8" />
+  <path d="M46 130 L49 136 L55 139 L49 142 L46 148 L43 142 L37 139 L43 136 Z" fill="#facc15" />
+
+  <!-- Cute Cartoon Smart Vault with Friendly Face Screen -->
+  <g filter="url(#pvSh)">
+    <rect x="64" y="34" width="132" height="148" rx="34" fill="url(#pvBody)" />
+    <rect x="78" y="48" width="104" height="120" rx="24" fill="#e0f2fe" />
+    <!-- Cute Face Screen inside Vault -->
+    <rect x="88" y="64" width="84" height="58" rx="18" fill="#0f172a" />
+    <path d="M106 89 Q114 80 122 89" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" fill="none" />
+    <path d="M138 89 Q146 80 154 89" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" fill="none" />
+    <path d="M122 103 Q130 111 138 103" stroke="#bae6fd" stroke-width="3" stroke-linecap="round" fill="none" />
+    <!-- Keypad Dots -->
+    <circle cx="110" cy="140" r="4" fill="#0284c7" />
+    <circle cx="130" cy="140" r="4" fill="#0284c7" />
+    <circle cx="150" cy="140" r="4" fill="#0284c7" />
+    <rect x="106" y="150" width="48" height="7" rx="3.5" fill="#7dd3fc" />
+  </g>
+
+  <!-- Verified Shield -->
+  <g filter="url(#pvSh)" transform="translate(162 126)">
+    <path d="M24 2 L44 10 V24 C44 37 35 46 24 50 C13 46 4 37 4 24 V10 Z" fill="#10b981" stroke="#ffffff" stroke-width="3" />
+    <path d="M16 25 L22 31 L34 18" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fee2c5" />
+      <stop offset="100%" stop-color="#f2b88b" />
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="120" fill="url(#bg)" />
+  <circle cx="190" cy="48" r="24" fill="#ffffff" opacity="0.25" />
+  <circle cx="46" cy="186" r="30" fill="#0284c7" opacity="0.18" />
+
+  <!-- Shoulders & Blue Jacket -->
+  <path d="M42 240 C46 184 78 164 120 164 C162 164 194 184 198 240 Z" fill="url(#jacket)" />
+  <path d="M96 164 L120 192 L144 164" fill="#ffffff" />
+
+  <!-- Neck & Ears -->
+  <rect x="104" y="138" width="32" height="34" rx="14" fill="url(#skin)" />
+  <circle cx="72" cy="108" r="12" fill="url(#skin)" />
+  <circle cx="168" cy="108" r="12" fill="url(#skin)" />
+
+  <!-- Head -->
+  <rect x="74" y="54" width="92" height="100" rx="44" fill="url(#skin)" />
+
+  <!-- Cartoon Hair -->
+  <path d="M70 96 C66 52 94 34 124 36 C158 38 174 62 170 98 C158 76 140 68 118 70 C96 72 82 80 70 96 Z" fill="#0f172a" />
+  <path d="M92 42 C108 32 132 34 146 48" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none" />
+
+  <!-- Stylish Glasses -->
+  <rect x="85" y="92" width="28" height="22" rx="8" fill="#ffffff" fill-opacity="0.25" stroke="#0f172a" stroke-width="3.5" />
+  <rect x="127" y="92" width="28" height="22" rx="8" fill="#ffffff" fill-opacity="0.25" stroke="#0f172a" stroke-width="3.5" />
+  <line x1="113" y1="102" x2="127" y2="102" stroke="#0f172a" stroke-width="3.5" />
+
+  <!-- Eyes & Friendly Smile -->
+  <circle cx="99" cy="103" r="4" fill="#0f172a" />
+  <circle cx="141" cy="103" r="4" fill="#0f172a" />
+  <circle cx="100.5" cy="101.5" r="1.4" fill="#ffffff" />
+  <circle cx="142.5" cy="101.5" r="1.4" fill="#ffffff" />
+  <path d="M107 128 C115 136 125 136 133 128" stroke="#9a3412" stroke-width="3.5" stroke-linecap="round" fill="none" />
+</svg>
