@@ -173,6 +173,26 @@
   animation: pinShake 0.36s ease-in-out;
 }
 
+@keyframes dollarCoinSpin {
+  0% { transform: perspective(260px) rotateY(0deg) scale(1); }
+  50% { transform: perspective(260px) rotateY(180deg) scale(1.08); }
+  100% { transform: perspective(260px) rotateY(360deg) scale(1); }
+}
+
+@keyframes dollarSparkle {
+  0%, 100% { transform: scale(0.75); opacity: 0.45; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+.animate-dollar-spin {
+  animation: dollarCoinSpin 0.85s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.animate-dollar-sparkle {
+  animation: dollarSparkle 0.9s ease-in-out infinite;
+}
+
 @media print {
   .no-print {
     display: none !important;

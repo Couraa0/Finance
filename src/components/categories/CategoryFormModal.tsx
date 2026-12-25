@@ -85,7 +85,7 @@ export function CategoryFormModal({
         });
         toast.success(`Kategori "${name.trim()}" ditambahkan!`);
       }
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menyimpan kategori.');
@@ -108,7 +108,7 @@ export function CategoryFormModal({
     try {
       await deleteCategory(category.id);
       toast.success('Kategori dihapus.');
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus kategori.');

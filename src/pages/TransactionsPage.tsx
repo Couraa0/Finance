@@ -137,7 +137,7 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
       await deleteTransaction(tx.id, tx.receipt_path);
       toast.success('Transaksi dihapus.');
       setDetailTx(null);
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus transaksi.');
     } finally {

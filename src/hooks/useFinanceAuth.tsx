@@ -49,10 +49,15 @@ function readAttemptState(userId?: string | null): LockAttemptState {
     const raw = localStorage.getItem(attemptStorageKey(userId));
     if (!raw) return { failedCount: 0, cooldownUntil: 0 };
     const parsed = JSON.parse(raw) as Partial<LockAttemptState>;
-    return {
-      failedCount: Number(parsed.failedCount) || 0,
-      cooldownUntil: Number(parsed.cooldownUntil) || 0,
-    };
+    const failedCount = Number(parsed.failedCount) || 0;
+    const cooldownUntil = Number(parsed.cooldownUntil) || 0;
+    // Jika masa cooldown sudah lewat, reset hitungan agar user mendapat 3 kesempatan baru
+    if (cooldownUntil > 0 && cooldownUntil <= Date.now()) {
+      const clean = { failedCount: 0, cooldownUntil: 0 };
+      localStorage.setItem(attemptStorageKey(userId), JSON.stringify(clean));
+      return clean;
+    }
+    return { failedCount, cooldownUntil };
   } catch {
     return { failedCount: 0, cooldownUntil: 0 };
   }
@@ -433,12 +438,13 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       return true;
     }
 
-    const nextFailed = failedAttempts + 1;
+    const baseFailed = cooldownUntil > 0 && cooldownUntil <= Date.now() ? 0 : failedAttempts;
+    const nextFailed = baseFailed + 1;
     let nextCooldown = 0;
-    if (nextFailed >= 5) {
-      nextCooldown = Date.now() + 120 * 1000;
-    } else if (nextFailed >= 3) {
-      nextCooldown = Date.now() + 30 * 1000;
+    // Cooldown hanya aktif setiap gagal 3x berturut-turut (bukan saat salah 1x atau 2x)
+    if (nextFailed >= 3) {
+      const lockSeconds = nextFailed >= 6 ? 60 : 30;
+      nextCooldown = Date.now() + lockSeconds * 1000;
     }
     writeAttemptState(user.id, { failedCount: nextFailed, cooldownUntil: nextCooldown });
     setFailedAttempts(nextFailed);

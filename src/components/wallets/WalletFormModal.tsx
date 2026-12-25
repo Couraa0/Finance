@@ -84,7 +84,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
         });
         toast.success('Sumber dana ditambahkan!');
       }
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menyimpan sumber dana.');
@@ -107,7 +107,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
     try {
       await deleteWallet(wallet.id);
       toast.success('Sumber dana dihapus.');
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus sumber dana.');

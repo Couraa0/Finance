@@ -14,12 +14,14 @@ import {
   Target,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { PullToRefresh } from '@/components/common/PullToRefresh';
 import { resolveProfileAvatar } from '@/lib/avatars';
 
 interface AppShellProps {
   children: ReactNode;
   onQuickAdd: () => void;
   onOpenCamera: () => void;
+  onRefresh?: () => Promise<unknown> | void;
 }
 
 const PAGE_TITLES: Record<string, string> = {
@@ -43,7 +45,7 @@ function getGreeting(): string {
   return 'Selamat Malam,';
 }
 
-export function AppShell({ children, onQuickAdd, onOpenCamera }: AppShellProps) {
+export function AppShell({ children, onQuickAdd, onOpenCamera, onRefresh }: AppShellProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { profile, user, lockNow } = useFinanceAuth();
@@ -142,8 +144,14 @@ export function AppShell({ children, onQuickAdd, onOpenCamera }: AppShellProps) 
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">{children}</main>
+      {/* Main Content with Native-Feel Pull-to-Refresh */}
+      {onRefresh ? (
+        <PullToRefresh onRefresh={onRefresh}>
+          <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">{children}</main>
+        </PullToRefresh>
+      ) : (
+        <main className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">{children}</main>
+      )}
 
       {/* Floating Live Camera FAB (Bottom-Right above Bottom Dock) */}
       <div className="fixed bottom-[86px] inset-x-0 z-30 pointer-events-none no-print">

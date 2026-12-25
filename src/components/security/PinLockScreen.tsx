@@ -216,13 +216,18 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
         {cooldownRemainingSec > 0 ? (
           <div className="mb-3 px-3.5 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold flex items-center gap-2 text-rose-600">
             <AlertTriangle size={15} className="shrink-0" />
-            <span>Tunggu {cooldownRemainingSec} detik sebelum mencoba lagi.</span>
+            <span>Gagal 3x — tunggu {cooldownRemainingSec} detik untuk coba lagi.</span>
           </div>
         ) : errorText ? (
-          <p className="mb-3 text-xs font-bold text-rose-600">{errorText}</p>
-        ) : failedAttempts > 0 && mode === 'unlock' ? (
+          <p className="mb-3 text-xs font-bold text-rose-600">
+            {errorText}
+            {mode === 'unlock' && failedAttempts > 0 && failedAttempts < 3
+              ? ` (${failedAttempts}/3)`
+              : ''}
+          </p>
+        ) : failedAttempts > 0 && failedAttempts < 3 && mode === 'unlock' ? (
           <p className="mb-3 text-[11px] font-semibold text-amber-600">
-            Percobaan salah: {failedAttempts}x
+            Percobaan salah: {failedAttempts}/3
           </p>
         ) : (
           <div className="h-5 mb-2" />

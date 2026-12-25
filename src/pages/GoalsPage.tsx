@@ -66,7 +66,7 @@ export function GoalsPage() {
     try {
       await deleteSavingsGoal(goal.id);
       toast.success('Target tabungan dihapus.');
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus target.');
     }

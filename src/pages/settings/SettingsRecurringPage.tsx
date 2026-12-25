@@ -46,7 +46,7 @@ export function SettingsRecurringPage() {
       toast.success('Jadwal transaksi rutin ditambahkan!');
       setRuleTitle('');
       setRuleAmount(0);
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menyimpan jadwal rutin.');
     } finally {
@@ -180,7 +180,7 @@ export function SettingsRecurringPage() {
                       });
                       if (!ok) return;
                       await deleteRecurringRule(r.id);
-                      await invalidateAll();
+                      void invalidateAll();
                     },
                   },
                 ]}
@@ -212,7 +212,7 @@ export function SettingsRecurringPage() {
                       });
                       if (!ok) return;
                       await deleteRecurringRule(r.id);
-                      await invalidateAll();
+                      void invalidateAll();
                     }}
                     className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0"
                     title="Hapus jadwal"

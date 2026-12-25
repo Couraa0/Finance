@@ -97,7 +97,7 @@ export function GoalFormModal({
         });
         toast.success('Target tabungan dibuat!');
       }
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menyimpan target tabungan.');
@@ -120,7 +120,7 @@ export function GoalFormModal({
     try {
       await deleteSavingsGoal(goal.id);
       toast.success('Target tabungan dihapus.');
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus target tabungan.');
@@ -332,7 +332,7 @@ export function GoalContributionModal({
           ? `Berhasil menyetor ${formatIDR(amount)} ke ${goal.title}!`
           : `Penarikan ${formatIDR(amount)} berhasil dicatat.`
       );
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal mencatat mutasi target.');

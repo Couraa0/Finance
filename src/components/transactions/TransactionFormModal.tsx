@@ -378,7 +378,7 @@ export function TransactionFormModal({
           )
         );
         toast.success(`${itemsWithAmount.length} transaksi sekaligus berhasil disimpan!`);
-        await onSaved();
+        void onSaved();
         onClose();
       } catch (err) {
         toast.error((err as Error).message || 'Gagal menyimpan batch transaksi.');
@@ -443,7 +443,7 @@ export function TransactionFormModal({
             : 'Transaksi berhasil dicatat!'
         );
       }
-      await onSaved();
+      void onSaved();
       onClose();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menyimpan transaksi.');

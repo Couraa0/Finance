@@ -44,12 +44,16 @@ export function SwipeableRow({
   const leftSpan = leftActions.length * ACTION_WIDTH;
   const rightSpan = rightActions.length * ACTION_WIDTH;
 
-  const snapTo = (side: 'none' | 'left' | 'right') => {
+  const snapTo = (side: 'none' | 'left' | 'right', instant = false) => {
     setOpenSide(side);
     const x = side === 'left' ? leftSpan : side === 'right' ? -rightSpan : 0;
+    if (instant) {
+      controls.set({ x });
+      return;
+    }
     void controls.start({
       x,
-      transition: { type: 'spring', stiffness: 420, damping: 34 },
+      transition: { duration: 0.12, ease: 'easeOut' },
     });
   };
 
@@ -99,7 +103,7 @@ export function SwipeableRow({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                snapTo('none');
+                snapTo('none', true);
                 act.onTrigger();
               }}
               style={{ width: ACTION_WIDTH }}
@@ -121,7 +125,7 @@ export function SwipeableRow({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                snapTo('none');
+                snapTo('none', true);
                 act.onTrigger();
               }}
               style={{ width: ACTION_WIDTH }}

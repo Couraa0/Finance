@@ -60,7 +60,7 @@ export function SettingsBudgetPage() {
     try {
       await deleteCategory(c.id);
       toast.success(`Kategori "${c.name}" dihapus.`);
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus kategori.');
     }

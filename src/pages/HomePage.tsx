@@ -150,7 +150,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         last_recorded_at: new Date().toISOString(),
       });
       toast.success(`"${rule.title}" berhasil dicatat!`);
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal mencatat transaksi rutin.');
     } finally {
@@ -170,7 +170,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
     try {
       await deleteTransaction(tx.id, tx.receipt_path);
       toast.success('Transaksi dihapus.');
-      await invalidateAll();
+      void invalidateAll();
     } catch (err) {
       toast.error((err as Error).message || 'Gagal menghapus transaksi.');
     }
