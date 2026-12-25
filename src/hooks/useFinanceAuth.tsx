@@ -1,0 +1,458 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { User } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { generateSalt, hashPin, isValidPinFormat, verifyPin } from '@/lib/crypto';
+import {
+  getFinanceSettings,
+  getOrCreateFinanceProfile,
+  isTableMissingError,
+  updateFinanceProfile,
+  upsertFinanceSettings,
+} from '@/lib/finance-db';
+import type {
+  FinanceProfile,
+  FinanceSettings,
+  SavedQuickAccount,
+  ThemePreference,
+} from '@/types/finance';
+
+export type PinGateStatus =
+  | 'checking'
+  | 'unauthenticated'
+  | 'needs-setup'
+  | 'locked'
+  | 'unlocked'
+  | 'table-missing';
+
+interface LockAttemptState {
+  failedCount: number;
+  cooldownUntil: number;
+}
+
+const SAVED_ACCOUNTS_KEY = 'rakha_finance_saved_accounts';
+
+function attemptStorageKey(userId?: string | null): string {
+  return userId ? `rakha_finance_pin_guard_${userId}` : 'rakha_finance_pin_guard';
+}
+
+function readAttemptState(userId?: string | null): LockAttemptState {
+  try {
+    const raw = localStorage.getItem(attemptStorageKey(userId));
+    if (!raw) return { failedCount: 0, cooldownUntil: 0 };
+    const parsed = JSON.parse(raw) as Partial<LockAttemptState>;
+    return {
+      failedCount: Number(parsed.failedCount) || 0,
+      cooldownUntil: Number(parsed.cooldownUntil) || 0,
+    };
+  } catch {
+    return { failedCount: 0, cooldownUntil: 0 };
+  }
+}
+
+function writeAttemptState(userId: string | null | undefined, state: LockAttemptState): void {
+  try {
+    localStorage.setItem(attemptStorageKey(userId), JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function readSavedAccounts(): SavedQuickAccount[] {
+  try {
+    const raw = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedQuickAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveQuickAccount(profile: FinanceProfile): SavedQuickAccount[] {
+  if (!profile.email) return readSavedAccounts();
+  const curr = readSavedAccounts().filter((a) => a.id !== profile.id);
+  const next: SavedQuickAccount[] = [
+    {
+      id: profile.id,
+      email: profile.email,
+      fullName: profile.full_name,
+      avatarColor: profile.avatar_color || '#0284c7',
+      lastUsedAt: new Date().toISOString(),
+    },
+    ...curr,
+  ].slice(0, 6);
+  try {
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
+interface FinanceAuthContextValue {
+  user: User | null;
+  profile: FinanceProfile | null;
+  settings: FinanceSettings | null;
+  savedAccounts: SavedQuickAccount[];
+  removeSavedAccount: (id: string) => void;
+  pinStatus: PinGateStatus;
+  hideBalance: boolean;
+  setHideBalance: (val: boolean) => void;
+  toggleHideBalance: () => void;
+  theme: ThemePreference;
+  setThemePreference: (pref: ThemePreference) => Promise<void>;
+  autoLockMinutes: number;
+  setAutoLockMinutes: (mins: number) => Promise<void>;
+  failedAttempts: number;
+  cooldownRemainingSec: number;
+  signIn: (email: string, password: string) => Promise<void>;
+  switchUser: () => Promise<void>;
+  signOut: () => Promise<void>;
+  updateProfile: (updates: Partial<Pick<FinanceProfile, 'full_name' | 'avatar_color'>>) => Promise<void>;
+  setupPin: (newPin: string) => Promise<void>;
+  unlockWithPin: (candidatePin: string) => Promise<boolean>;
+  changePin: (oldPin: string, newPin: string) => Promise<{ ok: boolean; error?: string }>;
+  lockNow: () => void;
+  reloadSettings: () => Promise<void>;
+}
+
+const FinanceAuthContext = createContext<FinanceAuthContextValue | null>(null);
+
+export function FinanceAuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<FinanceProfile | null>(null);
+  const [settings, setSettings] = useState<FinanceSettings | null>(null);
+  const [savedAccounts, setSavedAccounts] = useState<SavedQuickAccount[]>(() =>
+    readSavedAccounts()
+  );
+  const [pinStatus, setPinStatus] = useState<PinGateStatus>('checking');
+  const [hideBalance, setHideBalance] = useState(false);
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    const saved = localStorage.getItem('rakha_finance_theme') as ThemePreference | null;
+    return saved || 'light';
+  });
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const idleTimerRef = useRef<number | null>(null);
+  const hiddenAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = (pref: ThemePreference) => {
+      const dark =
+        pref === 'dark' ||
+        (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.classList.toggle('dark', dark);
+    };
+    apply(theme);
+    localStorage.setItem('rakha_finance_theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+    const timer = window.setInterval(() => {
+      const t = Date.now();
+      setNowMs(t);
+      if (t >= cooldownUntil) {
+        window.clearInterval(timer);
+      }
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntil]);
+
+  const cooldownRemainingSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
+
+  const loadUserSessionData = useCallback(async (currentUser: User | null) => {
+    if (!isSupabaseConfigured || !currentUser) {
+      setProfile(null);
+      setSettings(null);
+      setFailedAttempts(0);
+      setCooldownUntil(0);
+      setPinStatus('unauthenticated');
+      return;
+    }
+
+    const guard = readAttemptState(currentUser.id);
+    setFailedAttempts(guard.failedCount);
+    setCooldownUntil(guard.cooldownUntil);
+    setPinStatus('checking');
+
+    try {
+      const [userProfile, userSettings] = await Promise.all([
+        getOrCreateFinanceProfile(currentUser),
+        getFinanceSettings(currentUser.id),
+      ]);
+
+      setProfile(userProfile);
+      setSavedAccounts(saveQuickAccount(userProfile));
+
+      if (!userSettings || !userSettings.pin_hash || !userSettings.pin_salt) {
+        setSettings(userSettings);
+        setPinStatus('needs-setup');
+      } else {
+        setSettings(userSettings);
+        setHideBalance(Boolean(userSettings.hide_balance_default));
+        if (userSettings.theme) setTheme(userSettings.theme);
+        setPinStatus('locked');
+      }
+    } catch (err) {
+      if (isTableMissingError(err)) {
+        setPinStatus('table-missing');
+      } else {
+        setPinStatus('needs-setup');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      const u = data.session?.user ?? null;
+      setUser(u);
+      void loadUserSessionData(u);
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user ?? null;
+      setUser(u);
+      void loadUserSessionData(u);
+    });
+
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [loadUserSessionData]);
+
+  const autoLockMinutes = settings?.auto_lock_minutes ?? 5;
+
+  const lockNow = useCallback(() => {
+    if (settings?.pin_hash) {
+      setPinStatus('locked');
+    }
+  }, [settings?.pin_hash]);
+
+  useEffect(() => {
+    if (pinStatus !== 'unlocked' || autoLockMinutes <= 0) return;
+
+    const resetIdle = () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = window.setTimeout(() => {
+        lockNow();
+      }, autoLockMinutes * 60 * 1000);
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        hiddenAtRef.current = Date.now();
+      } else if (hiddenAtRef.current) {
+        const awayMs = Date.now() - hiddenAtRef.current;
+        hiddenAtRef.current = null;
+        if (awayMs >= autoLockMinutes * 60 * 1000) {
+          lockNow();
+        } else {
+          resetIdle();
+        }
+      }
+    };
+
+    resetIdle();
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll'];
+    events.forEach((ev) => window.addEventListener(ev, resetIdle, { passive: true }));
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      if (idleTimerRef.current) window.clearTimeout(idleTimerRef.current);
+      events.forEach((ev) => window.removeEventListener(ev, resetIdle));
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [pinStatus, autoLockMinutes, lockNow]);
+
+  const signIn = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    setProfile(null);
+    setSettings(null);
+    setPinStatus('unauthenticated');
+  };
+
+  const switchUser = async () => {
+    await signOut();
+  };
+
+  const removeSavedAccount = (id: string) => {
+    const next = savedAccounts.filter((a) => a.id !== id);
+    setSavedAccounts(next);
+    try {
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const updateProfile = async (
+    updates: Partial<Pick<FinanceProfile, 'full_name' | 'avatar_color'>>
+  ) => {
+    if (!user) return;
+    const updated = await updateFinanceProfile(user.id, updates);
+    setProfile(updated);
+    setSavedAccounts(saveQuickAccount(updated));
+  };
+
+  const setupPin = async (newPin: string) => {
+    if (!user) throw new Error('User belum terdeteksi.');
+    if (!isValidPinFormat(newPin)) {
+      throw new Error('PIN harus terdiri dari 6 digit angka.');
+    }
+    const salt = generateSalt();
+    const hash = await hashPin(newPin, salt);
+    const saved = await upsertFinanceSettings(user.id, {
+      pin_hash: hash,
+      pin_salt: salt,
+      auto_lock_minutes: settings?.auto_lock_minutes ?? 5,
+      currency: 'IDR',
+      theme,
+      hide_balance_default: hideBalance,
+    });
+    setSettings(saved);
+    writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
+    setFailedAttempts(0);
+    setCooldownUntil(0);
+    setPinStatus('unlocked');
+  };
+
+  const unlockWithPin = async (candidatePin: string): Promise<boolean> => {
+    if (cooldownRemainingSec > 0 || !settings || !user) return false;
+
+    const ok = await verifyPin(candidatePin, settings.pin_hash, settings.pin_salt);
+    if (ok) {
+      writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
+      setFailedAttempts(0);
+      setCooldownUntil(0);
+      setPinStatus('unlocked');
+      return true;
+    }
+
+    const nextFailed = failedAttempts + 1;
+    let nextCooldown = 0;
+    if (nextFailed >= 5) {
+      nextCooldown = Date.now() + 120 * 1000;
+    } else if (nextFailed >= 3) {
+      nextCooldown = Date.now() + 30 * 1000;
+    }
+    writeAttemptState(user.id, { failedCount: nextFailed, cooldownUntil: nextCooldown });
+    setFailedAttempts(nextFailed);
+    setCooldownUntil(nextCooldown);
+    setNowMs(Date.now());
+    return false;
+  };
+
+  const changePin = async (
+    oldPin: string,
+    newPin: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!settings || !user) return { ok: false, error: 'Pengaturan keamanan belum siap.' };
+    if (!isValidPinFormat(oldPin) || !isValidPinFormat(newPin)) {
+      return { ok: false, error: 'PIN wajib 6 digit angka.' };
+    }
+    const validOld = await verifyPin(oldPin, settings.pin_hash, settings.pin_salt);
+    if (!validOld) {
+      return { ok: false, error: 'PIN lama tidak sesuai.' };
+    }
+    if (oldPin === newPin) {
+      return { ok: false, error: 'PIN baru tidak boleh sama dengan PIN lama.' };
+    }
+    const salt = generateSalt();
+    const hash = await hashPin(newPin, salt);
+    const updated = await upsertFinanceSettings(user.id, {
+      pin_hash: hash,
+      pin_salt: salt,
+      auto_lock_minutes: settings.auto_lock_minutes,
+      currency: settings.currency,
+      theme,
+      hide_balance_default: hideBalance,
+    });
+    setSettings(updated);
+    return { ok: true };
+  };
+
+  const setThemePreference = async (pref: ThemePreference) => {
+    setTheme(pref);
+    if (!settings || !user) return;
+    const updated = await upsertFinanceSettings(user.id, {
+      pin_hash: settings.pin_hash,
+      pin_salt: settings.pin_salt,
+      auto_lock_minutes: settings.auto_lock_minutes,
+      currency: settings.currency,
+      theme: pref,
+      hide_balance_default: hideBalance,
+    });
+    setSettings(updated);
+  };
+
+  const setAutoLockMinutes = async (mins: number) => {
+    if (!settings || !user) return;
+    const updated = await upsertFinanceSettings(user.id, {
+      pin_hash: settings.pin_hash,
+      pin_salt: settings.pin_salt,
+      auto_lock_minutes: mins,
+      currency: settings.currency,
+      theme,
+      hide_balance_default: hideBalance,
+    });
+    setSettings(updated);
+  };
+
+  return (
+    <FinanceAuthContext.Provider
+      value={{
+        user,
+        profile,
+        settings,
+        savedAccounts,
+        removeSavedAccount,
+        pinStatus,
+        hideBalance,
+        setHideBalance,
+        toggleHideBalance: () => setHideBalance((prev) => !prev),
+        theme,
+        setThemePreference,
+        autoLockMinutes,
+        setAutoLockMinutes,
+        failedAttempts,
+        cooldownRemainingSec,
+        signIn,
+        switchUser,
+        signOut,
+        updateProfile,
+        setupPin,
+        unlockWithPin,
+        changePin,
+        lockNow,
+        reloadSettings: () => loadUserSessionData(user),
+      }}
+    >
+      {children}
+    </FinanceAuthContext.Provider>
+  );
+}
+
+export function useFinanceAuth() {
+  const ctx = useContext(FinanceAuthContext);
+  if (!ctx) throw new Error('useFinanceAuth must be used inside FinanceAuthProvider');
+  return ctx;
+}
