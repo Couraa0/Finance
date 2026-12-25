@@ -3,6 +3,7 @@ import { Pencil, PiggyBank, Plus, Tag, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteCategory } from '@/lib/finance-db';
 import { formatIDR, getMonthKey } from '@/lib/format';
 import { buildMonthlyReport } from '@/lib/reports';
@@ -14,6 +15,7 @@ import type { CategoryType, FinanceCategory } from '@/types/finance';
 
 export function SettingsBudgetPage() {
   const { monthlyBudgetLimit } = useFinanceAuth();
+  const confirm = useConfirm();
   const { categories, transactions, invalidateAll } = useFinanceData();
 
   const [catModalOpen, setCatModalOpen] = useState(false);
@@ -47,7 +49,14 @@ export function SettingsBudgetPage() {
   );
 
   const handleDeleteCategory = async (c: FinanceCategory) => {
-    if (!window.confirm(`Hapus kategori "${c.name}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus Kategori?',
+      description: 'Kategori ini akan dihapus dari daftar pilihan transaksi Anda.',
+      highlight: c.name,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await deleteCategory(c.id);
       toast.success(`Kategori "${c.name}" dihapus.`);
@@ -60,13 +69,29 @@ export function SettingsBudgetPage() {
   return (
     <div className="space-y-4">
       {/* Monthly Budget Hero Card */}
-      <section className="finora-blue-card rounded-[24px] p-5 text-white space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold text-white/80 inline-flex items-center gap-1.5">
+      <section className="finora-blue-card rounded-[24px] p-5 text-white space-y-3.5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-65 mix-blend-overlay"
+          style={{
+            backgroundImage: "url('/assets/batik-card-pattern.svg')",
+            backgroundSize: '140px 140px',
+            backgroundRepeat: 'repeat',
+          }}
+        />
+        <img
+          src="/assets/batik-mega-mendung.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -bottom-2 right-0 w-44 h-auto opacity-80"
+        />
+
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <p className="text-[11px] font-semibold text-white/85 inline-flex items-center gap-1.5">
               <PiggyBank size={13} /> Monthly Budget Utama
             </p>
-            <p className="text-2xl font-extrabold font-mono tabular-nums">
+            <p className="text-2xl font-extrabold font-mono tabular-nums leading-none">
               {effectiveBudget > 0 ? formatIDR(effectiveBudget) : 'Belum Diatur'}
             </p>
           </div>
@@ -80,14 +105,14 @@ export function SettingsBudgetPage() {
         </div>
 
         {effectiveBudget > 0 ? (
-          <div className="space-y-1.5">
-            <div className="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+          <div className="relative z-10 space-y-2">
+            <div className="w-full h-2.5 rounded-full bg-white/25 overflow-hidden p-0.5">
               <div
-                className="h-full rounded-full bg-white transition-all"
-                style={{ width: `${budgetPct}%` }}
+                className="h-full rounded-full bg-white transition-all duration-500"
+                style={{ width: `${Math.min(100, budgetPct)}%` }}
               />
             </div>
-            <div className="flex justify-between text-[11px] text-white/85 font-mono tabular-nums">
+            <div className="flex justify-between text-[11px] text-white/90 font-mono tabular-nums">
               <span>Terpakai {formatIDR(currentMonthReport.totalExpense)} ({budgetPct}%)</span>
               <span>
                 {monthlyBudgetLimit > 0 ? 'Limit Kustom' : 'Total Kategori'}
@@ -95,7 +120,7 @@ export function SettingsBudgetPage() {
             </div>
           </div>
         ) : (
-          <p className="text-[11px] text-white/85">
+          <p className="relative z-10 text-[11px] text-white/85">
             Atur nominal batas pengeluaran bulanan atau isi limit per kategori di bawah.
           </p>
         )}

@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteTransaction, getReceiptSignedUrl } from '@/lib/finance-db';
 import {
   formatDateID,
@@ -51,6 +52,7 @@ function getDateGroupLabel(iso: string): string {
 
 export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
   const { hideBalance } = useFinanceAuth();
+  const confirm = useConfirm();
   const { transactions, wallets, categories, invalidateAll } = useFinanceData();
 
   const [search, setSearch] = useState('');
@@ -122,7 +124,14 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
   };
 
   const handleDelete = async (tx: FinanceTransaction) => {
-    if (!window.confirm('Hapus transaksi ini secara permanen?')) return;
+    const ok = await confirm({
+      title: 'Hapus Transaksi?',
+      description: 'Data transaksi ini akan dihapus secara permanen dari riwayat dan saldo.',
+      highlight: `${tx.merchant || 'Transaksi'} • ${formatIDR(tx.amount)}`,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setDeleting(true);
     try {
       await deleteTransaction(tx.id, tx.receipt_path);

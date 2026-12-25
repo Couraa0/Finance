@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="110" viewBox="0 0 220 110" fill="none">
+  <!-- Stylized Mega Mendung Cloud Wave Motif (Right Corner Card Accent) -->
+  <g stroke="white" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 106C22 86 38 74 58 76C66 56 88 46 110 52C122 28 152 18 178 28C194 14 214 14 226 24" stroke-opacity="0.24" stroke-width="1.8" fill="white" fill-opacity="0.045"/>
+    <path d="M34 106C38 92 50 84 66 86C74 68 92 60 112 64C124 44 150 36 172 44C186 32 206 32 222 40" stroke-opacity="0.2" stroke-width="1.5" fill="white" fill-opacity="0.04"/>
+    <path d="M52 106C56 96 66 90 78 92C86 78 102 72 118 76C130 60 150 54 170 60C184 48 202 48 220 56" stroke-opacity="0.16" stroke-width="1.3"/>
+    <path d="M74 106C80 98 92 94 104 96C114 84 130 80 144 84C158 72 178 68 198 76" stroke-opacity="0.14" stroke-width="1.2"/>
+    <circle cx="152" cy="40" r="2.2" fill="white" fill-opacity="0.26"/>
+    <circle cx="118" cy="60" r="1.8" fill="white" fill-opacity="0.22"/>
+    <circle cx="188" cy="24" r="2.2" fill="white" fill-opacity="0.28"/>
+  </g>
+</svg>

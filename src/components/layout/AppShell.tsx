@@ -9,6 +9,7 @@ import {
   ListOrdered,
   Lock,
   Plus,
+  Settings,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/settings/appearance': 'Tema Warna',
   '/settings/budget': 'Budget & Kategori',
   '/settings/recurring': 'Transaksi Rutin',
+  '/settings/shortcuts': 'Shortcut Nominal',
   '/settings/security': 'PIN & Auto-Lock',
 };
 
@@ -103,6 +105,16 @@ export function AppShell({ children, onQuickAdd, onOpenCamera }: AppShellProps) 
           )}
 
           <div className="flex items-center gap-1.5 shrink-0 pr-0.5">
+            {!pathname.startsWith('/settings') && (
+              <Link
+                to="/settings"
+                title="Pengaturan"
+                aria-label="Buka Pengaturan"
+                className="w-8 h-8 rounded-full bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/70 flex items-center justify-center transition-colors"
+              >
+                <Settings size={15} />
+              </Link>
+            )}
             <motion.button
               whileTap={{ scale: 0.92 }}
               type="button"

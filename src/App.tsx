@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { Toaster } from 'sonner';
+import { ConfirmProvider } from '@/components/common/ConfirmDialog';
 import { FinanceAuthProvider, useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
 import { LoginScreen } from '@/components/security/LoginScreen';
@@ -23,6 +24,7 @@ import { SettingsProfilePage } from '@/pages/settings/SettingsProfilePage';
 import { SettingsAppearancePage } from '@/pages/settings/SettingsAppearancePage';
 import { SettingsBudgetPage } from '@/pages/settings/SettingsBudgetPage';
 import { SettingsRecurringPage } from '@/pages/settings/SettingsRecurringPage';
+import { SettingsShortcutsPage } from '@/pages/settings/SettingsShortcutsPage';
 import { SettingsSecurityPage } from '@/pages/settings/SettingsSecurityPage';
 import type { FinanceTransaction, TransactionType } from '@/types/finance';
 
@@ -130,6 +132,7 @@ function UnlockedWorkspace() {
           <Route path="/settings/appearance" element={<SettingsAppearancePage />} />
           <Route path="/settings/budget" element={<SettingsBudgetPage />} />
           <Route path="/settings/recurring" element={<SettingsRecurringPage />} />
+          <Route path="/settings/shortcuts" element={<SettingsShortcutsPage />} />
           <Route path="/settings/security" element={<SettingsSecurityPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -164,8 +167,10 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <FinanceAuthProvider>
-          <FinanceGate />
-          <Toaster position="top-center" richColors />
+          <ConfirmProvider>
+            <FinanceGate />
+            <Toaster position="top-center" richColors />
+          </ConfirmProvider>
         </FinanceAuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

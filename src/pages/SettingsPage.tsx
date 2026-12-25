@@ -10,11 +10,13 @@ import {
   ShieldCheck,
   UserCircle2,
   Users,
+  Zap,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
 import { calculateFinancialHealth } from '@/lib/financial-health';
 import { resolveProfileAvatar } from '@/lib/avatars';
+import { formatQuickAmountLabel, readQuickAmounts } from '@/lib/quick-amounts';
 import { APP_THEMES } from '@/lib/themes';
 import { formatCompactIDR } from '@/lib/format';
 
@@ -39,6 +41,10 @@ export function SettingsPage() {
 
   const activeAvatar = resolveProfileAvatar(profile?.avatar_color);
   const activeTheme = APP_THEMES.find((t) => t.id === theme) || APP_THEMES[0];
+  const quickAmountsPreview = useMemo(
+    () => readQuickAmounts(user?.id).slice(0, 4).map(formatQuickAmountLabel).join(', '),
+    [user?.id]
+  );
 
   const categoryBudgetSum = useMemo(
     () =>
@@ -282,6 +288,26 @@ export function SettingsPage() {
                   {recurringRules.length > 0
                     ? `${recurringRules.length} jadwal aktif`
                     : 'Gaji, WiFi & tagihan berkala'}
+                </p>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-slate-300 shrink-0" />
+          </Link>
+
+          <Link
+            to="/settings/shortcuts"
+            className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <Zap size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 truncate">
+                  Shortcut Nominal
+                </p>
+                <p className="text-[11px] text-slate-400 truncate font-mono tabular-nums">
+                  {quickAmountsPreview}
                 </p>
               </div>
             </div>

@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteSavingsGoal } from '@/lib/finance-db';
 import { formatCompactIDR, formatDateID, formatIDR } from '@/lib/format';
 import { calculateGoalProgress } from '@/lib/savings';
@@ -21,6 +22,7 @@ import { GoalContributionModal, GoalFormModal } from '@/components/goals/GoalMod
 
 export function GoalsPage() {
   const { hideBalance } = useFinanceAuth();
+  const confirm = useConfirm();
   const { goals, contributions, wallets, invalidateAll } = useFinanceData();
 
   const [goalTab, setGoalTab] = useState<'active' | 'completed' | 'all'>('active');
@@ -53,7 +55,14 @@ export function GoalsPage() {
   const walletMap = useMemo(() => new Map(wallets.map((w) => [w.id, w.name])), [wallets]);
 
   const handleQuickDeleteGoal = async (goal: FinanceSavingsGoal) => {
-    if (!window.confirm(`Hapus target tabungan "${goal.title}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus Target Tabungan?',
+      description: 'Target tabungan beserta riwayat progresnya akan dihapus permanen.',
+      highlight: goal.title,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await deleteSavingsGoal(goal.id);
       toast.success('Target tabungan dihapus.');

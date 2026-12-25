@@ -244,12 +244,47 @@ export function ReportsPage() {
         </div>
       </section>
 
-      {/* Monthly Budget Summary Card (Editable Nominal + Category fallback) */}
-      <section className="finora-blue-card rounded-[24px] p-4 text-white space-y-2.5">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-semibold text-white/80">Monthly Budget</p>
-            <p className="text-xl font-extrabold font-mono mt-0.5">
+      {/* Monthly Budget Summary Card (Batik motif + 3-stat strip) */}
+      <section className="finora-blue-card rounded-[24px] p-5 text-white space-y-3.5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-65 mix-blend-overlay"
+          style={{
+            backgroundImage: "url('/assets/batik-card-pattern.svg')",
+            backgroundSize: '140px 140px',
+            backgroundRepeat: 'repeat',
+          }}
+        />
+        <img
+          src="/assets/batik-mega-mendung.svg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute -bottom-2 right-0 w-44 h-auto opacity-80"
+        />
+
+        <div className="relative z-10 flex items-start justify-between gap-2">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <p className="text-[11px] font-semibold text-white/85">Monthly Budget</p>
+              {effectiveBudgetLimit > 0 && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border ${
+                    effectiveBudgetSpent > effectiveBudgetLimit
+                      ? 'bg-rose-500/80 border-rose-200/50 text-white'
+                      : effectiveBudgetPct >= 80
+                        ? 'bg-amber-400/90 border-amber-200/50 text-slate-900'
+                        : 'bg-white/20 border-white/30 text-white'
+                  }`}
+                >
+                  {effectiveBudgetSpent > effectiveBudgetLimit
+                    ? 'Over Budget'
+                    : effectiveBudgetPct >= 80
+                      ? 'Hampir Limit'
+                      : 'Terkontrol'}
+                </span>
+              )}
+            </div>
+            <p className="text-2xl font-extrabold font-mono tabular-nums leading-none">
               {effectiveBudgetLimit > 0
                 ? formatIDR(effectiveBudgetLimit, hideBalance)
                 : 'Belum Diatur'}
@@ -258,34 +293,47 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={() => setBudgetModalOpen(true)}
-            className="h-8 px-3 rounded-full bg-white text-sky-700 font-extrabold text-xs inline-flex items-center gap-1 shadow-sm hover:scale-105 transition-transform shrink-0"
+            className="h-8 px-3.5 rounded-full bg-white text-sky-700 font-extrabold text-xs inline-flex items-center gap-1 shadow-sm hover:scale-105 transition-transform shrink-0"
           >
-            <Pencil size={12} /> {effectiveBudgetLimit > 0 ? 'Edit' : 'Atur Budget'}
+            <Pencil size={12} /> {effectiveBudgetLimit > 0 ? 'Edit' : 'Atur'}
           </button>
         </div>
 
         {effectiveBudgetLimit > 0 ? (
-          <>
-            <div className="w-full h-2 rounded-full bg-white/25 overflow-hidden">
+          <div className="relative z-10 space-y-2.5">
+            <div className="w-full h-2.5 rounded-full bg-white/25 overflow-hidden p-0.5">
               <div
-                className="h-full rounded-full bg-white transition-all"
-                style={{ width: `${effectiveBudgetPct}%` }}
+                className="h-full rounded-full bg-white transition-all duration-500"
+                style={{ width: `${Math.min(100, effectiveBudgetPct)}%` }}
               />
             </div>
-            <div className="flex justify-between text-[11px] text-white/85 font-medium">
-              <span>
-                {formatCompactIDR(effectiveBudgetSpent, hideBalance)} terpakai ({effectiveBudgetPct}%)
-              </span>
-              <span>
-                {effectiveBudgetSpent > effectiveBudgetLimit
-                  ? `Over ${formatCompactIDR(effectiveBudgetSpent - effectiveBudgetLimit, hideBalance)}`
-                  : `${formatCompactIDR(effectiveBudgetLimit - effectiveBudgetSpent, hideBalance)} tersisa`}
-              </span>
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+              <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/15 px-2.5 py-1.5">
+                <p className="text-[9.5px] text-white/75">Terpakai</p>
+                <p className="font-mono tabular-nums font-extrabold truncate">
+                  {formatCompactIDR(effectiveBudgetSpent, hideBalance)}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/15 px-2.5 py-1.5">
+                <p className="text-[9.5px] text-white/75">Persentase</p>
+                <p className="font-mono tabular-nums font-extrabold">{effectiveBudgetPct}%</p>
+              </div>
+              <div className="rounded-xl bg-white/15 backdrop-blur-sm border border-white/15 px-2.5 py-1.5">
+                <p className="text-[9.5px] text-white/75">
+                  {effectiveBudgetSpent > effectiveBudgetLimit ? 'Lebih' : 'Tersisa'}
+                </p>
+                <p className="font-mono tabular-nums font-extrabold truncate">
+                  {formatCompactIDR(
+                    Math.abs(effectiveBudgetLimit - effectiveBudgetSpent),
+                    hideBalance
+                  )}
+                </p>
+              </div>
             </div>
-          </>
+          </div>
         ) : (
-          <p className="text-[11px] text-white/85">
-            Klik <strong>Atur Budget</strong> untuk menetapkan batas pengeluaran bulanan Anda.
+          <p className="relative z-10 text-[11px] text-white/85">
+            Klik <strong>Atur</strong> untuk menetapkan batas pengeluaran bulanan Anda.
           </p>
         )}
       </section>

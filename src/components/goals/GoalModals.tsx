@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { FinanceSelect } from '@/components/common/FinanceSelect';
 import {
@@ -30,6 +31,7 @@ export function GoalFormModal({
   onSaved: () => Promise<void> | void;
 }) {
   const { user } = useFinanceAuth();
+  const confirm = useConfirm();
   const [title, setTitle] = useState('');
   const [targetAmount, setTargetAmount] = useState<number>(0);
   const [currentAmount, setCurrentAmount] = useState<number>(0);
@@ -106,7 +108,14 @@ export function GoalFormModal({
 
   const handleDelete = async () => {
     if (!goal) return;
-    if (!window.confirm(`Hapus target tabungan "${goal.title}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus Target Tabungan?',
+      description: 'Target tabungan beserta riwayat progresnya akan dihapus permanen.',
+      highlight: goal.title,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       await deleteSavingsGoal(goal.id);

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { createWallet, deleteWallet, updateWallet } from '@/lib/finance-db';
 import type { FinanceWallet, WalletType } from '@/types/finance';
@@ -25,6 +26,7 @@ interface WalletFormModalProps {
 
 export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormModalProps) {
   const { user } = useFinanceAuth();
+  const confirm = useConfirm();
   const [name, setName] = useState('');
   const [walletType, setWalletType] = useState<WalletType>('bank');
   const [initialBalance, setInitialBalance] = useState<number>(0);
@@ -93,9 +95,14 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
 
   const handleDelete = async () => {
     if (!wallet) return;
-    if (!window.confirm(`Hapus sumber dana "${wallet.name}"? Semua transaksi terkait akan ikut terhapus.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Hapus Sumber Dana?',
+      description: 'Semua transaksi yang terhubung ke sumber dana ini akan ikut terhapus permanen.',
+      highlight: wallet.name,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       await deleteWallet(wallet.id);

@@ -69,11 +69,11 @@ export function LoginScreen() {
             </p>
           </div>
 
-          <div className="rounded-3xl overflow-hidden border border-sky-100 bg-sky-50/40">
+          <div className="relative rounded-3xl overflow-hidden border border-sky-200/80 bg-white shadow-[0_14px_34px_-16px_rgb(var(--rf-600)/0.32)]">
             <img
-              src="/assets/hero-finance.svg"
+              src="/assets/login-banner.jpg"
               alt="Ilustrasi Rakha Finance"
-              className="w-full h-44 object-cover"
+              className="w-full aspect-[16/9] object-cover object-center"
             />
           </div>
         </div>

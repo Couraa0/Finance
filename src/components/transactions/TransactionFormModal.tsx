@@ -28,6 +28,7 @@ import {
   uploadReceiptFile,
 } from '@/lib/finance-db';
 import { formatIDR, toLocalDateTimeInputValue } from '@/lib/format';
+import { formatQuickAmountLabel, readQuickAmounts } from '@/lib/quick-amounts';
 import { compressReceiptImage, extractReceiptWithAI } from '@/lib/receipt-ocr';
 import {
   createEmptyLineItem,
@@ -56,8 +57,6 @@ interface TransactionFormModalProps {
   onSaved: () => Promise<void> | void;
   onOpenLiveCamera?: () => void;
 }
-
-const QUICK_AMOUNTS = [10000, 25000, 50000, 100000, 250000];
 
 export function TransactionFormModal({
   open,
@@ -99,6 +98,10 @@ export function TransactionFormModal({
 
   const [saving, setSaving] = useState(false);
   const [catModalOpen, setCatModalOpen] = useState(false);
+  const quickAmounts = useMemo(
+    () => (open ? readQuickAmounts(user?.id) : []),
+    [open, user?.id]
+  );
 
   const filteredCategories = useMemo(
     () => categories.filter((c) => c.type === type),
@@ -782,14 +785,14 @@ export function TransactionFormModal({
               />
               {lineItems.length === 0 && (
                 <div className="flex flex-wrap gap-1.5">
-                  {QUICK_AMOUNTS.map((q) => (
+                  {quickAmounts.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => setAmount((prev) => prev + q)}
-                      className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold"
+                      className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-[11px] font-bold font-mono tabular-nums"
                     >
-                      +{q >= 1000 ? `${q / 1000}rb` : q}
+                      {formatQuickAmountLabel(q)}
                     </button>
                   ))}
                 </div>

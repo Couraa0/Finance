@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { createCategory, deleteCategory, updateCategory } from '@/lib/finance-db';
 import {
@@ -25,6 +26,7 @@ export function CategoryFormModal({
   onSaved,
 }: CategoryFormModalProps) {
   const { user } = useFinanceAuth();
+  const confirm = useConfirm();
   const [name, setName] = useState('');
   const [type, setType] = useState<CategoryType>('expense');
   const [icon, setIcon] = useState('tag');
@@ -94,7 +96,14 @@ export function CategoryFormModal({
 
   const handleDelete = async () => {
     if (!category) return;
-    if (!window.confirm(`Hapus kategori "${category.name}"?`)) return;
+    const ok = await confirm({
+      title: 'Hapus Kategori?',
+      description: 'Kategori ini akan dihapus dari daftar pilihan transaksi Anda.',
+      highlight: category.name,
+      confirmText: 'Ya, Hapus',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       await deleteCategory(category.id);

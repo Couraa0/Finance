@@ -3,6 +3,7 @@ import { Loader2, Plus, Repeat, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { useConfirm } from '@/components/common/ConfirmDialog';
 import { createRecurringRule, deleteRecurringRule } from '@/lib/finance-db';
 import { formatDateID, formatIDR } from '@/lib/format';
 import { AccountingInput } from '@/components/common/AccountingInput';
@@ -12,6 +13,7 @@ import type { CategoryType, RecurringFrequency } from '@/types/finance';
 
 export function SettingsRecurringPage() {
   const { user } = useFinanceAuth();
+  const confirm = useConfirm();
   const { wallets, recurringRules, invalidateAll } = useFinanceData();
 
   const [ruleTitle, setRuleTitle] = useState('');
@@ -169,6 +171,14 @@ export function SettingsRecurringPage() {
                     icon: <Trash2 size={13} />,
                     tone: 'danger',
                     onTrigger: async () => {
+                      const ok = await confirm({
+                        title: 'Hapus Jadwal Rutin?',
+                        description: 'Jadwal otomatis ini akan dihapus dari daftar pengingat.',
+                        highlight: r.title,
+                        confirmText: 'Ya, Hapus',
+                        tone: 'danger',
+                      });
+                      if (!ok) return;
                       await deleteRecurringRule(r.id);
                       await invalidateAll();
                     },
@@ -193,6 +203,14 @@ export function SettingsRecurringPage() {
                   <button
                     type="button"
                     onClick={async () => {
+                      const ok = await confirm({
+                        title: 'Hapus Jadwal Rutin?',
+                        description: 'Jadwal otomatis ini akan dihapus dari daftar pengingat.',
+                        highlight: r.title,
+                        confirmText: 'Ya, Hapus',
+                        tone: 'danger',
+                      });
+                      if (!ok) return;
                       await deleteRecurringRule(r.id);
                       await invalidateAll();
                     }}

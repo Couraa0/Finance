@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" fill="none">
+  <!-- Modern Indonesian Batik Kawung + Mega Mendung Inspired Subtle Pattern -->
+  <defs>
+    <pattern id="kawung" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+      <!-- 4-petal Kawung blossom -->
+      <ellipse cx="30" cy="14" rx="8.5" ry="13" stroke="white" stroke-opacity="0.16" stroke-width="1.2" fill="white" fill-opacity="0.035"/>
+      <ellipse cx="30" cy="46" rx="8.5" ry="13" stroke="white" stroke-opacity="0.16" stroke-width="1.2" fill="white" fill-opacity="0.035"/>
+      <ellipse cx="14" cy="30" rx="13" ry="8.5" stroke="white" stroke-opacity="0.16" stroke-width="1.2" fill="white" fill-opacity="0.035"/>
+      <ellipse cx="46" cy="30" rx="13" ry="8.5" stroke="white" stroke-opacity="0.16" stroke-width="1.2" fill="white" fill-opacity="0.035"/>
+      <!-- Corner Kawung accents -->
+      <circle cx="0" cy="0" r="14" stroke="white" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="60" cy="0" r="14" stroke="white" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="0" cy="60" r="14" stroke="white" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle cx="60" cy="60" r="14" stroke="white" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="3 3"/>
+      <!-- Inner dots (Isen-isen) -->
+      <circle cx="30" cy="30" r="2.2" fill="white" fill-opacity="0.22"/>
+      <circle cx="30" cy="14" r="1.2" fill="white" fill-opacity="0.2"/>
+      <circle cx="30" cy="46" r="1.2" fill="white" fill-opacity="0.2"/>
+      <circle cx="14" cy="30" r="1.2" fill="white" fill-opacity="0.2"/>
+      <circle cx="46" cy="30" r="1.2" fill="white" fill-opacity="0.2"/>
+      <!-- Subtle diamond lattice -->
+      <path d="M30 0 L60 30 L30 60 L0 30 Z" stroke="white" stroke-opacity="0.08" stroke-width="0.9"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="url(#kawung)"/>
+</svg>
