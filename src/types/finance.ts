@@ -54,14 +54,22 @@ export interface FinanceCategory {
   created_at: string;
 }
 
+export interface ReceiptOcrItem {
+  name: string;
+  price?: number;
+  qty?: number;
+}
+
 export interface ReceiptOcrResult {
   amount?: number;
   merchant?: string;
   occurred_at?: string;
   notes?: string;
-  items?: Array<{ name: string; price?: number; qty?: number }>;
+  suggested_category?: string;
+  items?: ReceiptOcrItem[];
   confidence?: 'ai' | 'heuristic';
   raw_text?: string;
+  error_message?: string;
 }
 
 export interface FinanceTransaction {

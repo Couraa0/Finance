@@ -2,7 +2,7 @@ import type {
   FinanceCategory,
   FinanceSavingsGoal,
   FinanceTransaction,
-  FinanceWalletWithBalance,
+  WalletWithBalance,
 } from '@/types/finance';
 import { getMonthKey } from '@/lib/format';
 import { buildMonthlyReport } from '@/lib/reports';
@@ -28,7 +28,7 @@ export interface FinancialHealthResult {
 export function calculateFinancialHealth(params: {
   transactions: FinanceTransaction[];
   categories: FinanceCategory[];
-  wallets: FinanceWalletWithBalance[];
+  wallets: WalletWithBalance[];
   goals: FinanceSavingsGoal[];
   monthlyBudgetLimit: number;
   monthKey?: string;

@@ -4,10 +4,10 @@ import type {
   FinanceCategory,
   FinanceSavingsGoal,
   FinanceTransaction,
-  FinanceWalletWithBalance,
+  WalletWithBalance,
 } from '@/types/finance';
 
-const baseWallet: FinanceWalletWithBalance = {
+const baseWallet: WalletWithBalance = {
   id: 'w1',
   user_id: 'u1',
   name: 'Gaji',

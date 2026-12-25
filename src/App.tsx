@@ -10,11 +10,20 @@ import { PinLockScreen } from '@/components/security/PinLockScreen';
 import { TableMissingCard } from '@/components/security/TableMissingCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { TransactionFormModal } from '@/components/transactions/TransactionFormModal';
+import {
+  ReceiptCameraModal,
+  type CapturedReceiptPayload,
+} from '@/components/transactions/ReceiptCameraModal';
 import { HomePage } from '@/pages/HomePage';
 import { TransactionsPage } from '@/pages/TransactionsPage';
 import { GoalsPage } from '@/pages/GoalsPage';
 import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
+import { SettingsProfilePage } from '@/pages/settings/SettingsProfilePage';
+import { SettingsAppearancePage } from '@/pages/settings/SettingsAppearancePage';
+import { SettingsBudgetPage } from '@/pages/settings/SettingsBudgetPage';
+import { SettingsRecurringPage } from '@/pages/settings/SettingsRecurringPage';
+import { SettingsSecurityPage } from '@/pages/settings/SettingsSecurityPage';
 import type { FinanceTransaction, TransactionType } from '@/types/finance';
 
 const queryClient = new QueryClient({
@@ -68,6 +77,8 @@ function UnlockedWorkspace() {
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txInitialType, setTxInitialType] = useState<TransactionType>('expense');
   const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [capturedReceipt, setCapturedReceipt] = useState<CapturedReceiptPayload | null>(null);
 
   useEffect(() => {
     if (!shouldRedirectHome) return;
@@ -77,19 +88,32 @@ function UnlockedWorkspace() {
 
   const openNewTx = (type: TransactionType = 'expense') => {
     setEditingTx(null);
+    setCapturedReceipt(null);
     setTxInitialType(type);
     setTxModalOpen(true);
   };
 
   const openEditTx = (tx: FinanceTransaction) => {
     setEditingTx(tx);
+    setCapturedReceipt(null);
     setTxInitialType(tx.type);
+    setTxModalOpen(true);
+  };
+
+  const handleReceiptCaptured = (payload: CapturedReceiptPayload) => {
+    setCameraOpen(false);
+    setEditingTx(null);
+    setTxInitialType('expense');
+    setCapturedReceipt(payload);
     setTxModalOpen(true);
   };
 
   return (
     <>
-      <AppShell onQuickAdd={() => openNewTx('expense')}>
+      <AppShell
+        onQuickAdd={() => openNewTx('expense')}
+        onOpenCamera={() => setCameraOpen(true)}
+      >
         <Routes>
           <Route
             path="/"
@@ -102,6 +126,11 @@ function UnlockedWorkspace() {
           <Route path="/goals" element={<GoalsPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/profile" element={<SettingsProfilePage />} />
+          <Route path="/settings/appearance" element={<SettingsAppearancePage />} />
+          <Route path="/settings/budget" element={<SettingsBudgetPage />} />
+          <Route path="/settings/recurring" element={<SettingsRecurringPage />} />
+          <Route path="/settings/security" element={<SettingsSecurityPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>
@@ -110,10 +139,21 @@ function UnlockedWorkspace() {
         open={txModalOpen}
         initialType={txInitialType}
         editingTx={editingTx}
+        initialReceipt={capturedReceipt}
         wallets={activeWallets}
         categories={categories}
-        onClose={() => setTxModalOpen(false)}
+        onClose={() => {
+          setTxModalOpen(false);
+          setCapturedReceipt(null);
+        }}
         onSaved={invalidateAll}
+        onOpenLiveCamera={() => setCameraOpen(true)}
+      />
+
+      <ReceiptCameraModal
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleReceiptCaptured}
       />
     </>
   );

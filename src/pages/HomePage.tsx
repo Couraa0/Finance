@@ -5,6 +5,8 @@ import {
   Camera,
   CheckCircle2,
   CreditCard,
+  Eye,
+  EyeOff,
   Landmark,
   Pencil,
   PiggyBank,
@@ -15,6 +17,7 @@ import {
   Smartphone,
   Target,
   Trash2,
+  TrendingDown,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
@@ -64,7 +67,7 @@ function WalletIcon({ type }: { type: string }) {
 }
 
 export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
-  const { hideBalance, user, monthlyBudgetLimit } = useFinanceAuth();
+  const { hideBalance, toggleHideBalance, user, monthlyBudgetLimit } = useFinanceAuth();
   const {
     activeWallets,
     totalNetBalance,
@@ -168,29 +171,81 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
 
   return (
     <div className="space-y-5">
-      {/* 1. Rich Theme Gradient Hero Balance Card (Finora / Bankify style) */}
-      <section className="finora-blue-card rounded-[24px] p-5 text-white">
-        <div className="relative z-10 flex items-center justify-between gap-3">
-          <div className="space-y-1.5 min-w-0">
-            <p className="text-xs font-medium text-white/80">Total Balance</p>
-            <p className="text-[26px] font-extrabold tracking-tight font-mono tabular-nums leading-tight">
-              {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
-            </p>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
-              <span>{monthDelta >= 0 ? '▲' : '▼'}</span>
-              <span className="font-mono tabular-nums">
-                {formatCompactIDR(Math.abs(monthDelta), hideBalance)} bulan ini
-              </span>
+      {/* 1. Upgraded Total Balance Hero Card (with Eye Toggle inside card) */}
+      <section className="finora-blue-card rounded-[26px] p-5 text-white relative">
+        {/* Subtle decorative ambient blobs */}
+        <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/10 blur-2xl" />
+        <div className="pointer-events-none absolute top-2 right-16 w-20 h-20 rounded-full bg-white/10 blur-xl" />
+
+        <div className="relative z-10 space-y-4">
+          {/* Top Row: Label + Hide Balance Toggle + Mini Virtual Card */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1.5 min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold text-white/85 tracking-wide">
+                  Total Balance
+                </p>
+                <button
+                  type="button"
+                  onClick={toggleHideBalance}
+                  aria-label={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
+                  title={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-[10px] font-bold text-white backdrop-blur-sm transition-colors cursor-pointer"
+                >
+                  {hideBalance ? <EyeOff size={11} /> : <Eye size={11} />}
+                  <span>{hideBalance ? 'Tampil' : 'Hide'}</span>
+                </button>
+              </div>
+
+              <p className="text-[28px] font-extrabold tracking-tight font-mono tabular-nums leading-none pt-0.5">
+                {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
+              </p>
+
+              <p className="text-[11px] text-white/75 font-medium pt-0.5">
+                {activeWallets.length} sumber dana aktif
+              </p>
+            </div>
+
+            {/* Sleek Mini Virtual Card */}
+            <div className="shrink-0 w-[96px] h-[62px] rounded-2xl bg-gradient-to-br from-white/25 via-white/15 to-white/5 backdrop-blur-md border border-white/30 p-2.5 flex flex-col justify-between shadow-lg rotate-2">
+              <div className="flex items-center justify-between">
+                <div className="w-5 h-3.5 rounded-[4px] bg-gradient-to-br from-amber-200 to-amber-400 shadow-inner" />
+                <CreditCard size={12} className="text-white/90" />
+              </div>
+              <div className="flex items-end justify-between">
+                <p className="text-[8.5px] font-mono tracking-widest text-white/95">•••• 0505</p>
+              </div>
             </div>
           </div>
 
-          {/* Decorative Mini Debit/Vault Card matching active theme */}
-          <div className="shrink-0 w-24 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 p-2.5 flex flex-col justify-between shadow-lg rotate-2">
-            <div className="flex items-center justify-between">
-              <div className="w-5 h-3.5 rounded bg-amber-300/90" />
-              <CreditCard size={12} className="text-white/90" />
+          {/* Bottom Glass Cashflow Strip */}
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
+            <div className="rounded-xl bg-white/10 backdrop-blur-sm px-2.5 py-2 border border-white/10">
+              <p className="text-[9.5px] text-white/75 font-semibold flex items-center gap-1">
+                <TrendingUp size={10} className="text-emerald-300" /> Masuk
+              </p>
+              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
+                {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
+              </p>
             </div>
-            <p className="text-[9px] font-mono tracking-widest text-white/95">•••• 0505</p>
+
+            <div className="rounded-xl bg-white/10 backdrop-blur-sm px-2.5 py-2 border border-white/10">
+              <p className="text-[9.5px] text-white/75 font-semibold flex items-center gap-1">
+                <TrendingDown size={10} className="text-rose-300" /> Keluar
+              </p>
+              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
+                {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white/10 backdrop-blur-sm px-2.5 py-2 border border-white/10">
+              <p className="text-[9.5px] text-white/75 font-semibold">
+                {monthDelta >= 0 ? '▲ Surplus' : '▼ Defisit'}
+              </p>
+              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
+                {formatCompactIDR(Math.abs(monthDelta), hideBalance)}
+              </p>
+            </div>
           </div>
         </div>
       </section>
