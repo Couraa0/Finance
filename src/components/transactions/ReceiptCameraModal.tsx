@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { compressReceiptImage } from '@/lib/receipt-ocr';
+import { useSwipeDownToClose } from '@/components/common/SwipeDismissModal';
 
 export interface CapturedReceiptPayload {
   blob: Blob;
@@ -37,6 +38,13 @@ export function ReceiptCameraModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [captured, setCaptured] = useState<CapturedReceiptPayload | null>(null);
   const [processing, setProcessing] = useState(false);
+  const { sheetRef, backdropRef, handlers } = useSwipeDownToClose({
+    onClose: () => {
+      stopStream();
+      onClose();
+    },
+    threshold: 95,
+  });
 
   const stopStream = useCallback(() => {
     if (streamRef.current) {
@@ -183,7 +191,19 @@ export function ReceiptCameraModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col">
+    <div
+      ref={backdropRef}
+      role="dialog"
+      aria-modal="true"
+      data-no-page-swipe="true"
+      data-no-pull-refresh="true"
+      className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col"
+    >
+      <div ref={sheetRef} {...handlers} className="flex-1 flex flex-col min-h-0">
+      {/* Subtle swipe-down indicator pill */}
+      <div aria-hidden="true" className="relative z-10 flex justify-center pt-safe pt-2">
+        <span className="w-10 h-1 rounded-full bg-white/35" />
+      </div>
       {/* Hidden inputs for gallery / native camera fallback */}
       <input
         ref={nativeCamInputRef}
@@ -368,6 +388,7 @@ export function ReceiptCameraModal({
             </button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

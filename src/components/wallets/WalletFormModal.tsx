@@ -3,6 +3,7 @@ import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useConfirm } from '@/components/common/ConfirmDialog';
+import { SwipeDismissModal } from '@/components/common/SwipeDismissModal';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { createWallet, deleteWallet, updateWallet } from '@/lib/finance-db';
 import type { FinanceWallet, WalletType } from '@/types/finance';
@@ -117,14 +118,7 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[90dvh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SwipeDismissModal onClose={onClose} panelClassName="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-slate-900">
             {wallet ? 'Edit Sumber Dana' : 'Tambah Sumber Dana'}
@@ -268,7 +262,6 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </SwipeDismissModal>
   );
 }

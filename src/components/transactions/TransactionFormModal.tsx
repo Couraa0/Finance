@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { SwipeDismissModal } from '@/components/common/SwipeDismissModal';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { FinanceSelect } from '@/components/common/FinanceSelect';
 import { CategoryFormModal } from '@/components/categories/CategoryFormModal';
@@ -460,14 +461,8 @@ export function TransactionFormModal({
     amount !== itemsTotal;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[92dvh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <>
+    <SwipeDismissModal onClose={onClose} panelClassName="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-extrabold text-slate-900">
             {editingTx ? 'Edit Transaksi' : 'Catat Transaksi'}
@@ -904,15 +899,15 @@ export function TransactionFormModal({
                   : 'Simpan Transaksi'}
             </span>
           </button>
-        </form>
-      </div>
+      </form>
+    </SwipeDismissModal>
 
-      <CategoryFormModal
-        open={catModalOpen}
-        category={categories.find((c) => c.id === categoryId) || null}
-        onClose={() => setCatModalOpen(false)}
-        onSaved={onSaved}
-      />
-    </div>
+    <CategoryFormModal
+      open={catModalOpen}
+      category={categories.find((c) => c.id === categoryId) || null}
+      onClose={() => setCatModalOpen(false)}
+      onSaved={onSaved}
+    />
+    </>
   );
 }

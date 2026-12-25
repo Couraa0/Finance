@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AlertTriangle, HelpCircle, Trash2, X } from 'lucide-react';
+import { SwipeDismissModal } from '@/components/common/SwipeDismissModal';
 
 export interface ConfirmOptions {
   title: string;
@@ -66,17 +67,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <ConfirmContext.Provider value={confirm}>
       {children}
       {state && (
-        <div
-          onClick={() => handleClose(false)}
-          className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-dialog-title"
+        <SwipeDismissModal
+          variant="dialog"
+          zIndexClass="z-[100]"
+          backdropClassName="bg-slate-950/55 backdrop-blur-sm"
+          panelClassName="text-center space-y-4"
+          ariaLabelledBy="confirm-dialog-title"
+          onClose={() => handleClose(false)}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xs sm:max-w-sm bg-white rounded-[28px] border border-slate-200 shadow-2xl p-6 text-center space-y-4 overflow-hidden"
-          >
             {/* Decorative top pattern strip */}
             <div
               aria-hidden="true"
@@ -139,8 +137,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 {state.confirmText}
               </button>
             </div>
-          </div>
-        </div>
+        </SwipeDismissModal>
       )}
     </ConfirmContext.Provider>
   );

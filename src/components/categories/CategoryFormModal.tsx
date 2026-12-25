@@ -3,6 +3,7 @@ import { Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useConfirm } from '@/components/common/ConfirmDialog';
+import { SwipeDismissModal } from '@/components/common/SwipeDismissModal';
 import { AccountingInput } from '@/components/common/AccountingInput';
 import { createCategory, deleteCategory, updateCategory } from '@/lib/finance-db';
 import {
@@ -120,14 +121,7 @@ export function CategoryFormModal({
   const PreviewIcon = getCategoryIcon(icon);
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl p-5 pb-safe space-y-4 max-h-[92dvh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <SwipeDismissModal onClose={onClose} panelClassName="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div
@@ -287,7 +281,6 @@ export function CategoryFormModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </SwipeDismissModal>
   );
 }
