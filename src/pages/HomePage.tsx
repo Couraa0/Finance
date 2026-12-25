@@ -71,6 +71,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
   const { hideBalance, toggleHideBalance, user, monthlyBudgetLimit } = useFinanceAuth();
   const confirm = useConfirm();
   const {
+    walletsWithBalance,
     activeWallets,
     totalNetBalance,
     categories,
@@ -80,6 +81,8 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
     isLoading,
     invalidateAll,
   } = useFinanceData();
+
+  const excludedWalletsCount = walletsWithBalance.length - activeWallets.length;
 
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<FinanceWallet | null>(null);
@@ -230,7 +233,8 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
               </p>
 
               <p className="text-[11px] text-white/80 font-medium pt-0.5">
-                {activeWallets.length} sumber dana aktif
+                {activeWallets.length} sumber dana masuk hitungan
+                {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
               </p>
             </div>
 
@@ -434,23 +438,28 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
 
       {/* 4. Sumber Dana (Accounts) */}
       <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-extrabold text-slate-900">
             Sumber Dana
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingWallet(null);
-              setWalletModalOpen(true);
-            }}
-            className="text-xs font-bold text-sky-600 inline-flex items-center gap-1"
-          >
-            <Plus size={14} /> Tambah
-          </button>
+          <div className="flex items-center gap-3">
+            <Link to="/settings/wallets" className="text-xs font-bold text-slate-500 hover:text-sky-600">
+              Atur
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingWallet(null);
+                setWalletModalOpen(true);
+              }}
+              className="text-xs font-bold text-sky-600 inline-flex items-center gap-1"
+            >
+              <Plus size={14} /> Tambah
+            </button>
+          </div>
         </div>
 
-        {activeWallets.length === 0 ? (
+        {walletsWithBalance.length === 0 ? (
           <div className="finora-card rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
             <img
               src="/assets/empty-wallet.svg"
@@ -473,39 +482,55 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           </div>
         ) : (
           <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-            {activeWallets.map((w) => (
-              <div
-                key={w.id}
-                onClick={() => {
-                  setEditingWallet(w);
-                  setWalletModalOpen(true);
-                }}
-                className="finora-card min-w-[158px] rounded-2xl p-3.5 hover:border-sky-400 transition-colors cursor-pointer shrink-0 space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
-                    style={{ backgroundColor: w.color || '#0284c7' }}
-                  >
-                    <WalletIcon type={w.wallet_type} />
+            {walletsWithBalance.map((w) => {
+              const isExcluded = Boolean(w.is_archived);
+              return (
+                <div
+                  key={w.id}
+                  onClick={() => {
+                    setEditingWallet(w);
+                    setWalletModalOpen(true);
+                  }}
+                  className={`finora-card min-w-[162px] rounded-2xl p-3.5 hover:border-sky-400 transition-colors cursor-pointer shrink-0 space-y-2 ${
+                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/25' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
+                      style={{
+                        backgroundColor: w.color || '#0284c7',
+                        opacity: isExcluded ? 0.72 : 1,
+                      }}
+                    >
+                      <WalletIcon type={w.wallet_type} />
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isExcluded
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-sky-50 text-sky-700'
+                        }`}
+                      >
+                        {isExcluded
+                          ? 'Exclude'
+                          : WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
+                      </span>
+                      <Pencil size={11} className="text-slate-400" />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
-                      {WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
-                    </span>
-                    <Pencil size={11} className="text-slate-400" />
+                  <div>
+                    <p className="text-xs font-bold text-slate-600 truncate">
+                      {w.name}
+                    </p>
+                    <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
+                      {formatIDR(w.current_balance, hideBalance)}
+                    </p>
                   </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-600 truncate">
-                    {w.name}
-                  </p>
-                  <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
-                    {formatIDR(w.current_balance, hideBalance)}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

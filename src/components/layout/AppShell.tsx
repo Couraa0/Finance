@@ -31,6 +31,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/settings': 'Pengaturan',
   '/settings/profile': 'Profil & Avatar',
   '/settings/appearance': 'Tema Warna',
+  '/settings/wallets': 'Sumber Dana',
   '/settings/budget': 'Budget & Kategori',
   '/settings/recurring': 'Transaksi Rutin',
   '/settings/shortcuts': 'Shortcut Nominal',

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   UserCircle2,
   Users,
+  Wallet,
   Zap,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
@@ -44,6 +45,10 @@ export function SettingsPage() {
   const quickAmountsPreview = useMemo(
     () => readQuickAmounts(user?.id).slice(0, 4).map(formatQuickAmountLabel).join(', '),
     [user?.id]
+  );
+  const excludedWalletsCount = useMemo(
+    () => walletsWithBalance.filter((w) => w.is_archived).length,
+    [walletsWithBalance]
   );
 
   const categoryBudgetSum = useMemo(
@@ -251,6 +256,27 @@ export function SettingsPage() {
           Keuangan &amp; Anggaran
         </p>
         <div className="finora-card rounded-[22px] divide-y divide-slate-100 overflow-hidden">
+          <Link
+            to="/settings/wallets"
+            className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <Wallet size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 truncate">
+                  Sumber Dana
+                </p>
+                <p className="text-[11px] text-slate-400 truncate">
+                  {walletsWithBalance.length} sumber dana
+                  {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
+                </p>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-slate-300 shrink-0" />
+          </Link>
+
           <Link
             to="/settings/budget"
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"

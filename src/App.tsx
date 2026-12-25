@@ -22,6 +22,7 @@ import { ReportsPage } from '@/pages/ReportsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { SettingsProfilePage } from '@/pages/settings/SettingsProfilePage';
 import { SettingsAppearancePage } from '@/pages/settings/SettingsAppearancePage';
+import { SettingsWalletsPage } from '@/pages/settings/SettingsWalletsPage';
 import { SettingsBudgetPage } from '@/pages/settings/SettingsBudgetPage';
 import { SettingsRecurringPage } from '@/pages/settings/SettingsRecurringPage';
 import { SettingsShortcutsPage } from '@/pages/settings/SettingsShortcutsPage';
@@ -75,7 +76,7 @@ function FinanceGate() {
 function UnlockedWorkspace() {
   const navigate = useNavigate();
   const { shouldRedirectHome, clearRedirectHome } = useFinanceAuth();
-  const { activeWallets, categories, invalidateAll } = useFinanceData();
+  const { walletsWithBalance, categories, invalidateAll } = useFinanceData();
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txInitialType, setTxInitialType] = useState<TransactionType>('expense');
   const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
@@ -131,6 +132,7 @@ function UnlockedWorkspace() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/profile" element={<SettingsProfilePage />} />
           <Route path="/settings/appearance" element={<SettingsAppearancePage />} />
+          <Route path="/settings/wallets" element={<SettingsWalletsPage />} />
           <Route path="/settings/budget" element={<SettingsBudgetPage />} />
           <Route path="/settings/recurring" element={<SettingsRecurringPage />} />
           <Route path="/settings/shortcuts" element={<SettingsShortcutsPage />} />
@@ -144,7 +146,7 @@ function UnlockedWorkspace() {
         initialType={txInitialType}
         editingTx={editingTx}
         initialReceipt={capturedReceipt}
-        wallets={activeWallets}
+        wallets={walletsWithBalance}
         categories={categories}
         onClose={() => {
           setTxModalOpen(false);

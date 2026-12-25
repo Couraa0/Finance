@@ -207,17 +207,44 @@ export function WalletFormModal({ open, wallet, onClose, onSaved }: WalletFormMo
             </div>
           </div>
 
-          {wallet && (
-            <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-700">
-              <input
-                type="checkbox"
-                checked={isArchived}
-                onChange={(e) => setIsArchived(e.target.checked)}
-                className="w-4 h-4 rounded border-sky-300 text-sky-600"
-              />
-              Arsipkan sumber dana ini (sembunyikan dari beranda)
-            </label>
-          )}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold text-slate-900">
+                  Perhitungan Total Balance
+                </p>
+                <p className="text-[10.5px] text-slate-500 leading-snug">
+                  {isArchived
+                    ? 'Saldo tetap tampil & bisa transaksi, tidak dihitung ke Total Balance.'
+                    : 'Saldo ikut dihitung ke Total Balance di Beranda.'}
+                </p>
+              </div>
+              <div className="inline-flex rounded-full bg-white border border-slate-200 p-0.5 text-[10.5px] font-extrabold shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsArchived(false)}
+                  className={`px-2.5 py-1 rounded-full ${
+                    !isArchived
+                      ? 'bg-emerald-500 text-white shadow-sm'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  Include
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsArchived(true)}
+                  className={`px-2.5 py-1 rounded-full ${
+                    isArchived
+                      ? 'bg-amber-500 text-white shadow-sm'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  Exclude
+                </button>
+              </div>
+            </div>
+          </div>
 
           <div className="flex items-center gap-2 pt-2">
             {wallet && (
