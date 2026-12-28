@@ -6,9 +6,9 @@ interface PullToRefreshProps {
   disabled?: boolean;
 }
 
-const THRESHOLD = 66;
-const MAX_PULL = 104;
-const DAMPING = 0.45;
+const THRESHOLD = 64;
+const MAX_PULL = 112;
+const REFRESH_HOLD_OFFSET = 54;
 
 function hasScrolledAncestor(el: EventTarget | null): boolean {
   let node = el instanceof HTMLElement ? el : null;
@@ -26,74 +26,145 @@ function hasScrolledAncestor(el: EventTarget | null): boolean {
   return false;
 }
 
-function DollarCoin({
+/**
+ * Threads-inspired pure minimalist "$" vector glyph:
+ * - Saat ditarik (pulling): garis vertikal & kurva S pada simbol "$" tergambar
+ *   secara progresif mengikuti tarikan jari (stroke-dashoffset 100 -> 0).
+ * - Saat melewati ambang (ready): efek pop halus + pendaran aksen.
+ * - Saat menyegarkan (refreshing): gelombang garis mengalir kontinu sepanjang
+ *   jalur kurva "$" disertai cincin orbit tipis — tanpa teks apa pun.
+ */
+function ThreadsDollarGlyph({
   progress,
-  spinning,
+  refreshing,
   ready,
 }: {
   progress: number;
-  spinning: boolean;
+  refreshing: boolean;
   ready: boolean;
 }) {
-  return (
-    <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
-      {/* Golden Sparkles when ready or spinning */}
-      {(ready || spinning) && (
-        <>
-          <span className="animate-dollar-sparkle absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(251,191,36,0.9)]" />
-          <span
-            className="animate-dollar-sparkle absolute -bottom-0.5 -left-0.5 w-1.5 h-1.5 rounded-full bg-yellow-300 shadow-[0_0_6px_rgba(253,224,71,0.9)]"
-            style={{ animationDelay: '0.35s' }}
-          />
-        </>
-      )}
+  const clamped = Math.max(0, Math.min(1, progress));
+  // Stem mulai tergambar lebih dulu, diikuti kurva S "$"
+  const stemProgress = Math.min(1, clamped / 0.55);
+  const curveProgress = Math.max(0, Math.min(1, (clamped - 0.1) / 0.9));
+  const scale = refreshing ? 1 : ready ? 1.08 : 0.72 + clamped * 0.28;
 
+  const dollarCurvePath =
+    'M 23.4 11.6 C 23.4 8.8 21.1 7.4 18 7.4 C 14.5 7.4 12.3 9.2 12.3 12.1 C 12.3 15.3 15.2 16.7 18 17.8 C 20.8 18.9 23.7 20.3 23.7 23.6 C 23.7 26.7 21.3 28.6 18 28.6 C 14.6 28.6 12.4 26.9 12.4 24.2';
+
+  return (
+    <div
+      className="relative w-10 h-10 flex items-center justify-center select-none"
+      style={{
+        transform: `scale(${scale})`,
+        transition: refreshing || ready ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+      }}
+    >
+      {/* Soft ambient halo when threshold reached or refreshing */}
       <div
-        className={spinning ? 'animate-dollar-spin' : 'transition-transform duration-75'}
-        style={
-          spinning
-            ? undefined
-            : {
-                transform: `perspective(260px) rotateY(${Math.round(progress * 360)}deg) scale(${0.75 + progress * 0.25})`,
-              }
-        }
-      >
-        <svg viewBox="0 0 40 40" className="w-8 h-8 drop-shadow-md" aria-hidden="true">
-          <defs>
-            <linearGradient id="goldCoinRim" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fef08a" />
-              <stop offset="45%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#b45309" />
-            </linearGradient>
-            <radialGradient id="goldCoinFace" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#fef9c3" />
-              <stop offset="55%" stopColor="#fbbf24" />
-              <stop offset="100%" stopColor="#d97706" />
-            </radialGradient>
-          </defs>
-          <circle cx="20" cy="20" r="18.5" fill="url(#goldCoinRim)" />
+        aria-hidden="true"
+        className={`absolute inset-0.5 rounded-full bg-sky-400/20 blur-md transition-opacity duration-200 ${
+          ready || refreshing ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* Outer precision progress / orbital arc (HTML-level SVG spin for 100% iOS Safari compatibility) */}
+      {refreshing ? (
+        <svg
+          viewBox="0 0 36 36"
+          className="absolute inset-0 m-auto w-9 h-9 animate-threads-orbit"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle
-            cx="20"
-            cy="20"
-            r="14.5"
-            fill="url(#goldCoinFace)"
-            stroke="#fff7ed"
-            strokeOpacity="0.65"
-            strokeWidth="1.2"
+            cx="18"
+            cy="18"
+            r="15.5"
+            pathLength={100}
+            stroke="rgb(var(--rf-600))"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeDasharray="30 70"
           />
-          <text
-            x="20"
-            y="26.5"
-            textAnchor="middle"
-            fill="#78350f"
-            fontSize="20"
-            fontWeight="900"
-            fontFamily="system-ui, -apple-system, sans-serif"
-          >
-            $
-          </text>
         </svg>
-      </div>
+      ) : null}
+
+      <svg
+        viewBox="0 0 36 36"
+        className="relative w-9 h-9 overflow-visible"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Subtle outer circular track */}
+        <circle
+          cx="18"
+          cy="18"
+          r="15.5"
+          stroke="rgb(var(--rf-600) / 0.12)"
+          strokeWidth="1.5"
+        />
+
+        {!refreshing && (
+          <circle
+            cx="18"
+            cy="18"
+            r="15.5"
+            pathLength={100}
+            stroke="rgb(var(--rf-600) / 0.55)"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeDasharray={100}
+            strokeDashoffset={100 - clamped * 100}
+            transform="rotate(-90 18 18)"
+          />
+        )}
+
+        {/* Base ghost "$" silhouette */}
+        <line
+          x1="18"
+          y1="4.6"
+          x2="18"
+          y2="31.4"
+          stroke="rgb(var(--rf-600) / 0.16)"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+        />
+        <path
+          d={dollarCurvePath}
+          stroke="rgb(var(--rf-600) / 0.16)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Active animated "$" vertical spine */}
+        <line
+          x1="18"
+          y1="4.6"
+          x2="18"
+          y2="31.4"
+          pathLength={100}
+          stroke="rgb(var(--rf-600))"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          className={refreshing ? 'animate-threads-stem-pulse' : undefined}
+          strokeDasharray={refreshing ? undefined : 100}
+          strokeDashoffset={refreshing ? undefined : 100 - stemProgress * 100}
+        />
+
+        {/* Active animated "$" S-curve (draws on pull, waves continuously like Threads on refresh) */}
+        <path
+          d={dollarCurvePath}
+          pathLength={100}
+          stroke="rgb(var(--rf-600))"
+          strokeWidth="2.65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={refreshing ? 'animate-threads-dollar-wave' : undefined}
+          strokeDasharray={refreshing ? undefined : 100}
+          strokeDashoffset={refreshing ? undefined : 100 - curveProgress * 100}
+        />
+      </svg>
     </div>
   );
 }
@@ -139,7 +210,6 @@ export function PullToRefresh({
     const dy = touch.clientY - startYRef.current;
     const dx = touch.clientX - startXRef.current;
 
-    // Abaikan gesture geser horizontal (swipe row / carousel dompet) atau scroll ke atas
     if (!activePullRef.current) {
       if (dy < 8) {
         if (dy < -8) resetGesture();
@@ -161,16 +231,19 @@ export function PullToRefresh({
       return;
     }
 
-    const damped = Math.min(MAX_PULL, dy * DAMPING);
+    // Hyperbolic rubber-band resistance (semakin ditarik, semakin kenyal seperti native iOS/Threads)
+    const damped = MAX_PULL * (1 - Math.exp(-dy / 175));
     setPullDistance(damped);
 
     if (damped >= THRESHOLD && !vibratedRef.current) {
       vibratedRef.current = true;
       try {
-        navigator.vibrate?.(10);
+        navigator.vibrate?.(12);
       } catch {
         // ignore unsupported vibrate API
       }
+    } else if (damped < THRESHOLD - 6 && vibratedRef.current) {
+      vibratedRef.current = false;
     }
   };
 
@@ -188,14 +261,13 @@ export function PullToRefresh({
     }
 
     setRefreshing(true);
-    setPullDistance(58);
+    setPullDistance(THRESHOLD);
     const startTime = Date.now();
     try {
       await onRefresh();
     } finally {
-      // Beri jeda minimal agar animasi koin dollar berputar halus
       const elapsed = Date.now() - startTime;
-      const wait = Math.max(0, 750 - elapsed);
+      const wait = Math.max(0, 850 - elapsed);
       if (wait > 0) {
         await new Promise((r) => setTimeout(r, wait));
       }
@@ -206,7 +278,10 @@ export function PullToRefresh({
 
   const progress = Math.min(1, pullDistance / THRESHOLD);
   const ready = pullDistance >= THRESHOLD;
-  const visible = pullDistance > 6 || refreshing;
+  const visible = pullDistance > 4 || refreshing;
+  const contentOffset = refreshing
+    ? REFRESH_HOLD_OFFSET
+    : Math.round(pullDistance * 0.72);
 
   return (
     <div
@@ -219,46 +294,29 @@ export function PullToRefresh({
         if (!refreshing) setPullDistance(0);
       }}
     >
-      {/* Floating Dollar Pull-to-Refresh Indicator */}
+      {/* Threads-style Top Reveal Stage — Icon "$" Only, Zero Text */}
       <div
         aria-live="polite"
+        aria-label={refreshing ? 'Menyegarkan data' : undefined}
         style={{
-          transform: `translate3d(-50%, ${visible ? Math.min(pullDistance, 78) - 42 : -60}px, 0)`,
-          opacity: visible ? Math.min(1, progress * 1.4) : 0,
+          height: `${contentOffset}px`,
+          opacity: visible ? Math.min(1, progress * 1.35) : 0,
         }}
-        className={`fixed left-1/2 top-[68px] z-20 pointer-events-none ${
-          activePullRef.current ? 'duration-0' : 'transition-all duration-300 ease-out'
+        className={`w-full flex items-center justify-center overflow-hidden pointer-events-none select-none ${
+          activePullRef.current
+            ? ''
+            : 'transition-[height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
         }`}
       >
-        <div
-          className={`inline-flex items-center gap-2 pl-2 pr-3.5 py-1 rounded-full bg-white/95 backdrop-blur-md border shadow-xl text-[11px] font-extrabold ${
-            ready || refreshing
-              ? 'border-amber-300 text-amber-700 shadow-amber-500/20'
-              : 'border-slate-200 text-slate-600 shadow-slate-900/10'
-          }`}
-        >
-          <DollarCoin progress={progress} spinning={refreshing} ready={ready} />
-          <span>
-            {refreshing
-              ? 'Menyegarkan...'
-              : ready
-                ? 'Lepas untuk segarkan'
-                : 'Tarik untuk segarkan'}
-          </span>
-        </div>
+        <ThreadsDollarGlyph
+          progress={refreshing ? 1 : progress}
+          refreshing={refreshing}
+          ready={ready}
+        />
       </div>
 
       {/* Content Wrapper */}
-      <div
-        style={{
-          transform: pullDistance > 0 ? `translate3d(0, ${pullDistance * 0.45}px, 0)` : undefined,
-        }}
-        className={`flex-1 flex flex-col ${
-          activePullRef.current ? '' : 'transition-transform duration-300 ease-out'
-        }`}
-      >
-        {children}
-      </div>
+      <div className="flex-1 flex flex-col">{children}</div>
     </div>
   );
 }

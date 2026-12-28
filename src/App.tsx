@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { Toaster } from 'sonner';
 import { ConfirmProvider } from '@/components/common/ConfirmDialog';
+import { WorkspaceSkeleton } from '@/components/common/WorkspaceSkeleton';
 import { FinanceAuthProvider, useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
 import { LoginScreen } from '@/components/security/LoginScreen';
 import { PinLockScreen } from '@/components/security/PinLockScreen';
 import { TableMissingCard } from '@/components/security/TableMissingCard';
+import { VaultLoadingScreen } from '@/components/security/VaultLoadingScreen';
 import { AppShell } from '@/components/layout/AppShell';
 import { TransactionFormModal } from '@/components/transactions/TransactionFormModal';
 import {
@@ -42,24 +43,7 @@ function FinanceGate() {
   const { pinStatus, reloadSettings } = useFinanceAuth();
 
   if (pinStatus === 'checking') {
-    return (
-      <div className="min-h-dvh finora-auth-canvas flex flex-col items-center justify-center gap-3.5 text-sky-600 px-6">
-        <div className="relative">
-          <div className="absolute -inset-2 rounded-3xl bg-sky-400/20 blur-lg animate-pulse" />
-          <div className="relative w-14 h-14 rounded-[20px] finora-cta-btn text-white flex items-center justify-center">
-            <Loader2 size={24} className="animate-spin" />
-          </div>
-        </div>
-        <div className="text-center space-y-0.5">
-          <p className="text-sm font-extrabold text-slate-900 tracking-tight">
-            Membuka Brankas Keuangan
-          </p>
-          <p className="text-[11px] font-semibold text-slate-400">
-            Menyiapkan profil &amp; enkripsi keamanan...
-          </p>
-        </div>
-      </div>
-    );
+    return <VaultLoadingScreen />;
   }
 
   if (pinStatus === 'unauthenticated') {
@@ -83,8 +67,9 @@ function FinanceGate() {
 
 function UnlockedWorkspace() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { shouldRedirectHome, clearRedirectHome } = useFinanceAuth();
-  const { walletsWithBalance, categories, invalidateAll } = useFinanceData();
+  const { walletsWithBalance, categories, isLoading, invalidateAll } = useFinanceData();
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txInitialType, setTxInitialType] = useState<TransactionType>('expense');
   const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
@@ -125,27 +110,31 @@ function UnlockedWorkspace() {
         onQuickAdd={() => openNewTx('expense')}
         onRefresh={invalidateAll}
       >
-        <Routes>
-          <Route
-            path="/"
-            element={<HomePage onOpenTxModal={openNewTx} onEditTransaction={openEditTx} />}
-          />
-          <Route
-            path="/transactions"
-            element={<TransactionsPage onEditTransaction={openEditTx} />}
-          />
-          <Route path="/goals" element={<GoalsPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/settings/profile" element={<SettingsProfilePage />} />
-          <Route path="/settings/appearance" element={<SettingsAppearancePage />} />
-          <Route path="/settings/wallets" element={<SettingsWalletsPage />} />
-          <Route path="/settings/budget" element={<SettingsBudgetPage />} />
-          <Route path="/settings/recurring" element={<SettingsRecurringPage />} />
-          <Route path="/settings/shortcuts" element={<SettingsShortcutsPage />} />
-          <Route path="/settings/security" element={<SettingsSecurityPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        {isLoading ? (
+          <WorkspaceSkeleton pathname={pathname} />
+        ) : (
+          <Routes>
+            <Route
+              path="/"
+              element={<HomePage onOpenTxModal={openNewTx} onEditTransaction={openEditTx} />}
+            />
+            <Route
+              path="/transactions"
+              element={<TransactionsPage onEditTransaction={openEditTx} />}
+            />
+            <Route path="/goals" element={<GoalsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings/profile" element={<SettingsProfilePage />} />
+            <Route path="/settings/appearance" element={<SettingsAppearancePage />} />
+            <Route path="/settings/wallets" element={<SettingsWalletsPage />} />
+            <Route path="/settings/budget" element={<SettingsBudgetPage />} />
+            <Route path="/settings/recurring" element={<SettingsRecurringPage />} />
+            <Route path="/settings/shortcuts" element={<SettingsShortcutsPage />} />
+            <Route path="/settings/security" element={<SettingsSecurityPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        )}
       </AppShell>
 
       <TransactionFormModal

@@ -254,24 +254,94 @@
   animation: pinShake 0.36s ease-in-out;
 }
 
-@keyframes dollarCoinSpin {
-  0% { transform: perspective(260px) rotateY(0deg) scale(1); }
-  50% { transform: perspective(260px) rotateY(180deg) scale(1.08); }
-  100% { transform: perspective(260px) rotateY(360deg) scale(1); }
+@keyframes threadsDollarWave {
+  0% {
+    stroke-dasharray: 28 72;
+    stroke-dashoffset: 100;
+  }
+  50% {
+    stroke-dasharray: 56 44;
+    stroke-dashoffset: 25;
+  }
+  100% {
+    stroke-dasharray: 28 72;
+    stroke-dashoffset: -100;
+  }
 }
 
-@keyframes dollarSparkle {
-  0%, 100% { transform: scale(0.75); opacity: 0.45; }
-  50% { transform: scale(1.2); opacity: 1; }
+@keyframes threadsStemPulse {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
-.animate-dollar-spin {
-  animation: dollarCoinSpin 0.85s ease-in-out infinite;
-  transform-style: preserve-3d;
+@keyframes threadsOrbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-.animate-dollar-sparkle {
-  animation: dollarSparkle 0.9s ease-in-out infinite;
+@keyframes vaultCometBar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+@keyframes finoraShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-threads-dollar-wave {
+  animation: threadsDollarWave 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-threads-stem-pulse {
+  animation: threadsStemPulse 1.15s ease-in-out infinite;
+}
+
+.animate-threads-orbit {
+  animation: threadsOrbitSpin 1.25s linear infinite;
+}
+
+.animate-threads-orbit-slow {
+  animation: threadsOrbitSpin 7s linear infinite;
+}
+
+.animate-vault-comet {
+  animation: vaultCometBar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.finora-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(226, 232, 240, 0.65);
+}
+
+.finora-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.78) 50%,
+    transparent 100%
+  );
+  animation: finoraShimmer 1.35s ease-in-out infinite;
 }
 
 @media print {
