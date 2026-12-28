@@ -42,6 +42,10 @@ export function GoalsPage() {
       totalSaved,
       totalTarget,
       totalShortage: Math.max(0, totalTarget - totalSaved),
+      overallPct:
+        totalTarget > 0
+          ? Math.min(100, Math.round((totalSaved / totalTarget) * 100))
+          : 0,
       completedCount: goals.filter((g) => g.current_amount >= g.target_amount).length,
     };
   }, [goals]);
@@ -74,20 +78,25 @@ export function GoalsPage() {
 
   return (
     <div className="space-y-4">
-      {/* "Build Your Future" Blue Mountain Banner Card (Finora Screen #6 style) */}
-      <section className="relative rounded-[24px] overflow-hidden shadow-md shadow-sky-600/20">
+      {/* "Build Your Future" Luxury Hero Banner Card */}
+      <section className="relative rounded-[28px] overflow-hidden border border-white/80 shadow-[0_22px_44px_-16px_rgb(var(--rf-700)/0.38)]">
         <img
           src="/assets/goals-banner.svg"
           alt="Build Your Future"
-          className="w-full h-36 object-cover"
+          className="w-full h-44 object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-sky-950/75 via-sky-900/45 to-transparent p-5 flex flex-col justify-between text-white">
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-sky-950/60 to-sky-900/20 p-5 flex flex-col justify-between text-white">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-extrabold leading-tight">Build Your Future</h2>
-              <p className="text-[11px] text-sky-100 mt-0.5 max-w-[200px]">
-                Terkumpul {formatCompactIDR(summary.totalSaved, hideBalance)} • Kurang{' '}
-                {formatCompactIDR(summary.totalShortage, hideBalance)}
+            <div className="space-y-1">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-[9.5px] font-extrabold uppercase tracking-wider">
+                Savings Portfolio
+              </span>
+              <h2 className="text-xl font-extrabold tracking-tight leading-tight">
+                Build Your Future
+              </h2>
+              <p className="text-[11px] text-white/85 font-medium">
+                Terkumpul <strong className="font-mono">{formatCompactIDR(summary.totalSaved, hideBalance)}</strong> &bull; Kurang{' '}
+                <strong className="font-mono">{formatCompactIDR(summary.totalShortage, hideBalance)}</strong>
               </p>
             </div>
             <button
@@ -96,25 +105,36 @@ export function GoalsPage() {
                 setEditingGoal(null);
                 setGoalFormOpen(true);
               }}
-              className="h-9 px-3.5 rounded-full bg-white text-sky-700 font-extrabold text-xs flex items-center gap-1 shadow-sm shrink-0"
+              className="h-9 px-3.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-extrabold text-xs flex items-center gap-1 shadow-md shrink-0 transition-colors cursor-pointer"
             >
               <Plus size={14} /> Target
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] font-bold">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">
-              {summary.completedCount}/{goals.length} Tercapai
-            </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[10.5px] font-extrabold">
+              <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/20">
+                {summary.completedCount}/{goals.length} Target Tercapai
+              </span>
+              <span className="font-mono tabular-nums text-white/95">
+                {summary.overallPct}% Total
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden p-0.5 backdrop-blur-sm">
+              <div
+                className="h-full rounded-full bg-white transition-all duration-500"
+                style={{ width: `${summary.overallPct}%` }}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Pill Filter Tabs */}
-      <div className="flex items-center gap-1.5">
+      {/* Segmented Filter Tabs */}
+      <div className="finora-card rounded-2xl p-1 grid grid-cols-3 gap-1">
         {(
           [
-            { id: 'active', label: 'My Goals' },
+            { id: 'active', label: 'Aktif' },
             { id: 'completed', label: 'Tercapai' },
             { id: 'all', label: 'Semua' },
           ] as const
@@ -123,10 +143,10 @@ export function GoalsPage() {
             key={t.id}
             type="button"
             onClick={() => setGoalTab(t.id)}
-            className={`h-8 px-4 rounded-full text-xs font-bold transition-all ${
+            className={`h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
               goalTab === t.id
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'bg-slate-100 text-slate-600'
+                ? 'finora-cta-btn text-white'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {t.label}
@@ -199,14 +219,14 @@ export function GoalsPage() {
                   },
                 ]}
               >
-                <article className="finora-card rounded-[22px] p-4 space-y-3">
+                <article className="finora-card rounded-[24px] p-4 space-y-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
+                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm"
                       style={{ backgroundColor: goal.color || '#0284c7' }}
                     >
-                      <Target size={18} />
+                      <Target size={19} />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
@@ -217,7 +237,7 @@ export function GoalsPage() {
                           <CheckCircle2 size={14} className="text-emerald-500 shrink-0" />
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500 truncate">
+                      <p className="text-[11px] font-mono tabular-nums text-slate-500 truncate mt-0.5">
                         {formatCompactIDR(goal.current_amount, hideBalance)} /{' '}
                         {formatCompactIDR(goal.target_amount, hideBalance)}
                         {goal.wallet_id ? ` • ${walletMap.get(goal.wallet_id) || ''}` : ''}
@@ -226,14 +246,16 @@ export function GoalsPage() {
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-xs font-extrabold tabular-nums text-sky-600">{m.progressPct}%</span>
+                    <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[11px] font-extrabold font-mono tabular-nums text-sky-700">
+                      {m.progressPct}%
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
                         setEditingGoal(goal);
                         setGoalFormOpen(true);
                       }}
-                      className="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 hover:text-sky-600 flex items-center justify-center"
+                      className="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 hover:bg-sky-50 hover:text-sky-600 flex items-center justify-center transition-colors cursor-pointer"
                       title="Edit Target"
                     >
                       <Pencil size={13} />
@@ -242,7 +264,7 @@ export function GoalsPage() {
                 </div>
 
                 {/* Progress Bar */}
-                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden p-0.5">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -253,14 +275,14 @@ export function GoalsPage() {
                 </div>
 
                 {/* Tracking Kekurangan */}
-                <div className="finora-soft-box rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                  <span className="font-semibold text-slate-600">
+                <div className="finora-soft-box rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                  <span className="font-bold text-slate-600">
                     {m.isCompleted
-                      ? 'Target tercapai!'
+                      ? '🎉 Target tercapai!'
                       : `Kurang ${formatIDR(m.shortageAmount, hideBalance)} lagi`}
                   </span>
                   {goal.target_date && !m.isCompleted && (
-                    <span className="inline-flex items-center gap-1 text-sky-700 font-bold">
+                    <span className="inline-flex items-center gap-1 text-sky-700 font-extrabold">
                       <Calendar size={11} />
                       {m.isOverdue
                         ? 'Lewat target'
@@ -278,7 +300,7 @@ export function GoalsPage() {
                       setContribGoal(goal);
                       setContribMode('deposit');
                     }}
-                    className="h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                    className="finora-cta-btn h-10 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <ArrowDownLeft size={14} /> Setor
                   </button>
@@ -289,7 +311,7 @@ export function GoalsPage() {
                       setContribGoal(goal);
                       setContribMode('withdraw');
                     }}
-                    className="h-9 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                    className="h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     <ArrowUpRight size={14} /> Tarik
                   </button>

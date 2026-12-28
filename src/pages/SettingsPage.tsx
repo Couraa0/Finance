@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronRight,
   Palette,
+  Pencil,
   PiggyBank,
   Repeat,
   ShieldCheck,
@@ -87,41 +88,64 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Profile Header */}
-      <section className="flex flex-col items-center text-center pt-1 pb-1 space-y-2">
+      {/* Executive Profile Membership Card */}
+      <section className="finora-card rounded-[26px] p-4 flex items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <Link
+            to="/settings/profile"
+            className="relative p-[2.5px] rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-100 shadow-md shadow-sky-600/15 shrink-0 hover:scale-105 transition-transform"
+          >
+            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white bg-sky-50">
+              <img
+                src={activeAvatar.src}
+                alt={activeAvatar.label}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </Link>
+          <div className="min-w-0 space-y-0.5">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[9.5px] font-extrabold uppercase tracking-wider text-sky-700">
+              <ShieldCheck size={10} /> Vault Member
+            </span>
+            <h2 className="text-base font-extrabold text-slate-900 truncate">
+              {profile?.full_name || user?.email?.split('@')[0] || 'Pengguna'}
+            </h2>
+            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+          </div>
+        </div>
+
         <Link
           to="/settings/profile"
-          className="w-20 h-20 rounded-full overflow-hidden border-4 border-sky-100 shadow-md bg-sky-50 hover:scale-105 transition-transform"
+          aria-label="Edit Profil"
+          className="w-9 h-9 rounded-2xl bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/80 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
         >
-          <img
-            src={activeAvatar.src}
-            alt={activeAvatar.label}
-            className="w-full h-full object-cover"
-          />
+          <Pencil size={14} />
         </Link>
-        <div>
-          <h2 className="text-base font-extrabold text-slate-900">
-            {profile?.full_name || user?.email?.split('@')[0] || 'Pengguna'}
-          </h2>
-          <p className="text-xs text-slate-500">{user?.email}</p>
-        </div>
       </section>
 
       {/* Real-Time Financial Health Card */}
-      <section className="finora-card rounded-[24px] overflow-hidden">
+      <section className="finora-card rounded-[26px] overflow-hidden">
         <button
           type="button"
           onClick={() => setShowBreakdown((v) => !v)}
-          className="w-full finora-blue-card p-4 text-white flex items-center justify-between gap-3 text-left"
+          className="w-full finora-blue-card p-4 text-white flex items-center justify-between gap-3 text-left relative overflow-hidden cursor-pointer"
         >
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-[11px] font-semibold text-white/80">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-55 mix-blend-overlay"
+            style={{
+              backgroundImage: "url('/assets/batik-card-pattern.svg')",
+              backgroundSize: '130px 130px',
+            }}
+          />
+          <div className="relative z-10 min-w-0 space-y-0.5">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-white/80">
               Your Financial Health
             </p>
             <p className="text-lg font-extrabold leading-tight truncate">
               {health.label}
             </p>
-            <p className="text-[11px] text-white/80 flex items-center gap-1 pt-0.5">
+            <p className="text-[11px] text-white/85 flex items-center gap-1 pt-0.5 font-semibold">
               <span>{showBreakdown ? 'Sembunyikan rincian' : 'Lihat rincian real-time'}</span>
               <ChevronDown
                 size={13}
@@ -131,7 +155,7 @@ export function SettingsPage() {
           </div>
 
           {/* Animated SVG Progress Ring */}
-          <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+          <div className="relative z-10 w-16 h-16 shrink-0 flex items-center justify-center">
             <svg className="w-16 h-16 -rotate-90" viewBox="0 0 56 56">
               <circle
                 cx="28"
@@ -376,7 +400,7 @@ export function SettingsPage() {
       <button
         type="button"
         onClick={() => void switchUser()}
-        className="w-full h-11 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5"
+        className="w-full h-11 rounded-2xl bg-rose-50 hover:bg-rose-100/80 text-rose-600 border border-rose-200/90 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
       >
         <Users size={15} /> Ganti User / Log Out
       </button>

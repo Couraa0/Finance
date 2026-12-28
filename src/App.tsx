@@ -43,13 +43,21 @@ function FinanceGate() {
 
   if (pinStatus === 'checking') {
     return (
-      <div className="min-h-dvh finance-canvas flex flex-col items-center justify-center gap-3 text-sky-600">
-        <div className="w-12 h-12 rounded-2xl bg-sky-600 text-white flex items-center justify-center shadow-lg shadow-sky-600/25">
-          <Loader2 size={22} className="animate-spin" />
+      <div className="min-h-dvh finora-auth-canvas flex flex-col items-center justify-center gap-3.5 text-sky-600 px-6">
+        <div className="relative">
+          <div className="absolute -inset-2 rounded-3xl bg-sky-400/20 blur-lg animate-pulse" />
+          <div className="relative w-14 h-14 rounded-[20px] finora-cta-btn text-white flex items-center justify-center">
+            <Loader2 size={24} className="animate-spin" />
+          </div>
         </div>
-        <p className="text-xs font-extrabold text-slate-600">
-          Mendeteksi profil &amp; memuat brankas...
-        </p>
+        <div className="text-center space-y-0.5">
+          <p className="text-sm font-extrabold text-slate-900 tracking-tight">
+            Membuka Brankas Keuangan
+          </p>
+          <p className="text-[11px] font-semibold text-slate-400">
+            Menyiapkan profil &amp; enkripsi keamanan...
+          </p>
+        </div>
       </div>
     );
   }

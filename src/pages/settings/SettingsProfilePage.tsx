@@ -49,13 +49,15 @@ export function SettingsProfilePage() {
   return (
     <div className="space-y-4">
       {/* Live Avatar Preview */}
-      <section className="finora-card rounded-[24px] p-5 flex flex-col items-center text-center space-y-2.5">
-        <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-sky-100 shadow-md bg-sky-50">
-          <img
-            src={activeAvatar.src}
-            alt={activeAvatar.label}
-            className="w-full h-full object-cover"
-          />
+      <section className="finora-card rounded-[26px] p-5 flex flex-col items-center text-center space-y-2.5">
+        <div className="p-1 rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-100 shadow-lg shadow-sky-600/15">
+          <div className="w-24 h-24 rounded-full overflow-hidden border-[3px] border-white bg-sky-50">
+            <img
+              src={activeAvatar.src}
+              alt={activeAvatar.label}
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
         <div>
           <h2 className="text-base font-extrabold text-slate-900">
@@ -71,9 +73,9 @@ export function SettingsProfilePage() {
       </section>
 
       {/* Edit Name & Avatar Picker */}
-      <form onSubmit={handleSaveProfile} className="finora-card rounded-[24px] p-4 space-y-4">
+      <form onSubmit={handleSaveProfile} className="finora-card rounded-[26px] p-4 space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-600">
+          <label className="text-xs font-extrabold text-slate-600">
             Nama Tampilan
           </label>
           <input
@@ -81,13 +83,13 @@ export function SettingsProfilePage() {
             value={profileName}
             onChange={(e) => setProfileName(e.target.value)}
             placeholder="Nama profil tampilan"
-            className="w-full h-11 px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+            className="finora-input w-full h-11 px-3.5 rounded-2xl text-sm font-semibold text-slate-900"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-bold text-slate-600">
-            Pilih Avatar
+          <label className="text-xs font-extrabold text-slate-600">
+            Pilih Karakter Avatar
           </label>
           <div className="grid grid-cols-4 gap-2">
             {AVATAR_PRESETS.map((av) => {
@@ -97,19 +99,24 @@ export function SettingsProfilePage() {
                   key={av.id}
                   type="button"
                   onClick={() => setSelectedAvatar(av.id)}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-2xl border transition-all ${
+                  className={`relative flex flex-col items-center gap-1.5 p-2 rounded-2xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-sky-50 border-sky-500 ring-2 ring-sky-500/20'
+                      ? 'bg-sky-50 border-sky-500 ring-2 ring-sky-500/20 shadow-sm'
                       : 'bg-slate-50/70 border-slate-200/80 hover:border-sky-300'
                   }`}
                 >
+                  {isSelected && (
+                    <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-sm">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                  )}
                   <img
                     src={av.src}
                     alt={av.label}
                     className="w-12 h-12 rounded-full object-cover shadow-sm"
                   />
                   <span
-                    className={`text-[10.5px] font-bold ${
+                    className={`text-[10.5px] font-extrabold ${
                       isSelected ? 'text-sky-700' : 'text-slate-500'
                     }`}
                   >
@@ -124,7 +131,7 @@ export function SettingsProfilePage() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="w-full h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-md shadow-slate-900/10"
+          className="finora-cta-btn w-full h-11 rounded-2xl text-white text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer"
         >
           {savingProfile ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
           <span>Simpan Perubahan</span>
@@ -134,7 +141,7 @@ export function SettingsProfilePage() {
       <button
         type="button"
         onClick={() => void switchUser()}
-        className="w-full h-11 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5"
+        className="w-full h-11 rounded-2xl bg-rose-50 hover:bg-rose-100/80 text-rose-600 border border-rose-200/90 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
       >
         <Users size={15} /> Ganti User / Log Out
       </button>

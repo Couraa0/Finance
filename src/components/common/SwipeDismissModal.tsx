@@ -163,7 +163,7 @@ export function SwipeDismissModal({
   children,
   variant = 'sheet',
   zIndexClass = 'z-50',
-  backdropClassName = 'bg-slate-900/55 backdrop-blur-sm',
+  backdropClassName = 'bg-slate-950/55 backdrop-blur-md',
   panelClassName = '',
   ariaLabelledBy,
 }: SwipeDismissModalProps) {
@@ -176,8 +176,8 @@ export function SwipeDismissModal({
 
   const defaultPanel =
     variant === 'dialog'
-      ? 'relative w-full max-w-xs sm:max-w-sm bg-white rounded-[28px] border border-slate-200 shadow-2xl p-6 overflow-hidden'
-      : 'w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl px-5 pb-5 pt-2.5 pb-safe max-h-[92dvh] overflow-y-auto';
+      ? 'relative w-full max-w-xs sm:max-w-sm bg-white rounded-[28px] border border-white/80 ring-1 ring-slate-900/5 shadow-[0_28px_60px_-16px_rgba(15,23,42,0.35)] p-6 overflow-hidden'
+      : 'w-full sm:max-w-md bg-white rounded-t-[30px] sm:rounded-[30px] border border-white/80 ring-1 ring-slate-900/5 shadow-[0_28px_60px_-16px_rgba(15,23,42,0.35)] px-5 pb-5 pt-2.5 pb-safe max-h-[92dvh] overflow-y-auto';
 
   return (
     <div
@@ -202,10 +202,10 @@ export function SwipeDismissModal({
           className={
             variant === 'dialog'
               ? 'flex justify-center -mt-3 mb-2'
-              : 'flex justify-center pb-2.5 sticky -top-2.5 pt-1 bg-white z-10'
+              : 'flex justify-center pb-2.5 sticky -top-2.5 pt-1 bg-white/95 backdrop-blur-sm z-10'
           }
         >
-          <span className="w-10 h-1 rounded-full bg-slate-200" />
+          <span className="w-11 h-1.5 rounded-full bg-slate-200/90" />
         </div>
         {children}
       </div>

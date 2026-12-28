@@ -105,22 +105,22 @@ export function ReportsPage() {
     <div className="space-y-4">
       {/* Month Navigator + Actions */}
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1 rounded-full bg-slate-100 p-1">
+        <div className="finora-card inline-flex items-center gap-1 rounded-full p-1">
           <button
             type="button"
             onClick={() => setMonthKey((k) => shiftMonthKey(k, -1))}
-            className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm"
+            className="w-8 h-8 rounded-full bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
             aria-label="Bulan Sebelumnya"
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="px-2.5 text-xs font-extrabold text-slate-800 min-w-[116px] text-center">
+          <span className="px-2.5 text-xs font-extrabold text-slate-900 min-w-[118px] text-center">
             {formatMonthLabel(monthKey)}
           </span>
           <button
             type="button"
             onClick={() => setMonthKey((k) => shiftMonthKey(k, 1))}
-            className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-slate-700 shadow-sm"
+            className="w-8 h-8 rounded-full bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-center text-slate-700 transition-colors cursor-pointer"
             aria-label="Bulan Berikutnya"
           >
             <ChevronRight size={16} />
@@ -131,14 +131,14 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={handleExportMonthCSV}
-            className="h-9 px-3 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1"
+            className="h-9 px-3.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/90 text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer"
           >
             <Download size={13} /> CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center"
+            className="finora-card w-9 h-9 rounded-full text-slate-700 hover:text-sky-700 flex items-center justify-center transition-colors cursor-pointer"
             title="Cetak PDF"
           >
             <Printer size={14} />
@@ -146,33 +146,26 @@ export function ReportsPage() {
         </div>
       </div>
 
-      {/* Hero Total Spending + Area/Bar Chart (Bankify & Finora style) */}
-      <section className="finora-card rounded-[24px] p-4 space-y-3">
+      {/* Hero Total Spending + KPI Strip + Area/Bar Chart */}
+      <section className="finora-card rounded-[26px] p-4 space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-[11px] font-semibold text-slate-500">Total Spending</p>
+            <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+              Total Pengeluaran Bulan Ini
+            </p>
             <p className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
               {formatIDR(report.totalExpense, hideBalance)}
             </p>
-            <div className="flex items-center gap-2 mt-1 text-[11px]">
-              <span className="font-bold font-mono tabular-nums text-emerald-600">
-                Masuk: {formatCompactIDR(report.totalIncome, hideBalance)}
-              </span>
-              <span className="text-slate-300">•</span>
-              <span className="font-bold tabular-nums text-sky-600">
-                Savings: {report.savingsRatePct}%
-              </span>
-            </div>
           </div>
 
-          <div className="flex rounded-full bg-slate-100 p-0.5 text-[11px] font-bold">
+          <div className="flex rounded-full bg-slate-100 p-1 text-[11px] font-extrabold border border-slate-200/60">
             <button
               type="button"
               onClick={() => setChartMode('area')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
                 chartMode === 'area'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600'
+                  ? 'finora-cta-btn text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Kurva
@@ -180,10 +173,10 @@ export function ReportsPage() {
             <button
               type="button"
               onClick={() => setChartMode('bar')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
                 chartMode === 'bar'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600'
+                  ? 'finora-cta-btn text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Batang
@@ -191,20 +184,52 @@ export function ReportsPage() {
           </div>
         </div>
 
-        <div className="h-44 w-full">
+        {/* 3-Stat Executive Cashflow Strip */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+            <p className="text-[9.5px] font-bold text-slate-400">Pemasukan</p>
+            <p className="text-xs font-extrabold font-mono tabular-nums text-emerald-600 mt-0.5 truncate">
+              {formatCompactIDR(report.totalIncome, hideBalance)}
+            </p>
+          </div>
+          <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+            <p className="text-[9.5px] font-bold text-slate-400">Net Cashflow</p>
+            <p
+              className={`text-xs font-extrabold font-mono tabular-nums mt-0.5 truncate ${
+                report.totalIncome - report.totalExpense >= 0
+                  ? 'text-sky-700'
+                  : 'text-rose-600'
+              }`}
+            >
+              {report.totalIncome - report.totalExpense >= 0 ? '+' : '-'}
+              {formatCompactIDR(
+                Math.abs(report.totalIncome - report.totalExpense),
+                hideBalance
+              )}
+            </p>
+          </div>
+          <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+            <p className="text-[9.5px] font-bold text-slate-400">Savings Rate</p>
+            <p className="text-xs font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
+              {report.savingsRatePct}%
+            </p>
+          </div>
+        </div>
+
+        <div className="h-44 w-full pt-1">
           <ResponsiveContainer width="100%" height="100%">
             {chartMode === 'area' ? (
               <AreaChart data={sixMonthTrend}>
                 <defs>
                   <linearGradient id="blueAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={themePalette.primaryHex} stopOpacity={0.32} />
+                    <stop offset="5%" stopColor={themePalette.primaryHex} stopOpacity={0.34} />
                     <stop offset="95%" stopColor={themePalette.primaryHex} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} />
                 <YAxis
-                  tick={{ fontSize: 10 }}
+                  tick={{ fontSize: 10, fontWeight: 600 }}
                   width={42}
                   axisLine={false}
                   tickLine={false}
@@ -212,22 +237,31 @@ export function ReportsPage() {
                     v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`
                   }
                 />
-                <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
+                <Tooltip
+                  formatter={(val: number) => formatIDR(val, hideBalance)}
+                  contentStyle={{
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 14px 28px -10px rgba(15, 23, 42, 0.14)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
+                />
                 <Area
                   type="monotone"
                   dataKey="expense"
                   name="Pengeluaran"
                   stroke={themePalette.primaryHex}
-                  strokeWidth={2.5}
+                  strokeWidth={2.6}
                   fill="url(#blueAreaGrad)"
                 />
               </AreaChart>
             ) : (
               <BarChart data={sixMonthTrend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} />
                 <YAxis
-                  tick={{ fontSize: 10 }}
+                  tick={{ fontSize: 10, fontWeight: 600 }}
                   width={42}
                   axisLine={false}
                   tickLine={false}
@@ -235,7 +269,16 @@ export function ReportsPage() {
                     v >= 1_000_000 ? `${(v / 1_000_000).toFixed(0)}jt` : `${Math.round(v / 1000)}k`
                   }
                 />
-                <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
+                <Tooltip
+                  formatter={(val: number) => formatIDR(val, hideBalance)}
+                  contentStyle={{
+                    borderRadius: '16px',
+                    border: '1px solid #e2e8f0',
+                    boxShadow: '0 14px 28px -10px rgba(15, 23, 42, 0.14)',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
+                />
                 <Bar dataKey="income" name="Pemasukan" fill={themePalette.lightHex} radius={[6, 6, 0, 0]} />
                 <Bar dataKey="expense" name="Pengeluaran" fill={themePalette.primaryHex} radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -338,8 +381,8 @@ export function ReportsPage() {
         )}
       </section>
 
-      {/* Donut Spending Breakdown + Top Categories (Bankify / Finora style) */}
-      <section className="finora-card rounded-[24px] p-4 space-y-4">
+      {/* Donut Spending Breakdown + Top Categories */}
+      <section className="finora-card rounded-[26px] p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-extrabold text-slate-900">
             Top Categories &amp; Breakdown
@@ -350,7 +393,7 @@ export function ReportsPage() {
               setEditingCategory(null);
               setCatModalOpen(true);
             }}
-            className="text-xs font-bold text-sky-600"
+            className="px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-xs font-extrabold text-sky-700 transition-colors cursor-pointer"
           >
             + Kategori
           </button>
@@ -369,29 +412,41 @@ export function ReportsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="relative h-44 w-full">
+            <div className="relative h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={report.expenseByCategory}
                     dataKey="amount"
                     nameKey="name"
-                    innerRadius={50}
-                    outerRadius={74}
+                    innerRadius={54}
+                    outerRadius={78}
                     paddingAngle={3}
+                    cornerRadius={5}
                   >
                     {report.expenseByCategory.map((item) => (
                       <Cell key={item.categoryId} fill={item.color} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(val: number) => formatIDR(val, hideBalance)} />
+                  <Tooltip
+                    formatter={(val: number) => formatIDR(val, hideBalance)}
+                    contentStyle={{
+                      borderRadius: '16px',
+                      border: '1px solid #e2e8f0',
+                      boxShadow: '0 14px 28px -10px rgba(15, 23, 42, 0.14)',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                    }}
+                  />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xs font-extrabold font-mono tabular-nums text-slate-900">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  Total
+                </span>
+                <span className="text-xs font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
                   {formatCompactIDR(report.totalExpense, hideBalance)}
                 </span>
-                <span className="text-[10px] text-slate-400">spent</span>
               </div>
             </div>
 
@@ -402,28 +457,28 @@ export function ReportsPage() {
                 return (
                   <div key={item.categoryId} className="flex items-center gap-3">
                     <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${item.color}18`, color: item.color }}
+                      className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${item.color}16`, color: item.color }}
                     >
                       <CatIcon size={16} />
                     </div>
-                    <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex-1 min-w-0 space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-800 truncate">
+                        <span className="font-extrabold text-slate-800 truncate">
                           {item.name}
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="font-mono tabular-nums font-extrabold text-slate-900">
                             {formatIDR(item.amount, hideBalance)}
                           </span>
-                          <span className="text-[11px] font-bold tabular-nums text-slate-400 w-9 text-right">
+                          <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-[10px] font-extrabold tabular-nums text-slate-600 min-w-[36px] text-center">
                             {item.pct}%
                           </span>
                         </div>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                         <div
-                          className="h-full rounded-full"
+                          className="h-full rounded-full transition-all duration-300"
                           style={{ width: `${item.pct}%`, backgroundColor: item.color }}
                         />
                       </div>
@@ -435,7 +490,7 @@ export function ReportsPage() {
                           setEditingCategory(fullCat);
                           setCatModalOpen(true);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600"
+                        className="p-1.5 rounded-xl text-slate-400 hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
                         title={`Edit kategori ${fullCat.name}`}
                       >
                         <Pencil size={13} />
@@ -449,16 +504,18 @@ export function ReportsPage() {
         )}
       </section>
 
-      {/* Gen-Z Money Tip Card */}
-      <section className="rounded-[22px] bg-sky-50/75 border border-sky-200/80 p-3.5 flex items-center gap-3">
+      {/* Smart Money Tip Card */}
+      <section className="finora-card rounded-[24px] bg-gradient-to-br from-sky-50/90 via-white to-sky-50/50 border-sky-200/80 p-4 flex items-center gap-3.5">
         <img
           src="/assets/money-tip.svg"
           alt="Money Tip"
-          className="w-14 h-14 object-contain shrink-0"
+          className="w-14 h-14 object-contain shrink-0 drop-shadow-sm"
         />
-        <div className="min-w-0 space-y-0.5">
-          <p className="text-xs font-extrabold text-slate-900">Money Tip</p>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
+        <div className="min-w-0 space-y-1">
+          <span className="inline-block px-2 py-0.5 rounded-full bg-sky-100/80 text-[9.5px] font-extrabold uppercase tracking-wider text-sky-700">
+            Smart Money Tip
+          </span>
+          <p className="text-[11.5px] text-slate-600 leading-relaxed font-medium">
             {effectiveBudgetLimit > 0
               ? effectiveBudgetPct <= 70
                 ? `Mantap! Pemakaian budget bulan ini masih ${effectiveBudgetPct}%, pertahankan di bawah 70%.`

@@ -30,6 +30,29 @@ export async function verifyPin(
   return diff === 0;
 }
 
+export function getPinCooldownSeconds(failedAttempts: number): number {
+  if (failedAttempts <= 2) return 0;
+  if (failedAttempts === 3) return 30;
+  if (failedAttempts === 4) return 60;
+  return 24 * 60 * 60;
+}
+
+export function formatPinCooldown(totalSeconds: number): string {
+  const safe = Math.max(0, Math.ceil(totalSeconds));
+  if (safe <= 60) {
+    return `${safe} detik`;
+  }
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+
+  const parts: string[] = [];
+  if (hours > 0) parts.push(`${hours} jam`);
+  if (minutes > 0) parts.push(`${minutes} menit`);
+  if (seconds > 0) parts.push(`${seconds} detik`);
+  return parts.join(' ');
+}
+
 /**
  * Durasi cooldown tunggu (dalam detik) berdasarkan jumlah salah input PIN berturut-turut:
  * 1. Salah 1x: 0 detik

@@ -229,11 +229,19 @@ export function SettingsWalletsPage() {
                 ]}
               >
                 <div
-                  className={`finora-card rounded-2xl p-3.5 space-y-3 ${
-                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/20' : ''
+                  className={`finora-card relative overflow-hidden rounded-[22px] p-3.5 space-y-3 ${
+                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/25' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-1"
+                    style={{
+                      backgroundColor: w.color || '#0284c7',
+                      opacity: isExcluded ? 0.45 : 0.9,
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-3 pt-0.5">
                     <div
                       onClick={() => {
                         setEditingWallet(w);
@@ -242,7 +250,7 @@ export function SettingsWalletsPage() {
                       className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
                     >
                       <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
+                        className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm"
                         style={{
                           backgroundColor: w.color || '#0284c7',
                           opacity: isExcluded ? 0.72 : 1,
@@ -255,7 +263,7 @@ export function SettingsWalletsPage() {
                           <p className="text-sm font-extrabold text-slate-900 truncate">
                             {w.name}
                           </p>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200/70 text-slate-600 shrink-0">
                             {WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
                           </span>
                         </div>
@@ -271,7 +279,7 @@ export function SettingsWalletsPage() {
                         setEditingWallet(w);
                         setWalletModalOpen(true);
                       }}
-                      className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-600 text-slate-500 flex items-center justify-center shrink-0"
+                      className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-600 text-slate-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                       title="Edit Sumber Dana"
                     >
                       <Pencil size={13} />

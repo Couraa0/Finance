@@ -57,9 +57,9 @@ export function SettingsRecurringPage() {
   return (
     <div className="space-y-4">
       {/* Add Recurring Rule Form */}
-      <section className="finora-card rounded-[24px] p-4 space-y-3.5">
+      <section className="finora-card rounded-[26px] p-4 space-y-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
             <Plus size={16} />
           </div>
           <div>
@@ -78,7 +78,7 @@ export function SettingsRecurringPage() {
             value={ruleTitle}
             onChange={(e) => setRuleTitle(e.target.value)}
             placeholder="Contoh: Gaji Bulanan, Tagihan WiFi..."
-            className="w-full h-10 px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-sky-500 focus:bg-white"
+            className="finora-input w-full h-10 px-3.5 rounded-2xl text-xs font-semibold text-slate-900"
           />
 
           <AccountingInput
@@ -117,7 +117,7 @@ export function SettingsRecurringPage() {
               type="date"
               value={ruleDueDate}
               onChange={(e) => setRuleDueDate(e.target.value)}
-              className="h-9 px-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] font-bold focus:outline-none focus:border-sky-500 focus:bg-white"
+              className="finora-input h-9 px-3 rounded-2xl text-[11px] font-bold text-slate-800"
             />
             <FinanceSelect
               compact
@@ -136,7 +136,7 @@ export function SettingsRecurringPage() {
           <button
             type="submit"
             disabled={savingRule || wallets.length === 0}
-            className="w-full h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            className="finora-cta-btn w-full h-11 rounded-2xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
           >
             {savingRule ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
             <span>Simpan Jadwal Rutin</span>

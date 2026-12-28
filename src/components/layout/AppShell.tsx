@@ -191,25 +191,31 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
 
   return (
     <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col overflow-x-clip">
-      {/* Stylish Floating Header Pill (Settings button removed — now in bottom dock) */}
-      <header className="sticky top-0 z-30 px-3 pt-safe pt-2 pb-1 no-print">
-        <div className="finora-top-pill max-w-md mx-auto rounded-full backdrop-blur-xl px-3 py-1.5 flex items-center justify-between gap-2">
+      {/* Stylish Floating Header Pill */}
+      <header className="sticky top-0 z-30 px-3 pt-safe pt-2 pb-1.5 no-print">
+        <div className="finora-top-pill max-w-md mx-auto rounded-full px-3 py-1.5 flex items-center justify-between gap-2">
           {isHome ? (
             <div className="flex items-center gap-2.5 min-w-0 pl-0.5">
               <Link
                 to="/settings/profile"
                 title="Profil & Avatar"
-                className="w-9 h-9 rounded-full overflow-hidden border-2 border-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform bg-sky-50"
+                className="relative p-[2px] rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-200 shrink-0 shadow-sm hover:scale-105 transition-transform"
               >
-                <img
-                  src={avatar.src}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
+                <div className="w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-white bg-sky-50">
+                  <img
+                    src={avatar.src}
+                    alt={displayName}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
                 />
               </Link>
               <div className="min-w-0">
-                <p className="text-[10.5px] font-bold text-sky-600 leading-none flex items-center gap-1">
-                  <span>{getGreeting()}</span>
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 leading-none">
+                  {getGreeting()}
                 </p>
                 <h1 className="text-[15px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">
                   {shortName} 👋
@@ -217,21 +223,21 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 type="button"
                 onClick={() => navigate(backTarget)}
                 aria-label={isSettingsSubpage ? 'Kembali ke Pengaturan' : 'Kembali ke Beranda'}
-                className="w-9 h-9 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200/70 flex items-center justify-center text-sky-700 transition-colors shrink-0"
+                className="w-9 h-9 rounded-full bg-slate-100/90 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 flex items-center justify-center text-slate-700 hover:text-sky-700 transition-colors shrink-0 cursor-pointer"
               >
                 <ArrowLeft size={16} />
               </motion.button>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-sky-600 leading-none">
+                <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-sky-600 leading-none">
                   {isSettingsSubpage ? 'Pengaturan' : 'Rakha Finance'}
                 </p>
-                <h1 className="text-sm font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">
+                <h1 className="text-[14.5px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">
                   {PAGE_TITLES[pathname] || 'Rakha Finance'}
                 </h1>
               </div>
@@ -245,21 +251,24 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
               onClick={lockNow}
               title="Kunci Aplikasi (PIN)"
               aria-label="Kunci Aplikasi"
-              className="w-8 h-8 rounded-full bg-sky-50 text-slate-700 hover:bg-rose-50 hover:text-rose-600 border border-sky-200/60 flex items-center justify-center transition-colors"
+              className="h-8 px-2.5 rounded-full bg-slate-100/85 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200/80 inline-flex items-center gap-1 text-[10.5px] font-extrabold transition-colors cursor-pointer"
             >
-              <Lock size={15} />
+              <Lock size={13} />
+              <span className="hidden min-[360px]:inline">Kunci</span>
             </motion.button>
             {!isHome && (
               <Link
                 to="/settings/profile"
                 title="Profil & Avatar"
-                className="w-8 h-8 rounded-full overflow-hidden border-2 border-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform bg-sky-50"
+                className="p-[1.5px] rounded-full bg-gradient-to-tr from-sky-600 to-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform"
               >
-                <img
-                  src={avatar.src}
-                  alt={displayName}
-                  className="w-full h-full object-cover"
-                />
+                <div className="w-8 h-8 rounded-full overflow-hidden border border-white bg-sky-50">
+                  <img
+                    src={avatar.src}
+                    alt={displayName}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
               </Link>
             )}
           </div>
@@ -314,17 +323,19 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
       </div>
 
       {/* Floating Add Transaction FAB (Bottom-Right above Bottom Dock) */}
-      <div className="fixed bottom-[86px] inset-x-0 z-30 pointer-events-none no-print">
+      <div className="fixed bottom-[88px] inset-x-0 z-30 pointer-events-none no-print">
         <div className="max-w-md mx-auto px-4 flex justify-end">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
             type="button"
             onClick={onQuickAdd}
             title="Catat Transaksi"
             aria-label="Catat Transaksi Baru"
-            className="pointer-events-auto finora-cta-btn w-[52px] h-[52px] rounded-2xl text-white ring-4 ring-white flex items-center justify-center shadow-xl active:scale-95 transition-transform"
+            className="pointer-events-auto finora-cta-btn w-[54px] h-[54px] rounded-[20px] text-white ring-4 ring-white/95 flex items-center justify-center cursor-pointer"
           >
             <Plus size={25} strokeWidth={2.7} />
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -333,7 +344,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
         aria-label="Navigasi Utama"
         className="fixed bottom-0 inset-x-0 z-30 px-3 pb-safe pb-2.5 pointer-events-none no-print"
       >
-        <div className="finora-bottom-dock max-w-md mx-auto pointer-events-auto rounded-[28px] backdrop-blur-xl h-[66px] px-2 grid grid-cols-5 items-center relative">
+        <div className="finora-bottom-dock max-w-md mx-auto pointer-events-auto rounded-[30px] h-[68px] px-2 grid grid-cols-5 items-center relative">
           {/* 1. Home */}
           <NavLink
             to="/"
@@ -351,13 +362,13 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-600'
+                      ? 'text-sky-700'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -384,13 +395,13 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-600'
+                      ? 'text-sky-700'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -414,17 +425,17 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
             {({ isActive }) => (
               <div className="flex flex-col items-center gap-0.5">
                 <div
-                  className={`w-[52px] h-[52px] rounded-[18px] ring-4 ring-white flex items-center justify-center transition-all ${
+                  className={`w-[52px] h-[52px] rounded-[20px] ring-4 ring-white flex items-center justify-center transition-all ${
                     isActive
                       ? 'finora-cta-btn text-white scale-105'
-                      : 'bg-sky-50 text-sky-700 border border-sky-200 shadow-md'
+                      : 'bg-white text-sky-700 border border-sky-200/90 shadow-md shadow-slate-900/10 hover:bg-sky-50'
                   }`}
                 >
                   <Target size={23} strokeWidth={isActive ? 2.6 : 2.2} />
                 </div>
                 <span
                   className={`text-[9.5px] font-extrabold leading-none ${
-                    isActive ? 'text-sky-600' : 'text-slate-400'
+                    isActive ? 'text-sky-700' : 'text-slate-400'
                   }`}
                 >
                   Goals
@@ -449,13 +460,13 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-600'
+                      ? 'text-sky-700'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -482,13 +493,13 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-sky-50 border border-sky-200/70"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isSettingsTab
-                      ? 'text-sky-600'
+                      ? 'text-sky-700'
                       : 'text-slate-400 hover:text-slate-700'
                   }`}
                 >

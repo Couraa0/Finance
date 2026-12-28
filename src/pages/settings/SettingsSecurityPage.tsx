@@ -41,33 +41,41 @@ export function SettingsSecurityPage() {
   return (
     <div className="space-y-4">
       {/* Status Banner */}
-      <section className="finora-blue-card rounded-[24px] p-4 text-white flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
-            <ShieldCheck size={20} />
+      <section className="finora-blue-card rounded-[26px] p-5 text-white flex items-center justify-between gap-3 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay"
+          style={{
+            backgroundImage: "url('/assets/batik-card-pattern.svg')",
+            backgroundSize: '140px 140px',
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
+            <ShieldCheck size={21} />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-extrabold">Brankas Terlindungi PIN</p>
-            <p className="text-[11px] text-white/80">
+            <p className="text-[11px] text-white/85">
               {autoLockMinutes > 0
-                ? `Auto-lock aktif (${autoLockMinutes} menit)`
-                : 'Auto-lock nonaktif'}
+                ? `SHA-256 • Auto-lock aktif (${autoLockMinutes} menit)`
+                : 'SHA-256 • Auto-lock nonaktif'}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={lockNow}
-          className="h-9 px-3.5 rounded-full bg-white text-sky-700 text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm"
+          className="relative z-10 h-9 px-3.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 text-xs font-extrabold flex items-center gap-1 shrink-0 shadow-sm transition-colors cursor-pointer"
         >
           <Lock size={13} /> Kunci
         </button>
       </section>
 
       {/* Change PIN */}
-      <section className="finora-card rounded-[24px] p-4 space-y-3.5">
+      <section className="finora-card rounded-[26px] p-4 space-y-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
             <KeyRound size={16} />
           </div>
           <div>
@@ -80,7 +88,7 @@ export function SettingsSecurityPage() {
 
         <form onSubmit={handleChangePin} className="space-y-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-600">PIN Lama</label>
+            <label className="text-xs font-extrabold text-slate-600">PIN Lama</label>
             <input
               type="password"
               inputMode="numeric"
@@ -88,13 +96,13 @@ export function SettingsSecurityPage() {
               value={oldPin}
               onChange={(e) => setOldPin(e.target.value.replace(/[^\d]/g, ''))}
               placeholder="••••••"
-              className="w-full h-11 px-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-center font-mono font-bold tracking-[0.45em] focus:outline-none focus:border-sky-500 focus:bg-white"
+              className="finora-input w-full h-11 px-4 rounded-2xl text-sm text-center font-mono font-bold tracking-[0.45em]"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">PIN Baru</label>
+              <label className="text-xs font-extrabold text-slate-600">PIN Baru</label>
               <input
                 type="password"
                 inputMode="numeric"
@@ -102,11 +110,11 @@ export function SettingsSecurityPage() {
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/[^\d]/g, ''))}
                 placeholder="••••••"
-                className="w-full h-11 px-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-center font-mono font-bold tracking-[0.35em] focus:outline-none focus:border-sky-500 focus:bg-white"
+                className="finora-input w-full h-11 px-3 rounded-2xl text-sm text-center font-mono font-bold tracking-[0.35em]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-600">Konfirmasi</label>
+              <label className="text-xs font-extrabold text-slate-600">Konfirmasi</label>
               <input
                 type="password"
                 inputMode="numeric"
@@ -114,7 +122,7 @@ export function SettingsSecurityPage() {
                 value={confirmPin}
                 onChange={(e) => setConfirmPin(e.target.value.replace(/[^\d]/g, ''))}
                 placeholder="••••••"
-                className="w-full h-11 px-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-center font-mono font-bold tracking-[0.35em] focus:outline-none focus:border-sky-500 focus:bg-white"
+                className="finora-input w-full h-11 px-3 rounded-2xl text-sm text-center font-mono font-bold tracking-[0.35em]"
               />
             </div>
           </div>
@@ -122,7 +130,7 @@ export function SettingsSecurityPage() {
           <button
             type="submit"
             disabled={changingPin}
-            className="w-full h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
+            className="finora-cta-btn w-full h-11 rounded-2xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             {changingPin ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
             <span>Simpan PIN Baru</span>
@@ -131,14 +139,14 @@ export function SettingsSecurityPage() {
       </section>
 
       {/* Auto-Lock */}
-      <section className="finora-card rounded-[24px] p-4 flex items-center justify-between gap-3">
+      <section className="finora-card rounded-[26px] p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center shrink-0">
             <Clock size={16} />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-extrabold text-slate-900">Auto-Lock</p>
-            <p className="text-[11px] text-slate-500">Kunci otomatis saat idle</p>
+            <p className="text-[11px] text-slate-500">Kunci otomatis saat aplikasi idle</p>
           </div>
         </div>
         <div className="w-32 shrink-0">

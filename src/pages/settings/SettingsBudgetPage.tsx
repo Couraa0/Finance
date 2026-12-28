@@ -127,10 +127,10 @@ export function SettingsBudgetPage() {
       </section>
 
       {/* Categories CRUD */}
-      <section className="finora-card rounded-[24px] p-4 space-y-3">
+      <section className="finora-card rounded-[26px] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
               <Tag size={15} />
             </div>
             <div>
@@ -147,20 +147,20 @@ export function SettingsBudgetPage() {
               setEditingCategory(null);
               setCatModalOpen(true);
             }}
-            className="h-8 px-3 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center gap-1 shrink-0"
+            className="finora-cta-btn h-8 px-3.5 rounded-full text-white text-xs font-extrabold flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <Plus size={13} /> Tambah
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/60">
           <button
             type="button"
             onClick={() => setCatTab('expense')}
-            className={`h-8 rounded-lg text-xs font-bold transition-all ${
+            className={`h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
               catTab === 'expense'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600'
+                ? 'finora-cta-btn text-white'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Pengeluaran ({categories.filter((c) => c.type === 'expense').length})
@@ -168,23 +168,23 @@ export function SettingsBudgetPage() {
           <button
             type="button"
             onClick={() => setCatTab('income')}
-            className={`h-8 rounded-lg text-xs font-bold transition-all ${
+            className={`h-8 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
               catTab === 'income'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-600'
+                ? 'finora-cta-btn text-white'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Pemasukan ({categories.filter((c) => c.type === 'income').length})
           </button>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {filteredCategories.map((c) => {
             const CatIcon = getCategoryIcon(c.icon);
             return (
               <SwipeableRow
                 key={c.id}
-                roundedClassName="rounded-xl"
+                roundedClassName="rounded-2xl"
                 leftActions={[
                   {
                     label: 'Edit',
@@ -205,19 +205,19 @@ export function SettingsBudgetPage() {
                   },
                 ]}
               >
-                <div className="py-2.5 px-2.5 bg-white rounded-xl border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div className="py-2.5 px-3 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-sky-300 flex items-center justify-between gap-2 text-xs transition-colors">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                      className="w-9 h-9 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
                       style={{
-                        backgroundColor: `${c.color || '#0284c7'}18`,
+                        backgroundColor: `${c.color || '#0284c7'}16`,
                         color: c.color || '#0284c7',
                       }}
                     >
                       <CatIcon size={15} />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-800 truncate">{c.name}</p>
+                      <p className="font-extrabold text-slate-800 truncate">{c.name}</p>
                       <p className="text-[10.5px] text-slate-400 font-mono tabular-nums">
                         {c.type === 'income'
                           ? 'Pemasukan'
@@ -233,7 +233,7 @@ export function SettingsBudgetPage() {
                       setEditingCategory(c);
                       setCatModalOpen(true);
                     }}
-                    className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-600 text-slate-600 font-bold text-[11px] flex items-center gap-1 shrink-0"
+                    className="h-8 px-2.5 rounded-xl bg-white hover:bg-sky-50 hover:text-sky-600 border border-slate-200/80 text-slate-600 font-extrabold text-[11px] flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                   >
                     <Pencil size={12} /> Edit
                   </button>

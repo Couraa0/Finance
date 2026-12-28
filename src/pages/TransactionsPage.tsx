@@ -15,6 +15,7 @@ import { useFinanceData } from '@/hooks/useFinanceData';
 import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteTransaction, getReceiptSignedUrl } from '@/lib/finance-db';
 import {
+  formatCompactIDR,
   formatDateID,
   formatDateTimeID,
   formatIDR,
@@ -99,6 +100,16 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
     });
   }, [transactions, typeFilter, walletFilter, monthFilter, search, catMap, walletMap]);
 
+  const filteredStats = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const tx of filtered) {
+      if (tx.type === 'income') income += Number(tx.amount) || 0;
+      else if (tx.type === 'expense') expense += Number(tx.amount) || 0;
+    }
+    return { income, expense };
+  }, [filtered]);
+
   const groupedByDate = useMemo(() => {
     const groups: Array<{ label: string; items: FinanceTransaction[] }> = [];
     for (const tx of filtered) {
@@ -160,40 +171,50 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
 
   return (
     <div className="space-y-4">
-      {/* Filter Card (Finora style) */}
-      <div className="space-y-2.5">
+      {/* Elevated Search & Filter Suite */}
+      <div className="finora-card rounded-[26px] p-3.5 space-y-3">
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+          <div className="relative flex-1 group">
             <Search
               size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-sky-600 transition-colors"
             />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari merchant, catatan, atau kategori..."
-              className="w-full h-10 pl-9 pr-3 rounded-full bg-slate-100/80 border border-slate-200/70 text-xs focus:outline-none focus:border-sky-500 focus:bg-white"
+              className="finora-input w-full h-10 pl-9 pr-8 rounded-full text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Bersihkan pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center"
+              >
+                <X size={11} />
+              </button>
+            )}
           </div>
           <button
             type="button"
             onClick={handleExportCSV}
             disabled={filtered.length === 0}
             title="Export CSV"
-            className="h-10 px-3.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-40"
+            className="h-10 px-3.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/90 text-xs font-extrabold flex items-center gap-1.5 shrink-0 disabled:opacity-40 transition-colors cursor-pointer"
           >
             <Download size={14} /> CSV
           </button>
         </div>
 
-        {/* Pill Type Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {/* Segmented Type Filter Pills */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/60">
           {(
             [
-              { id: 'all', label: 'All' },
-              { id: 'income', label: 'Income' },
-              { id: 'expense', label: 'Expenses' },
+              { id: 'all', label: 'Semua' },
+              { id: 'income', label: 'Masuk' },
+              { id: 'expense', label: 'Keluar' },
               { id: 'transfer', label: 'Transfer' },
             ] as const
           ).map((t) => (
@@ -201,10 +222,10 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
               key={t.id}
               type="button"
               onClick={() => setTypeFilter(t.id)}
-              className={`h-8 px-4 rounded-full text-xs font-bold transition-all shrink-0 ${
+              className={`h-8 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
                 typeFilter === t.id
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600'
+                  ? 'finora-cta-btn text-white'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t.label}
@@ -243,6 +264,22 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
             ]}
           />
         </div>
+
+        {/* Live Filtered Summary Bar */}
+        <div className="finora-soft-box rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+          <span className="font-extrabold text-slate-600">
+            {filtered.length} Transaksi
+          </span>
+          <div className="flex items-center gap-2.5 font-mono tabular-nums font-extrabold">
+            <span className="text-emerald-600">
+              +{formatCompactIDR(filteredStats.income, hideBalance)}
+            </span>
+            <span className="text-slate-300">&bull;</span>
+            <span className="text-rose-600">
+              -{formatCompactIDR(filteredStats.expense, hideBalance)}
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Grouped Transaction List (Swipe kanan = Edit, Swipe kiri = Edit / Hapus) */}
@@ -266,9 +303,14 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
         <div className="space-y-4">
           {groupedByDate.map((group) => (
             <div key={group.label} className="space-y-2">
-              <h3 className="text-xs font-extrabold text-slate-500 px-0.5">
-                {group.label}
-              </h3>
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  {group.label}
+                </h3>
+                <span className="text-[10px] font-bold text-slate-400">
+                  {group.items.length} item
+                </span>
+              </div>
 
               <div className="space-y-2">
                 {group.items.map((tx) => {
@@ -325,13 +367,13 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                       <button
                         type="button"
                         onClick={() => void openDetail(tx)}
-                        className="w-full text-left finora-card flex items-center justify-between gap-3 p-3 rounded-2xl hover:border-sky-300 transition-colors"
+                        className="w-full text-left finora-card flex items-center justify-between gap-3 p-3.5 rounded-[22px] hover:border-sky-300 transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                            className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
                             style={{
-                              backgroundColor: `${iconBg}18`,
+                              backgroundColor: `${iconBg}16`,
                               color: iconBg,
                             }}
                           >
@@ -343,12 +385,12 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                                 {title}
                               </p>
                               {tx.receipt_path && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold shrink-0">
-                                  <Receipt size={10} /> Struk
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-sky-700 text-[9.5px] font-extrabold shrink-0">
+                                  <Receipt size={9} /> Struk
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-slate-400 truncate">{sub}</p>
+                            <p className="text-[11px] text-slate-400 truncate mt-0.5">{sub}</p>
                           </div>
                         </div>
 
@@ -365,7 +407,7 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                             {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
                             {formatIDR(tx.amount, hideBalance)}
                           </p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">{timeStr}</p>
+                          <p className="text-[10px] font-semibold text-slate-400 mt-0.5">{timeStr}</p>
                         </div>
                       </button>
                     </SwipeableRow>
@@ -393,18 +435,28 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
               </button>
             </div>
 
-            <div className="finora-blue-card rounded-2xl p-4 text-center text-white space-y-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+            <div className="finora-blue-card rounded-[24px] p-5 text-center text-white space-y-1.5 relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-55 mix-blend-overlay"
+                style={{
+                  backgroundImage: "url('/assets/batik-card-pattern.svg')",
+                  backgroundSize: '120px 120px',
+                }}
+              />
+              <p className="relative z-10 inline-block px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 text-[10px] font-extrabold uppercase tracking-wider text-white">
                 {detailTx.type === 'income'
                   ? 'Pemasukan'
                   : detailTx.type === 'transfer'
                     ? 'Transfer Saldo'
                     : 'Pengeluaran'}
               </p>
-              <p className="text-2xl font-extrabold font-mono tabular-nums">
+              <p className="relative z-10 text-2xl font-extrabold font-mono tabular-nums pt-0.5">
                 {formatIDR(detailTx.amount)}
               </p>
-              <p className="text-xs text-white/80">{formatDateTimeID(detailTx.occurred_at)}</p>
+              <p className="relative z-10 text-xs text-white/85">
+                {formatDateTimeID(detailTx.occurred_at)}
+              </p>
             </div>
 
             <div className="space-y-2 text-xs">
@@ -504,7 +556,7 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                   setDetailTx(null);
                   onEditTransaction(tx);
                 }}
-                className="flex-1 h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold flex items-center justify-center gap-1.5"
+                className="finora-cta-btn flex-1 h-11 rounded-2xl text-white text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Pencil size={15} /> Edit Transaksi
               </button>

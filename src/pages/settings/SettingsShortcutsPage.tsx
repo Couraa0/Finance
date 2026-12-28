@@ -168,7 +168,7 @@ export function SettingsShortcutsPage() {
           <button
             type="submit"
             disabled={amounts.length >= MAX_QUICK_AMOUNTS}
-            className="h-11 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white text-xs font-extrabold inline-flex items-center gap-1 shrink-0"
+            className="finora-cta-btn h-11 px-4 rounded-2xl disabled:opacity-40 text-white text-xs font-extrabold inline-flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <Plus size={15} /> Tambah
           </button>
@@ -184,9 +184,9 @@ export function SettingsShortcutsPage() {
                   key={val}
                   type="button"
                   onClick={() => handleTogglePreset(val)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all font-mono tabular-nums ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition-all font-mono tabular-nums cursor-pointer ${
                     active
-                      ? 'bg-sky-600 text-white border-sky-600'
+                      ? 'finora-cta-btn text-white border-transparent'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-sky-300'
                   }`}
                 >

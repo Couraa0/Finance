@@ -184,11 +184,11 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
   return (
     <div className="space-y-5">
       {/* 1. Upgraded Total Balance Hero Card with Batik Kawung & Mega Mendung Motif */}
-      <section className="finora-blue-card rounded-[26px] p-5 text-white relative overflow-hidden">
+      <section className="finora-blue-card rounded-[28px] p-5 text-white relative overflow-hidden">
         {/* Seamless Batik Kawung Vector Pattern */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-75 mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 opacity-70 mix-blend-overlay"
           style={{
             backgroundImage: "url('/assets/batik-card-pattern.svg')",
             backgroundSize: '150px 150px',
@@ -213,15 +213,15 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-semibold text-white/90 tracking-wide">
-                  Total Balance
+                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-white/85">
+                  Total Net Balance
                 </p>
                 <button
                   type="button"
                   onClick={toggleHideBalance}
                   aria-label={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
                   title={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-[10px] font-bold text-white backdrop-blur-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 border border-white/30 text-[10px] font-extrabold text-white backdrop-blur-sm transition-colors cursor-pointer"
                 >
                   {hideBalance ? <EyeOff size={11} /> : <Eye size={11} />}
                   <span>{hideBalance ? 'Tampil' : 'Hide'}</span>
@@ -232,14 +232,17 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
               </p>
 
-              <p className="text-[11px] text-white/80 font-medium pt-0.5">
-                {activeWallets.length} sumber dana masuk hitungan
-                {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
-              </p>
+              <div className="pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/15 border border-white/15 text-[10.5px] text-white/90 font-semibold backdrop-blur-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
+                  {activeWallets.length} sumber dana aktif
+                  {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
+                </span>
+              </div>
             </div>
 
-            {/* Sleek Mini Virtual Card with tiny batik gloss */}
-            <div className="shrink-0 w-[96px] h-[62px] rounded-2xl bg-gradient-to-br from-white/30 via-white/15 to-white/5 backdrop-blur-md border border-white/35 p-2.5 flex flex-col justify-between shadow-lg rotate-2 relative overflow-hidden">
+            {/* Sleek Mini Virtual Card with metallic chip & batik gloss */}
+            <div className="shrink-0 w-[98px] h-[64px] rounded-2xl bg-gradient-to-br from-white/30 via-white/15 to-white/5 backdrop-blur-md border border-white/40 p-2.5 flex flex-col justify-between shadow-xl rotate-2 relative overflow-hidden">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-50"
@@ -249,19 +252,24 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 }}
               />
               <div className="relative z-10 flex items-center justify-between">
-                <div className="w-5 h-3.5 rounded-[4px] bg-gradient-to-br from-amber-200 to-amber-400 shadow-inner" />
+                <div className="w-5 h-3.5 rounded-[4px] bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 border border-amber-100/60 shadow-inner" />
                 <CreditCard size={12} className="text-white/95" />
               </div>
               <div className="relative z-10 flex items-end justify-between">
-                <p className="text-[8.5px] font-mono tracking-widest text-white/95">•••• 0505</p>
+                <p className="text-[8.5px] font-mono font-bold tracking-widest text-white/95">
+                  •••• 0505
+                </p>
+                <span className="text-[7px] font-extrabold uppercase tracking-wider text-white/80">
+                  IDR
+                </span>
               </div>
             </div>
           </div>
 
           {/* Bottom Glass Cashflow Strip */}
           <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/20">
-            <div className="rounded-xl bg-white/12 backdrop-blur-sm px-2.5 py-2 border border-white/15">
-              <p className="text-[9.5px] text-white/80 font-semibold flex items-center gap-1">
+            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold flex items-center gap-1">
                 <TrendingUp size={10} className="text-emerald-300" /> Masuk
               </p>
               <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
@@ -269,8 +277,8 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
               </p>
             </div>
 
-            <div className="rounded-xl bg-white/12 backdrop-blur-sm px-2.5 py-2 border border-white/15">
-              <p className="text-[9.5px] text-white/80 font-semibold flex items-center gap-1">
+            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold flex items-center gap-1">
                 <TrendingDown size={10} className="text-rose-300" /> Keluar
               </p>
               <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
@@ -278,8 +286,8 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
               </p>
             </div>
 
-            <div className="rounded-xl bg-white/12 backdrop-blur-sm px-2.5 py-2 border border-white/15">
-              <p className="text-[9.5px] text-white/80 font-semibold">
+            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold">
                 {monthDelta >= 0 ? '▲ Surplus' : '▼ Defisit'}
               </p>
               <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
@@ -290,30 +298,30 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. 4 Clean Circular Action Buttons (Finora / Bankify style) */}
-      <section className="grid grid-cols-4 gap-2 text-center">
+      {/* 2. 4 Elevated Action Tiles */}
+      <section className="grid grid-cols-4 gap-2.5 text-center">
         <button
           type="button"
           onClick={() => onOpenTxModal('expense')}
-          className="flex flex-col items-center gap-1.5 group"
+          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-sky-300 active:scale-95 transition-all group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-sky-50 group-hover:text-sky-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+          <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200/70 text-sky-600 group-hover:scale-105 flex items-center justify-center transition-transform">
             <Camera size={19} />
           </div>
-          <span className="text-[11px] font-semibold text-slate-600">
-            Struk
+          <span className="text-[11px] font-extrabold text-slate-700">
+            Struk AI
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenTxModal('income')}
-          className="flex flex-col items-center gap-1.5 group"
+          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-emerald-300 active:scale-95 transition-all group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-emerald-50 group-hover:text-emerald-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 group-hover:scale-105 flex items-center justify-center transition-transform">
             <TrendingUp size={19} />
           </div>
-          <span className="text-[11px] font-semibold text-slate-600">
+          <span className="text-[11px] font-extrabold text-slate-700">
             Masuk
           </span>
         </button>
@@ -321,86 +329,114 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         <button
           type="button"
           onClick={() => onOpenTxModal('transfer')}
-          className="flex flex-col items-center gap-1.5 group"
+          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-sky-300 active:scale-95 transition-all group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-full bg-sky-600 text-white group-hover:bg-sky-700 flex items-center justify-center transition-colors shadow-md shadow-slate-900/15">
-            <Send size={18} />
+          <div className="w-11 h-11 rounded-2xl finora-cta-btn text-white group-hover:scale-105 flex items-center justify-center transition-transform">
+            <Send size={17} />
           </div>
-          <span className="text-[11px] font-semibold text-slate-600">
+          <span className="text-[11px] font-extrabold text-slate-700">
             Transfer
           </span>
         </button>
 
-        <Link to="/goals" className="flex flex-col items-center gap-1.5 group">
-          <div className="w-12 h-12 rounded-full bg-slate-100 group-hover:bg-sky-50 group-hover:text-sky-600 text-slate-700 flex items-center justify-center transition-colors shadow-sm">
+        <Link
+          to="/goals"
+          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-amber-300 active:scale-95 transition-all group"
+        >
+          <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-600 group-hover:scale-105 flex items-center justify-center transition-transform">
             <Target size={19} />
           </div>
-          <span className="text-[11px] font-semibold text-slate-600">
+          <span className="text-[11px] font-extrabold text-slate-700">
             Goals
           </span>
         </Link>
       </section>
 
-      {/* 3. Quick Overview 2x2 Grid (Bankify style) */}
+      {/* 3. Quick Overview 2x2 Grid */}
       <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between px-0.5">
           <h2 className="text-sm font-extrabold text-slate-900">
             Quick Overview
           </h2>
-          <Link to="/reports" className="text-xs font-bold text-sky-600">
-            This Month →
+          <Link
+            to="/reports"
+            className="text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full hover:bg-sky-100 transition-colors"
+          >
+            Bulan Ini →
           </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] font-semibold text-slate-500">Income</p>
-            <div className="flex items-baseline justify-between gap-1">
-              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
-                {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
-              </p>
+          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <TrendingUp size={13} />
+                </span>
+                Income
+              </span>
               {monthlyReport.incomeDeltaPct !== null && (
-                <span className="text-[10px] font-bold text-emerald-600 shrink-0">
+                <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-[9.5px] font-extrabold text-emerald-700 shrink-0">
                   {monthlyReport.incomeDeltaPct >= 0 ? `+${monthlyReport.incomeDeltaPct}%` : `${monthlyReport.incomeDeltaPct}%`}
                 </span>
               )}
             </div>
+            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
+              {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
+            </p>
           </div>
 
-          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] font-semibold text-slate-500">Expenses</p>
-            <div className="flex items-baseline justify-between gap-1">
-              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
-                {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
-              </p>
+          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span className="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <TrendingDown size={13} />
+                </span>
+                Expenses
+              </span>
               {monthlyReport.expenseDeltaPct !== null && (
-                <span className="text-[10px] font-bold text-rose-600 shrink-0">
+                <span className="px-1.5 py-0.5 rounded-full bg-rose-50 text-[9.5px] font-extrabold text-rose-600 shrink-0">
                   {monthlyReport.expenseDeltaPct >= 0 ? `+${monthlyReport.expenseDeltaPct}%` : `${monthlyReport.expenseDeltaPct}%`}
                 </span>
               )}
             </div>
+            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
+              {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
+            </p>
           </div>
 
-          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] font-semibold text-slate-500">Transactions</p>
-            <div className="flex items-baseline justify-between gap-1">
-              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900">
-                {monthlyReport.txCount}
-              </p>
-              <span className="text-[10px] font-bold text-sky-600">Bulan Ini</span>
+          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <Receipt size={13} />
+                </span>
+                Transaksi
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full bg-sky-50 text-[9.5px] font-extrabold text-sky-700">
+                Aktif
+              </span>
             </div>
+            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900">
+              {monthlyReport.txCount} <span className="text-[11px] font-sans font-bold text-slate-400">item</span>
+            </p>
           </div>
 
-          <div className="finora-soft-box rounded-2xl p-3.5 space-y-1">
-            <p className="text-[11px] font-semibold text-slate-500">Savings</p>
-            <div className="flex items-baseline justify-between gap-1">
-              <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 truncate">
-                {formatCompactIDR(totalGoalSaved, hideBalance)}
-              </p>
-              <span className="text-[10px] font-bold text-emerald-600">
+          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <PiggyBank size={13} />
+                </span>
+                Savings
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-[9.5px] font-extrabold text-amber-700">
                 {goals.length} Target
               </span>
             </div>
+            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
+              {formatCompactIDR(totalGoalSaved, hideBalance)}
+            </p>
           </div>
         </div>
       </section>
@@ -484,6 +520,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
             {walletsWithBalance.map((w) => {
               const isExcluded = Boolean(w.is_archived);
+              const accentColor = w.color || '#0284c7';
               return (
                 <div
                   key={w.id}
@@ -491,15 +528,23 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     setEditingWallet(w);
                     setWalletModalOpen(true);
                   }}
-                  className={`finora-card min-w-[162px] rounded-2xl p-3.5 hover:border-sky-400 transition-colors cursor-pointer shrink-0 space-y-2 ${
-                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/25' : ''
+                  className={`finora-card relative overflow-hidden min-w-[168px] rounded-[22px] p-3.5 hover:border-sky-400 active:scale-[0.99] transition-all cursor-pointer shrink-0 space-y-2.5 ${
+                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/30' : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-1"
+                    style={{
+                      backgroundColor: accentColor,
+                      opacity: isExcluded ? 0.5 : 0.9,
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
                     <div
-                      className="w-8 h-8 rounded-xl flex items-center justify-center text-white"
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
                       style={{
-                        backgroundColor: w.color || '#0284c7',
+                        backgroundColor: accentColor,
                         opacity: isExcluded ? 0.72 : 1,
                       }}
                     >
@@ -507,10 +552,10 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     </div>
                     <div className="flex items-center gap-1">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
                           isExcluded
                             ? 'bg-amber-100 text-amber-800'
-                            : 'bg-sky-50 text-sky-700'
+                            : 'bg-sky-50 text-sky-700 border border-sky-200/60'
                         }`}
                       >
                         {isExcluded
@@ -521,7 +566,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-600 truncate">
+                    <p className="text-xs font-bold text-slate-500 truncate">
                       {w.name}
                     </p>
                     <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
@@ -769,13 +814,13 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 >
                   <Link
                     to="/transactions"
-                    className="finora-card flex items-center justify-between gap-3 p-3 rounded-2xl hover:border-sky-300 transition-colors"
+                    className="finora-card flex items-center justify-between gap-3 p-3.5 rounded-[22px] hover:border-sky-300 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                        className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
                         style={{
-                          backgroundColor: `${iconBg}18`,
+                          backgroundColor: `${iconBg}16`,
                           color: iconBg,
                         }}
                       >
@@ -790,7 +835,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                             <Receipt size={11} className="text-sky-500 shrink-0" />
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate">{sub}</p>
+                        <p className="text-[11px] text-slate-400 truncate mt-0.5">{sub}</p>
                       </div>
                     </div>
                     <p
