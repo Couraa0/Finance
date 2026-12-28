@@ -9,7 +9,13 @@ import {
 } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { generateSalt, hashPin, isValidPinFormat, verifyPin } from '@/lib/crypto';
+import {
+  generateSalt,
+  getPinCooldownSeconds,
+  hashPin,
+  isValidPinFormat,
+  verifyPin,
+} from '@/lib/crypto';
 import {
   getFinanceSettings,
   getOrCreateFinanceProfile,
@@ -49,13 +55,15 @@ function readAttemptState(userId?: string | null): LockAttemptState {
     const raw = localStorage.getItem(attemptStorageKey(userId));
     if (!raw) return { failedCount: 0, cooldownUntil: 0 };
     const parsed = JSON.parse(raw) as Partial<LockAttemptState>;
-    const failedCount = Number(parsed.failedCount) || 0;
-    const cooldownUntil = Number(parsed.cooldownUntil) || 0;
-    // Jika masa cooldown sudah lewat, reset hitungan agar user mendapat 3 kesempatan baru
+    const failedCount = Math.max(0, Math.floor(Number(parsed.failedCount) || 0));
+    const cooldownUntil = Math.max(0, Number(parsed.cooldownUntil) || 0);
+    // Jika masa cooldown sudah lewat, bersihkan timestamp cooldown namun pertahankan
+    // failedCount agar eskalasi cooldown (3x: 30d, 4x: 60d, 5x+: 24j) tetap berlanjut
+    // hingga user memasukkan PIN yang benar.
     if (cooldownUntil > 0 && cooldownUntil <= Date.now()) {
-      const clean = { failedCount: 0, cooldownUntil: 0 };
-      localStorage.setItem(attemptStorageKey(userId), JSON.stringify(clean));
-      return clean;
+      const updated = { failedCount, cooldownUntil: 0 };
+      localStorage.setItem(attemptStorageKey(userId), JSON.stringify(updated));
+      return updated;
     }
     return { failedCount, cooldownUntil };
   } catch {
@@ -176,15 +184,30 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
-    if (cooldownUntil <= Date.now()) return;
-    const timer = window.setInterval(() => {
+    const current = Date.now();
+    setNowMs(current);
+    if (cooldownUntil <= current) return;
+
+    const tick = () => {
       const t = Date.now();
       setNowMs(t);
       if (t >= cooldownUntil) {
-        window.clearInterval(timer);
+        setCooldownUntil(0);
       }
-    }, 500);
-    return () => window.clearInterval(timer);
+    };
+
+    const timer = window.setInterval(tick, 500);
+    const onResume = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', onResume);
+    window.addEventListener('focus', tick);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onResume);
+      window.removeEventListener('focus', tick);
+    };
   }, [cooldownUntil]);
 
   const cooldownRemainingSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
@@ -247,6 +270,9 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
         // Jika baru saja login pakai email + password, langsung masuk ke Home Page!
         if (justSignedInRef.current) {
           justSignedInRef.current = false;
+          writeAttemptState(currentUser.id, { failedCount: 0, cooldownUntil: 0 });
+          setFailedAttempts(0);
+          setCooldownUntil(0);
           setShouldRedirectHome(true);
           setPinStatus('unlocked');
         } else {
@@ -426,7 +452,12 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const unlockWithPin = async (candidatePin: string): Promise<boolean> => {
-    if (cooldownRemainingSec > 0 || !settings || !user) return false;
+    if (!settings || !user) return false;
+    const guard = readAttemptState(user.id);
+    const now = Date.now();
+    if (cooldownRemainingSec > 0 || cooldownUntil > now || guard.cooldownUntil > now) {
+      return false;
+    }
 
     const ok = await verifyPin(candidatePin, settings.pin_hash, settings.pin_salt);
     if (ok) {
@@ -438,18 +469,15 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       return true;
     }
 
-    const baseFailed = cooldownUntil > 0 && cooldownUntil <= Date.now() ? 0 : failedAttempts;
-    const nextFailed = baseFailed + 1;
-    let nextCooldown = 0;
-    // Cooldown hanya aktif setiap gagal 3x berturut-turut (bukan saat salah 1x atau 2x)
-    if (nextFailed >= 3) {
-      const lockSeconds = nextFailed >= 6 ? 60 : 30;
-      nextCooldown = Date.now() + lockSeconds * 1000;
-    }
+    const nextFailed = Math.max(failedAttempts, guard.failedCount) + 1;
+    const lockSeconds = getPinCooldownSeconds(nextFailed);
+    const finishedAt = Date.now();
+    const nextCooldown = lockSeconds > 0 ? finishedAt + lockSeconds * 1000 : 0;
+
     writeAttemptState(user.id, { failedCount: nextFailed, cooldownUntil: nextCooldown });
     setFailedAttempts(nextFailed);
     setCooldownUntil(nextCooldown);
-    setNowMs(Date.now());
+    setNowMs(finishedAt);
     return false;
   };
 
@@ -479,6 +507,9 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       hide_balance_default: hideBalance,
     });
     setSettings(updated);
+    writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
+    setFailedAttempts(0);
+    setCooldownUntil(0);
     return { ok: true };
   };
 

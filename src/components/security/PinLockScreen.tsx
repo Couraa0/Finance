@@ -10,6 +10,7 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { resolveProfileAvatar } from '@/lib/avatars';
+import { formatPinCooldown, getPinCooldownSeconds } from '@/lib/crypto';
 
 interface PinLockScreenProps {
   mode: 'setup' | 'unlock';
@@ -41,6 +42,14 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       setDigits('');
     }, 420);
   };
+
+  const isCoolingDown = cooldownRemainingSec > 0;
+
+  useEffect(() => {
+    if (isCoolingDown) {
+      setErrorText(null);
+    }
+  }, [isCoolingDown]);
 
   useEffect(() => {
     if (digits.length !== 6 || busy) return;
@@ -217,18 +226,25 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           {cooldownRemainingSec > 0 ? (
             <div className="px-4 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold flex items-center gap-2 text-rose-600">
               <AlertTriangle size={15} className="shrink-0" />
-              <span>Gagal 3x — tunggu {cooldownRemainingSec} detik untuk coba lagi.</span>
+              <span>
+                Gagal {Math.max(1, failedAttempts)}x — tunggu{' '}
+                {formatPinCooldown(cooldownRemainingSec)} untuk coba lagi.
+              </span>
             </div>
           ) : errorText ? (
             <p className="text-xs font-bold text-rose-600">
               {errorText}
-              {mode === 'unlock' && failedAttempts > 0 && failedAttempts < 3
-                ? ` (${failedAttempts}/3)`
+              {mode === 'unlock' && failedAttempts > 0
+                ? ` (Salah ${failedAttempts}x)`
                 : ''}
             </p>
-          ) : failedAttempts > 0 && failedAttempts < 3 && mode === 'unlock' ? (
+          ) : failedAttempts > 0 && mode === 'unlock' ? (
             <p className="text-[11.5px] font-semibold text-amber-600">
-              Percobaan salah: {failedAttempts}/3
+              {getPinCooldownSeconds(failedAttempts + 1) > 0
+                ? `Percobaan salah: ${failedAttempts}x — salah lagi tunggu ${formatPinCooldown(
+                    getPinCooldownSeconds(failedAttempts + 1)
+                  )}`
+                : `Percobaan salah: ${failedAttempts}x`}
             </p>
           ) : null}
         </div>
