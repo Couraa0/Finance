@@ -30,6 +30,8 @@ export default defineConfig({
         "assets/money-tip.svg",
         "assets/empty-wallet.svg",
         "assets/analytics-art.svg",
+        "assets/avatars/rakha.jpg",
+        "assets/avatars/sasa.jpg",
         "assets/avatars/boy.svg",
         "assets/avatars/girl.svg",
         "assets/avatars/cat.svg",
