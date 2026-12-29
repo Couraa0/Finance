@@ -491,7 +491,7 @@ function drawHero(assets) {
     sq(vx + 6, vy + 10, vw, vh, { r: 26, fill: '#02082E', opacity: 0.42 }),
     sq(vx, vy, vw, vh, { r: 26, fill: `url(#${skyCardGradId})`, stroke: '#C3D7FC', sw: 1.2 }),
     rfMascotMedallion(vx + 27, vy + 27, 12, 'pop', 0.28),
-    txt(vx + 45, vy + 24, 'HEY, BUDDY! · RF-V1', { mono: true, size: 8.8, weight: 800, fill: '#FFFFFF' }),
+    txt(vx + 45, vy + 24, 'PAGI / SORE · RF-V1', { mono: true, size: 8.8, weight: 800, fill: '#FFFFFF' }),
     txt(vx + 45, vy + 36, 'DEFAULT MASKED BALANCE', { mono: true, size: 7.4, weight: 600, fill: '#E6F0FF', opacity: 0.88 }),
     sq(vx + vw - 94, vy + 15, 78, 23, { r: 'pill', fill: '#FFFFFF', stroke: '#C3D7FC', sw: 0.9 }),
     txt(vx + vw - 55, vy + 30, 'INTIP SALDO ▾', { mono: true, size: 7.8, weight: 800, fill: '#1E3FB2', anchor: 'middle' }),

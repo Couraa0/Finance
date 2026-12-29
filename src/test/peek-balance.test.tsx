@@ -9,6 +9,7 @@ import { OnboardingScreen } from '@/components/onboarding/OnboardingScreen';
 import { AppFooter } from '@/components/common/AppFooter';
 import { HomePage } from '@/pages/HomePage';
 import { ConfirmProvider } from '@/components/common/ConfirmDialog';
+import { getTimeGreetingID } from '@/lib/format';
 
 const mockWallets = [
   {
@@ -191,6 +192,17 @@ describe('Default Hidden Balance, Compact Home Badge & Swipe-Down Intip Saldo', 
     expect(screen.getAllByText('Rp •••••••').length).toBeGreaterThan(0);
     // Compact active + excluded indicator
     expect(screen.getByText('2 Aktif · 1 Excl')).toBeInTheDocument();
+    // Dynamic Indonesian time-of-day greeting instead of static "Hey"
+    expect(screen.queryByText(/^Hey,/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(
+      /^(Pagi|Siang|Sore|Malam), Rakha$/
+    );
+
+    expect(getTimeGreetingID(new Date(2026, 11, 29, 7, 30))).toBe('Pagi');
+    expect(getTimeGreetingID(new Date(2026, 11, 29, 12, 15))).toBe('Siang');
+    expect(getTimeGreetingID(new Date(2026, 11, 29, 16, 45))).toBe('Sore');
+    expect(getTimeGreetingID(new Date(2026, 11, 29, 21, 0))).toBe('Malam');
+    expect(getTimeGreetingID(new Date(2026, 11, 29, 2, 10))).toBe('Malam');
   });
 
   it('renders a unified copyright-only footer without PIN encrypt text and auto-updates on year rollover', () => {

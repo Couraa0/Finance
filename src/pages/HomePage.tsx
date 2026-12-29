@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -36,6 +36,7 @@ import {
   formatDateID,
   formatIDR,
   getMonthKey,
+  getTimeGreetingID,
 } from '@/lib/format';
 import { buildMonthlyReport } from '@/lib/reports';
 import { calculateGoalProgress } from '@/lib/savings';
@@ -91,6 +92,28 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Teman';
   const shortName = displayName.split(' ')[0];
   const mascot = resolveProfileAvatar(profile?.avatar_color);
+  const [timeGreeting, setTimeGreeting] = useState(() => getTimeGreetingID());
+
+  useEffect(() => {
+    const syncGreeting = () => {
+      const next = getTimeGreetingID();
+      setTimeGreeting((prev) => (prev === next ? prev : next));
+    };
+    syncGreeting();
+
+    const now = new Date();
+    const msUntilNextHour =
+      (60 - now.getMinutes()) * 60_000 - now.getSeconds() * 1000 - now.getMilliseconds() + 50;
+    const timerId = window.setTimeout(syncGreeting, Math.max(250, msUntilNextHour));
+
+    window.addEventListener('focus', syncGreeting);
+    document.addEventListener('visibilitychange', syncGreeting);
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener('focus', syncGreeting);
+      document.removeEventListener('visibilitychange', syncGreeting);
+    };
+  }, [timeGreeting]);
 
   const excludedWalletsCount = walletsWithBalance.length - activeWallets.length;
 
@@ -201,7 +224,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           <div className="min-w-0 flex-1 space-y-2">
             <div>
               <h1 className="font-display text-[23px] font-extrabold tracking-tight text-white leading-tight truncate">
-                Hey, {shortName}
+                {timeGreeting}, {shortName}
               </h1>
               <p className="text-xs font-medium text-white/85">
                 Siap kelola keuangan hari ini?

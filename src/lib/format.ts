@@ -89,3 +89,20 @@ export function toLocalDateTimeInputValue(iso?: string): string {
     safe.getHours()
   )}:${pad(safe.getMinutes())}`;
 }
+
+export type TimeGreetingID = 'Pagi' | 'Siang' | 'Sore' | 'Malam';
+
+/**
+ * Mengembalikan keterangan waktu sapaan otomatis sesuai jam perangkat pengguna:
+ * - 04:00–10:59 -> Pagi
+ * - 11:00–14:59 -> Siang
+ * - 15:00–17:59 -> Sore
+ * - 18:00–03:59 -> Malam
+ */
+export function getTimeGreetingID(date: Date = new Date()): TimeGreetingID {
+  const hour = date.getHours();
+  if (hour >= 4 && hour < 11) return 'Pagi';
+  if (hour >= 11 && hour < 15) return 'Siang';
+  if (hour >= 15 && hour < 18) return 'Sore';
+  return 'Malam';
+}
