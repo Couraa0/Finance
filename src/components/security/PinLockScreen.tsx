@@ -337,8 +337,11 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
         className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-sky-300/25 blur-3xl"
       />
 
-      {/* Top Bar + Swipe-Down Intip Saldo Indicator */}
-      <div className="relative z-10 w-full max-w-md mx-auto pt-2 space-y-2.5">
+      {/* Top Bar + Swipe-Down Intip Saldo Indicator (z-30 ensures capsule stays above avatar image) */}
+      <div
+        data-testid="pin-top-bar"
+        className="relative z-30 w-full max-w-md mx-auto pt-2 space-y-2.5"
+      >
         <div className="flex items-center justify-between">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -360,19 +363,20 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           <div className="flex justify-center">
             <button
               type="button"
+              data-testid="peek-pull-capsule"
               onClick={() => setPeekOpen(true)}
               style={{
                 transform:
                   pullOffset > 0
-                    ? `translate3d(0, ${Math.round(pullOffset * 0.45)}px, 0) scale(${(
+                    ? `translate3d(0, ${Math.round(pullOffset * 0.26)}px, 0) scale(${(
                         1 +
-                        pullOffset * 0.0012
+                        pullOffset * 0.001
                       ).toFixed(3)})`
                     : undefined,
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[11px] font-extrabold transition-all cursor-pointer ${
+              className={`relative z-30 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[11px] font-extrabold transition-colors cursor-pointer ${
                 pullReady
-                  ? 'finora-cta-btn text-white border-transparent shadow-md'
+                  ? 'finora-cta-btn text-white border-transparent shadow-lg'
                   : 'bg-white hover:bg-sky-50 border-sky-200 text-sky-800 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.14)]'
               }`}
             >
@@ -395,42 +399,46 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
         )}
       </div>
 
-      {/* Main Profile & PIN Indicators (Vertically Centered) */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
+      {/* Main Profile & PIN Indicators (Outer plain wrapper so Framer Motion never clobbers pullOffset transform) */}
+      <div
+        data-testid="pin-profile-stage"
         style={{
           transform:
-            pullOffset > 0 ? `translate3d(0, ${Math.round(pullOffset * 0.35)}px, 0)` : undefined,
+            pullOffset > 0 ? `translate3d(0, ${Math.round(pullOffset * 0.48)}px, 0)` : undefined,
         }}
-        className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center text-center py-2"
+        className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col justify-center pt-3 pb-1"
       >
-        {mode === 'setup' ? (
-          <div className="relative mb-3.5 flex flex-col items-center">
-            <div className="w-28 h-28 rounded-[34px] overflow-hidden bg-white border-4 border-white shadow-[0_18px_40px_-12px_rgba(16,185,129,0.22)]">
-              <img
-                src="/assets/avatars/minty.jpg"
-                alt="Setup PIN Mascot"
-                className="w-full h-full object-cover select-none"
-              />
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full flex flex-col items-center justify-center text-center"
+        >
+          {mode === 'setup' ? (
+            <div className="relative mb-3 flex flex-col items-center">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[32px] overflow-hidden bg-white border-4 border-white shadow-[0_18px_40px_-12px_rgba(16,185,129,0.22)]">
+                <img
+                  src="/assets/avatars/minty.jpg"
+                  alt="Setup PIN Mascot"
+                  className="w-full h-full object-cover select-none"
+                />
+              </div>
+              <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sky-200/80 shadow-sm text-[10.5px] font-extrabold text-sky-700">
+                <span>Langkah {step === 'enter' ? '1/2' : '2/2'}</span>
+                <span className="text-slate-300">&bull;</span>
+                <span>{step === 'enter' ? 'Buat PIN' : 'Konfirmasi'}</span>
+              </div>
             </div>
-            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sky-200/80 shadow-sm text-[10.5px] font-extrabold text-sky-700">
-              <span>Langkah {step === 'enter' ? '1/2' : '2/2'}</span>
-              <span className="text-slate-300">&bull;</span>
-              <span>{step === 'enter' ? 'Buat PIN' : 'Konfirmasi'}</span>
+          ) : (
+            <div className="relative mb-2.5">
+              <div className="w-[88px] h-[88px] sm:w-24 sm:h-24 rounded-[28px] overflow-hidden border-4 border-white shadow-[0_18px_40px_-12px_rgba(40,117,251,0.22)] bg-white">
+                <img
+                  src={avatar.src}
+                  alt={displayName}
+                  className="w-full h-full object-cover select-none"
+                />
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="relative mb-3">
-            <div className="w-24 h-24 rounded-[30px] overflow-hidden border-4 border-white shadow-[0_18px_40px_-12px_rgba(40,117,251,0.22)] bg-white">
-              <img
-                src={avatar.src}
-                alt={displayName}
-                className="w-full h-full object-cover select-none"
-              />
-            </div>
-          </div>
-        )}
+          )}
 
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {title}
@@ -499,10 +507,17 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             </p>
           ) : null}
         </div>
-      </motion.div>
+        </motion.div>
+      </div>
 
       {/* Bottom Full-Width Tactile Vault Keypad + Copyright Footer */}
-      <div className="relative z-10 w-full max-w-md mx-auto space-y-3.5 pb-2.5">
+      <div
+        style={{
+          transform:
+            pullOffset > 0 ? `translate3d(0, ${Math.round(pullOffset * 0.2)}px, 0)` : undefined,
+        }}
+        className="relative z-10 w-full max-w-md mx-auto space-y-3.5 pb-2.5"
+      >
         <div className="grid grid-cols-3 gap-2.5 w-full">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
             <motion.button

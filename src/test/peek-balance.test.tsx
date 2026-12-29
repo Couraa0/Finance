@@ -130,8 +130,25 @@ describe('Default Hidden Balance, Compact Home Badge & Swipe-Down Intip Saldo', 
 
     // Simulate swipe down gesture on PIN screen (y: 100 -> 190, dy = 90px >= 54px)
     const root = screen.getByTestId('pin-lock-root');
+    const topBar = screen.getByTestId('pin-top-bar');
+    const profileStage = screen.getByTestId('pin-profile-stage');
+    const pullCapsule = screen.getByTestId('peek-pull-capsule');
+
+    // Top bar has z-30 above profile avatar stage z-10 so Intip Saldo pill is never covered by avatar image
+    expect(topBar.className).toContain('z-30');
+    expect(profileStage.className).toContain('z-10');
+
     fireEvent.touchStart(root, { touches: [{ clientX: 180, clientY: 100 }] });
     fireEvent.touchMove(root, { touches: [{ clientX: 182, clientY: 190 }] });
+
+    // During pull-down, profile stage translates further down than the pull capsule so they never collide
+    expect(screen.getByText('Lepas untuk Intip Saldo')).toBeInTheDocument();
+    expect(pullCapsule.style.transform).toContain('translate3d');
+    expect(profileStage.style.transform).toContain('translate3d');
+    const capsuleY = Number(/translate3d\(0,\s*(\d+)px/.exec(pullCapsule.style.transform)?.[1] ?? 0);
+    const profileY = Number(/translate3d\(0,\s*(\d+)px/.exec(profileStage.style.transform)?.[1] ?? 0);
+    expect(profileY).toBeGreaterThan(capsuleY);
+
     fireEvent.touchEnd(root, { changedTouches: [{ clientX: 182, clientY: 190 }] });
 
     const dialog = await screen.findByRole('dialog', { name: 'Intip Saldo' });
