@@ -341,6 +341,7 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                   return (
                     <SwipeableRow
                       key={tx.id}
+                      roundedClassName="rounded-[24px]"
                       leftActions={[
                         {
                           label: 'Edit',
@@ -367,13 +368,13 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
                       <button
                         type="button"
                         onClick={() => void openDetail(tx)}
-                        className="w-full text-left finora-card flex items-center justify-between gap-3 p-3.5 rounded-[22px] hover:border-sky-300 transition-all cursor-pointer"
+                        className="w-full text-left finora-card flex items-center justify-between gap-3 p-3.5 rounded-[24px] hover:border-sky-300 transition-all cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
+                            className="w-10 h-10 rounded-full border border-black/5 ring-2 ring-white shadow-sm flex items-center justify-center shrink-0"
                             style={{
-                              backgroundColor: `${iconBg}16`,
+                              backgroundColor: `${iconBg}18`,
                               color: iconBg,
                             }}
                           >

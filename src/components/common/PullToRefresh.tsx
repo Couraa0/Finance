@@ -554,8 +554,8 @@ export function PullToRefresh({
         </div>
       </div>
 
-      {/* Content Wrapper: stays transform: none when idle so fixed modals work normally */}
-      <div ref={contentRef} className="relative z-10 flex-1 flex flex-col">
+      {/* Content Wrapper: stays transform: none when idle */}
+      <div ref={contentRef} className="relative flex-1 flex flex-col">
         {children}
       </div>
     </div>

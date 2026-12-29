@@ -84,8 +84,12 @@ export function VaultLoadingScreen({
             />
           </svg>
 
-          {/* Center Jewel Vault Core with Threads-style Animated "$" Monogram */}
-          <div className="relative w-[72px] h-[72px] rounded-[24px] finora-blue-card ring-4 ring-white shadow-2xl flex items-center justify-center">
+          {/* Center Circular Jewel Vault Core with Animated "$" Monogram */}
+          <div className="relative w-[74px] h-[74px] rounded-full finora-blue-card ring-4 ring-white shadow-2xl flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-1 rounded-full border border-amber-200/35"
+            />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 opacity-45 mix-blend-overlay"

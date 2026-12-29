@@ -7,8 +7,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["Manrope", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Sora", "Manrope", "system-ui", "sans-serif"],
+        mono: ["Space Grotesk", "Manrope", "system-ui", "sans-serif"],
       },
       colors: {
         sky: {

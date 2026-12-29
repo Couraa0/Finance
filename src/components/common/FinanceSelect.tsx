@@ -68,7 +68,9 @@ export function FinanceSelect({
     }
     if (left < margin) left = margin;
 
-    const spaceBelow = vh - rect.bottom - margin - gap;
+    const inDialog = Boolean(trigger.closest('[role="dialog"]'));
+    const bottomClearance = inDialog ? margin : 88;
+    const spaceBelow = vh - rect.bottom - bottomClearance - gap;
     const spaceAbove = rect.top - margin - gap;
     const estHeight = Math.min(options.length * 40 + 16, 260);
     const openTop = spaceBelow < Math.min(estHeight, 170) && spaceAbove > spaceBelow;
@@ -173,6 +175,7 @@ export function FinanceSelect({
             ref={menuRef}
             id={listboxId}
             role="listbox"
+            data-finance-select-open="true"
             aria-label={ariaLabel || placeholder}
             style={{
               position: 'fixed',

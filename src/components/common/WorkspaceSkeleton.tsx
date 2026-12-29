@@ -100,28 +100,32 @@ export function WorkspaceSkeleton({ pathname }: WorkspaceSkeletonProps) {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Memuat beranda keuangan">
       {/* Hero Balance Card Skeleton */}
-      <div className="finora-blue-card rounded-[28px] p-5 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-2.5 flex-1">
-            <div className="h-3 w-28 rounded-full bg-white/25 animate-pulse" />
-            <div className="h-8 w-48 rounded-xl bg-white/30 animate-pulse" />
-            <div className="h-5 w-36 rounded-full bg-white/20 animate-pulse" />
+      <div className="finora-blue-card rounded-[30px] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="h-6 w-40 rounded-full bg-white/20 animate-pulse" />
+          <div className="h-6 w-20 rounded-full bg-white/20 animate-pulse" />
+        </div>
+        <div className="space-y-2.5">
+          <div className="h-3 w-28 rounded-full bg-white/25 animate-pulse" />
+          <div className="h-9 w-52 rounded-xl bg-white/30 animate-pulse" />
+          <div className="flex gap-2">
+            <div className="h-5 w-28 rounded-full bg-white/20 animate-pulse" />
+            <div className="h-5 w-24 rounded-full bg-white/15 animate-pulse" />
           </div>
-          <div className="w-[98px] h-[64px] rounded-2xl bg-white/20 border border-white/25 animate-pulse shrink-0" />
         </div>
         <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
-          <div className="h-12 rounded-2xl bg-white/15 animate-pulse" />
-          <div className="h-12 rounded-2xl bg-white/15 animate-pulse" />
-          <div className="h-12 rounded-2xl bg-white/15 animate-pulse" />
+          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
+          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
+          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
         </div>
       </div>
 
-      {/* 4 Quick Action Tiles */}
-      <div className="grid grid-cols-4 gap-2.5">
+      {/* 4 Quick Action Medallions Dock */}
+      <div className="finora-card rounded-[28px] p-3 grid grid-cols-4 gap-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-2">
-            <div className="finora-skeleton w-11 h-11 rounded-2xl" />
-            <div className="finora-skeleton h-2.5 w-12 rounded-full" />
+          <div key={i} className="py-2 px-1 flex flex-col items-center gap-2">
+            <div className="finora-skeleton w-12 h-12 rounded-full" />
+            <div className="finora-skeleton h-3 w-12 rounded-full" />
           </div>
         ))}
       </div>

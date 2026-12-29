@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { BrandMark } from '@/components/common/BrandMark';
 import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteSavingsGoal } from '@/lib/finance-db';
 import { formatCompactIDR, formatDateID, formatIDR } from '@/lib/format';
@@ -79,19 +80,20 @@ export function GoalsPage() {
   return (
     <div className="space-y-4">
       {/* "Build Your Future" Luxury Hero Banner Card */}
-      <section className="relative rounded-[28px] overflow-hidden border border-white/80 shadow-[0_22px_44px_-16px_rgb(var(--rf-700)/0.38)]">
+      <section className="relative rounded-[30px] overflow-hidden border border-white/80 shadow-[0_24px_48px_-16px_rgb(var(--rf-800)/0.4)]">
         <img
           src="/assets/goals-banner.svg"
           alt="Build Your Future"
           className="w-full h-44 object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-sky-950/60 to-sky-900/20 p-5 flex flex-col justify-between text-white">
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-sky-950/65 to-sky-900/25 p-5 flex flex-col justify-between text-white">
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-1">
-              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-[9.5px] font-extrabold uppercase tracking-wider">
-                Savings Portfolio
+              <span className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25 text-[9.5px] font-extrabold uppercase tracking-[0.12em]">
+                <BrandMark size={14} />
+                <span>Savings Portfolio</span>
               </span>
-              <h2 className="text-xl font-extrabold tracking-tight leading-tight">
+              <h2 className="text-xl font-bold tracking-tight leading-tight">
                 Build Your Future
               </h2>
               <p className="text-[11px] text-white/85 font-medium">
@@ -219,11 +221,11 @@ export function GoalsPage() {
                   },
                 ]}
               >
-                <article className="finora-card rounded-[24px] p-4 space-y-3.5">
+                <article className="finora-card rounded-[26px] p-4 space-y-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm"
+                      className="w-11 h-11 rounded-full ring-2 ring-white flex items-center justify-center text-white shrink-0 shadow-md"
                       style={{ backgroundColor: goal.color || '#0284c7' }}
                     >
                       <Target size={19} />
@@ -255,10 +257,10 @@ export function GoalsPage() {
                         setEditingGoal(goal);
                         setGoalFormOpen(true);
                       }}
-                      className="w-7 h-7 rounded-xl bg-slate-100 text-slate-500 hover:bg-sky-50 hover:text-sky-600 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-slate-100 text-slate-500 hover:bg-sky-50 hover:text-sky-600 flex items-center justify-center transition-colors cursor-pointer"
                       title="Edit Target"
                     >
-                      <Pencil size={13} />
+                      <Pencil size={12} />
                     </button>
                   </div>
                 </div>
@@ -300,7 +302,7 @@ export function GoalsPage() {
                       setContribGoal(goal);
                       setContribMode('deposit');
                     }}
-                    className="finora-cta-btn h-10 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="finora-cta-btn h-10 rounded-full text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <ArrowDownLeft size={14} /> Setor
                   </button>
@@ -311,7 +313,7 @@ export function GoalsPage() {
                       setContribGoal(goal);
                       setContribMode('withdraw');
                     }}
-                    className="h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 transition-colors cursor-pointer"
+                    className="h-10 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-40 transition-colors cursor-pointer"
                   >
                     <ArrowUpRight size={14} /> Tarik
                   </button>

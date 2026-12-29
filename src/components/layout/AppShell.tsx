@@ -1,5 +1,5 @@
 import { useRef, type ReactNode, type TouchEvent } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,7 +12,9 @@ import {
   Target,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { BrandMark } from '@/components/common/BrandMark';
 import { PullToRefresh } from '@/components/common/PullToRefresh';
+import { useHasOpenModal } from '@/components/common/SwipeDismissModal';
 import { resolveProfileAvatar } from '@/lib/avatars';
 
 interface AppShellProps {
@@ -39,10 +41,18 @@ const PAGE_TITLES: Record<string, string> = {
 
 function getGreeting(): string {
   const h = new Date().getHours();
-  if (h >= 4 && h < 11) return 'Selamat Pagi,';
-  if (h >= 11 && h < 15) return 'Selamat Siang,';
-  if (h >= 15 && h < 18) return 'Selamat Sore,';
-  return 'Selamat Malam,';
+  if (h >= 4 && h < 11) return 'Selamat Pagi';
+  if (h >= 11 && h < 15) return 'Selamat Siang';
+  if (h >= 15 && h < 18) return 'Selamat Sore';
+  return 'Selamat Malam';
+}
+
+function getTodayShortID(): string {
+  return new Date().toLocaleDateString('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 function shouldIgnorePageSwipe(target: EventTarget | null): boolean {
@@ -84,6 +94,8 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
   const { profile, user, lockNow } = useFinanceAuth();
 
   const isHome = pathname === '/';
+  const hasOpenModal = useHasOpenModal();
+  const showQuickAdd = isHome && !hasOpenModal;
   const isSettingsSubpage = pathname.startsWith('/settings/');
   const isSettingsTab = pathname === '/settings' || isSettingsSubpage;
   const backTarget = isSettingsSubpage ? '/settings' : '/';
@@ -193,15 +205,15 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
 
   return (
     <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col overflow-x-clip">
-      {/* Stylish Floating Header Pill */}
-      <header className="sticky top-0 z-30 px-3 pt-safe pt-2 pb-1.5 no-print">
+      {/* Stylish Floating Crystal Header Pill */}
+      <header className="sticky top-0 z-30 px-3 pt-safe pt-2.5 pb-1.5 no-print">
         <div className="finora-top-pill max-w-md mx-auto rounded-full px-3 py-1.5 flex items-center justify-between gap-2">
           {isHome ? (
             <div className="flex items-center gap-2.5 min-w-0 pl-0.5">
               <Link
                 to="/settings/profile"
                 title="Profil & Avatar"
-                className="relative p-[2px] rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-200 shrink-0 shadow-sm hover:scale-105 transition-transform"
+                className="relative p-[2px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shrink-0 shadow-sm hover:scale-105 transition-transform"
               >
                 <div className="w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-white bg-sky-50">
                   <img
@@ -216,12 +228,15 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 />
               </Link>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 leading-none">
-                  {getGreeting()}
+                <p className="text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/90 leading-none truncate">
+                  {getGreeting()} &bull; {getTodayShortID()}
                 </p>
-                <h1 className="text-[15px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">
-                  {shortName} 👋
-                </h1>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <h1 className="font-display text-[15px] font-bold tracking-tight text-slate-900 truncate">
+                    {shortName}
+                  </h1>
+                  <BrandMark size={16} />
+                </div>
               </div>
             </div>
           ) : (
@@ -236,10 +251,11 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 <ArrowLeft size={16} />
               </motion.button>
               <div className="min-w-0">
-                <p className="text-[9.5px] font-extrabold uppercase tracking-wider text-sky-600 leading-none">
-                  {isSettingsSubpage ? 'Pengaturan' : 'Rakha Finance'}
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-sky-700/90 leading-none flex items-center gap-1">
+                  <BrandMark size={12} />
+                  <span>{isSettingsSubpage ? 'Pengaturan' : 'Private Wealth'}</span>
                 </p>
-                <h1 className="text-[14.5px] font-extrabold tracking-tight text-slate-900 mt-0.5 truncate">
+                <h1 className="font-display text-[14.5px] font-bold tracking-tight text-slate-900 mt-0.5 truncate">
                   {PAGE_TITLES[pathname] || 'Rakha Finance'}
                 </h1>
               </div>
@@ -253,16 +269,16 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
               onClick={lockNow}
               title="Kunci Aplikasi (PIN)"
               aria-label="Kunci Aplikasi"
-              className="h-8 px-2.5 rounded-full bg-slate-100/85 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200/80 inline-flex items-center gap-1 text-[10.5px] font-extrabold transition-colors cursor-pointer"
+              className="h-8 px-3 rounded-full bg-slate-100/85 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200/80 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold transition-colors cursor-pointer"
             >
-              <Lock size={13} />
+              <Lock size={12} />
               <span className="hidden min-[360px]:inline">Kunci</span>
             </motion.button>
             {!isHome && (
               <Link
                 to="/settings/profile"
                 title="Profil & Avatar"
-                className="p-[1.5px] rounded-full bg-gradient-to-tr from-sky-600 to-sky-300 shrink-0 shadow-sm hover:scale-105 transition-transform"
+                className="p-[1.5px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shrink-0 shadow-sm hover:scale-105 transition-transform"
               >
                 <div className="w-8 h-8 rounded-full overflow-hidden border border-white bg-sky-50">
                   <img
@@ -301,7 +317,9 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 }
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28"
+                className={`flex-1 w-full max-w-md mx-auto px-4 pt-2 ${
+                  isHome ? 'pb-36' : 'pb-28'
+                }`}
               >
                 {children}
               </motion.main>
@@ -316,7 +334,9 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
               }
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
-              className="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28"
+              className={`flex-1 w-full max-w-md mx-auto px-4 pt-2 ${
+                isHome ? 'pb-36' : 'pb-28'
+              }`}
             >
               {children}
             </motion.main>
@@ -324,29 +344,47 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
         </div>
       </div>
 
-      {/* Floating Add Transaction FAB (Bottom-Right above Bottom Dock) */}
-      <div className="fixed bottom-[88px] inset-x-0 z-30 pointer-events-none no-print">
+      {/* Floating Circular Luxury Quick-Add Medallion — Appears ONLY on Home */}
+      <div className="fixed bottom-[90px] inset-x-0 z-30 pointer-events-none no-print">
         <div className="max-w-md mx-auto px-4 flex justify-end">
-          <motion.button
-            whileTap={{ scale: 0.93 }}
-            whileHover={{ scale: 1.04 }}
-            type="button"
-            onClick={onQuickAdd}
-            title="Catat Transaksi"
-            aria-label="Catat Transaksi Baru"
-            className="pointer-events-auto finora-cta-btn w-[54px] h-[54px] rounded-[20px] text-white ring-4 ring-white/95 flex items-center justify-center cursor-pointer"
-          >
-            <Plus size={25} strokeWidth={2.7} />
-          </motion.button>
+          <AnimatePresence initial={false}>
+            {showQuickAdd && (
+              <motion.button
+                key="home-quick-add-fab"
+                initial={{ opacity: 0, scale: 0.65, y: 14 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.65, y: 14 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                whileTap={{ scale: 0.92 }}
+                whileHover={{ scale: 1.05 }}
+                type="button"
+                onClick={onQuickAdd}
+                title="Catat Transaksi"
+                aria-label="Catat Transaksi Baru"
+                className="pointer-events-auto relative finora-cta-btn w-[56px] h-[56px] rounded-full text-white ring-4 ring-white/95 shadow-[0_18px_36px_-8px_rgb(var(--rf-700)/0.58)] flex items-center justify-center cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
+                />
+                <Plus size={25} strokeWidth={2.7} />
+              </motion.button>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Floating Detached Bottom Navigation Dock: Home | Analytics | Goals | History | Settings */}
       <nav
         aria-label="Navigasi Utama"
+        aria-hidden={hasOpenModal || undefined}
         className="fixed bottom-0 inset-x-0 z-30 px-3 pb-safe pb-2.5 pointer-events-none no-print"
       >
-        <div className="finora-bottom-dock max-w-md mx-auto pointer-events-auto rounded-[30px] h-[68px] px-2 grid grid-cols-5 items-center relative">
+        <div
+          className={`finora-bottom-dock max-w-md mx-auto rounded-[30px] h-[68px] px-2 grid grid-cols-5 items-center relative ${
+            hasOpenModal ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+        >
           {/* 1. Home */}
           <NavLink
             to="/"
@@ -414,7 +452,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
             )}
           </NavLink>
 
-          {/* 3. Center Elevated Tab: Goals */}
+          {/* 3. Center Elevated Circular Medallion Tab: Goals */}
           <NavLink
             to="/goals"
             onClick={() => {
@@ -427,13 +465,19 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
             {({ isActive }) => (
               <div className="flex flex-col items-center gap-0.5">
                 <div
-                  className={`w-[52px] h-[52px] rounded-[20px] ring-4 ring-white flex items-center justify-center transition-all ${
+                  className={`relative w-[52px] h-[52px] rounded-full ring-4 ring-white flex items-center justify-center transition-all ${
                     isActive
                       ? 'finora-cta-btn text-white scale-105'
                       : 'bg-white text-sky-700 border border-sky-200/90 shadow-md shadow-slate-900/10 hover:bg-sky-50'
                   }`}
                 >
-                  <Target size={23} strokeWidth={isActive ? 2.6 : 2.2} />
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
+                    />
+                  )}
+                  <Target size={22} strokeWidth={isActive ? 2.6 : 2.2} />
                 </div>
                 <span
                   className={`text-[9.5px] font-extrabold leading-none ${

@@ -907,6 +907,7 @@ export function TransactionFormModal({
       category={categories.find((c) => c.id === categoryId) || null}
       onClose={() => setCatModalOpen(false)}
       onSaved={onSaved}
+      zIndexClass="z-[80]"
     />
     </>
   );

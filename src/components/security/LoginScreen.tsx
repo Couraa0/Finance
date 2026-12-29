@@ -9,11 +9,11 @@ import {
   Mail,
   ShieldCheck,
   Sparkles,
-  Wallet,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { BrandMark } from '@/components/common/BrandMark';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
@@ -56,20 +56,18 @@ export function LoginScreen() {
       {/* Top Brand Header */}
       <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between pt-1">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl finora-cta-btn text-white flex items-center justify-center">
-            <Wallet size={17} strokeWidth={2.3} />
-          </div>
+          <BrandMark size={38} />
           <div>
-            <span className="block text-sm font-extrabold tracking-tight text-slate-900 leading-none">
+            <span className="block font-display text-sm font-bold tracking-tight text-slate-900 leading-none">
               Rakha Finance
             </span>
-            <span className="block text-[10px] font-bold text-slate-400 mt-0.5">
-              Personal Wealth Suite
+            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
+              Private Wealth Suite
             </span>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-sky-200/80 shadow-sm text-[10px] font-extrabold text-sky-700">
+        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 border border-sky-200/80 shadow-sm text-[10px] font-extrabold text-sky-700">
           <ShieldCheck size={12} /> Vault Ready
         </span>
       </div>

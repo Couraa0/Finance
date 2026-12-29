@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
+  ArrowUpRight,
   Camera,
   CheckCircle2,
-  CreditCard,
   Eye,
   EyeOff,
   Landmark,
@@ -15,6 +15,7 @@ import {
   Repeat,
   Send,
   Smartphone,
+  Sparkles,
   Target,
   Trash2,
   TrendingDown,
@@ -24,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { BrandMark } from '@/components/common/BrandMark';
 import { useConfirm } from '@/components/common/ConfirmDialog';
 import {
   advanceDueDate,
@@ -31,7 +33,13 @@ import {
   deleteTransaction,
   updateRecurringRule,
 } from '@/lib/finance-db';
-import { formatCompactIDR, formatDateID, formatIDR, getMonthKey } from '@/lib/format';
+import {
+  formatCompactIDR,
+  formatDateID,
+  formatIDR,
+  formatMonthLabel,
+  getMonthKey,
+} from '@/lib/format';
 import { buildMonthlyReport } from '@/lib/reports';
 import { calculateGoalProgress } from '@/lib/savings';
 import { getCategoryIcon } from '@/lib/category-icons';
@@ -56,14 +64,14 @@ const WALLET_TYPE_LABEL: Record<string, string> = {
 function WalletIcon({ type }: { type: string }) {
   switch (type) {
     case 'savings':
-      return <PiggyBank size={15} />;
+      return <PiggyBank size={16} />;
     case 'bank':
     case 'salary':
-      return <Landmark size={15} />;
+      return <Landmark size={16} />;
     case 'ewallet':
-      return <Smartphone size={15} />;
+      return <Smartphone size={16} />;
     default:
-      return <Wallet size={15} />;
+      return <Wallet size={16} />;
   }
 }
 
@@ -99,6 +107,13 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
     () => goals.reduce((s, g) => s + (Number(g.current_amount) || 0), 0),
     [goals]
   );
+  const totalGoalTarget = useMemo(
+    () => goals.reduce((s, g) => s + (Number(g.target_amount) || 0), 0),
+    [goals]
+  );
+  const overallGoalPct =
+    totalGoalTarget > 0 ? Math.min(100, Math.round((totalGoalSaved / totalGoalTarget) * 100)) : 0;
+
   const activeGoals = useMemo(
     () => goals.filter((g) => g.status !== 'completed').slice(0, 2),
     [goals]
@@ -112,8 +127,8 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
   }, [recurringRules]);
 
   const walletMap = useMemo(
-    () => new Map(activeWallets.map((w) => [w.id, w.name])),
-    [activeWallets]
+    () => new Map(walletsWithBalance.map((w) => [w.id, w.name])),
+    [walletsWithBalance]
   );
   const catMap = useMemo(
     () => new Map(categories.map((c) => [c.id, c])),
@@ -133,6 +148,10 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
     effectiveBudget > 0
       ? Math.min(100, Math.round((monthlyReport.totalExpense / effectiveBudget) * 100))
       : 0;
+
+  const daysElapsed = Math.max(1, new Date().getDate());
+  const dailyAvgExpense = Math.round(monthlyReport.totalExpense / daysElapsed);
+  const topExpenseCategory = monthlyReport.expenseByCategory[0]?.name || null;
 
   const handleRecordRecurring = async (ruleId: string) => {
     const rule = recurringRules.find((r) => r.id === ruleId);
@@ -183,12 +202,12 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
 
   return (
     <div className="space-y-5">
-      {/* 1. Upgraded Total Balance Hero Card with Batik Kawung & Mega Mendung Motif */}
-      <section className="finora-blue-card rounded-[28px] p-5 text-white relative overflow-hidden">
-        {/* Seamless Batik Kawung Vector Pattern */}
+      {/* 1. Sovereign Private Wealth Hero Card */}
+      <section className="finora-blue-card rounded-[30px] p-5 text-white relative overflow-hidden">
+        {/* Seamless Batik Kawung Heritage Filigree */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-70 mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay"
           style={{
             backgroundImage: "url('/assets/batik-card-pattern.svg')",
             backgroundSize: '150px 150px',
@@ -196,274 +215,217 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           }}
         />
 
-        {/* Stylized Mega Mendung Cloud Wave Motif in Bottom-Right */}
+        {/* Stylized Mega Mendung Cloud Wave Motif */}
         <img
           src="/assets/batik-mega-mendung.svg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none select-none absolute -bottom-1 right-0 w-52 h-auto opacity-85"
+          className="pointer-events-none select-none absolute -bottom-1 right-0 w-52 h-auto opacity-80"
         />
 
-        {/* Subtle decorative ambient blobs */}
-        <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-white/15 blur-2xl" />
-        <div className="pointer-events-none absolute top-0 right-14 w-24 h-24 rounded-full bg-white/10 blur-xl" />
+        {/* Ambient Champagne & Sapphire Glows */}
+        <div className="pointer-events-none absolute -bottom-12 -left-10 w-40 h-40 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -top-8 right-8 w-32 h-32 rounded-full bg-amber-300/15 blur-2xl" />
 
         <div className="relative z-10 space-y-4">
-          {/* Top Row: Label + Hide Balance Toggle + Mini Virtual Card */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1.5 min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-white/85">
-                  Total Net Balance
-                </p>
-                <button
-                  type="button"
-                  onClick={toggleHideBalance}
-                  aria-label={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
-                  title={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 border border-white/30 text-[10px] font-extrabold text-white backdrop-blur-sm transition-colors cursor-pointer"
-                >
-                  {hideBalance ? <EyeOff size={11} /> : <Eye size={11} />}
-                  <span>{hideBalance ? 'Tampil' : 'Hide'}</span>
-                </button>
-              </div>
+          {/* Top Executive Status Bar */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-white/15 border border-white/25 backdrop-blur-md text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/95">
+              <BrandMark size={16} />
+              <span>Private Vault &bull; {formatMonthLabel(monthKey)}</span>
+            </span>
 
-              <p className="text-[28px] font-extrabold tracking-tight font-mono tabular-nums leading-none pt-0.5 drop-shadow-sm">
-                {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
-              </p>
+            <button
+              type="button"
+              onClick={toggleHideBalance}
+              aria-label={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
+              title={hideBalance ? 'Tampilkan Saldo' : 'Sembunyikan Saldo'}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/18 hover:bg-white/28 border border-white/30 text-[10.5px] font-extrabold text-white backdrop-blur-md transition-colors cursor-pointer"
+            >
+              {hideBalance ? <EyeOff size={12} /> : <Eye size={12} />}
+              <span>{hideBalance ? 'Tampil' : 'Sembunyi'}</span>
+            </button>
+          </div>
 
-              <div className="pt-0.5">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/15 border border-white/15 text-[10.5px] text-white/90 font-semibold backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
-                  {activeWallets.length} sumber dana aktif
-                  {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
+          {/* Center Sculptural Balance Display */}
+          <div className="space-y-2 pt-0.5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/75">
+              Total Net Balance
+            </p>
+            <p className="text-[31px] sm:text-[34px] font-bold font-mono tabular-nums leading-none tracking-tight drop-shadow-sm">
+              {isLoading ? '...' : formatIDR(totalNetBalance, hideBalance)}
+            </p>
+
+            {/* Live Cashflow Delta & Active Accounts Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-extrabold backdrop-blur-md border ${
+                  monthDelta >= 0
+                    ? 'bg-emerald-400/20 border-emerald-200/35 text-emerald-50'
+                    : 'bg-rose-400/25 border-rose-200/35 text-rose-50'
+                }`}
+              >
+                {monthDelta >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
+                <span className="font-mono tabular-nums">
+                  {monthDelta >= 0 ? 'Surplus +' : 'Defisit -'}
+                  {formatCompactIDR(Math.abs(monthDelta), hideBalance)}
                 </span>
-              </div>
-            </div>
+              </span>
 
-            {/* Sleek Mini Virtual Card with metallic chip & batik gloss */}
-            <div className="shrink-0 w-[98px] h-[64px] rounded-2xl bg-gradient-to-br from-white/30 via-white/15 to-white/5 backdrop-blur-md border border-white/40 p-2.5 flex flex-col justify-between shadow-xl rotate-2 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-50"
-                style={{
-                  backgroundImage: "url('/assets/batik-card-pattern.svg')",
-                  backgroundSize: '64px 64px',
-                }}
-              />
-              <div className="relative z-10 flex items-center justify-between">
-                <div className="w-5 h-3.5 rounded-[4px] bg-gradient-to-br from-amber-200 via-amber-300 to-amber-500 border border-amber-100/60 shadow-inner" />
-                <CreditCard size={12} className="text-white/95" />
-              </div>
-              <div className="relative z-10 flex items-end justify-between">
-                <p className="text-[8.5px] font-mono font-bold tracking-widest text-white/95">
-                  •••• 0505
-                </p>
-                <span className="text-[7px] font-extrabold uppercase tracking-wider text-white/80">
-                  IDR
-                </span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 border border-white/18 text-[10.5px] text-white/90 font-semibold backdrop-blur-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                {activeWallets.length} akun aktif
+                {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
+              </span>
             </div>
           </div>
 
-          {/* Bottom Glass Cashflow Strip */}
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/20">
-            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
-              <p className="text-[9.5px] text-white/80 font-bold flex items-center gap-1">
-                <TrendingUp size={10} className="text-emerald-300" /> Masuk
+          {/* Bottom 3-Column Frosted Crystal Cashflow Ledger */}
+          <div className="grid grid-cols-3 gap-2 pt-3.5 border-t border-white/20">
+            <div className="rounded-2xl bg-white/[0.14] backdrop-blur-md px-3 py-2.5 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold uppercase tracking-wider flex items-center gap-1">
+                <span className="w-4 h-4 rounded-full bg-emerald-400/25 flex items-center justify-center">
+                  <TrendingUp size={9} className="text-emerald-200" />
+                </span>
+                Masuk
               </p>
-              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
+              <p className="text-xs font-bold font-mono tabular-nums mt-1 truncate">
                 {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
-              <p className="text-[9.5px] text-white/80 font-bold flex items-center gap-1">
-                <TrendingDown size={10} className="text-rose-300" /> Keluar
+            <div className="rounded-2xl bg-white/[0.14] backdrop-blur-md px-3 py-2.5 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold uppercase tracking-wider flex items-center gap-1">
+                <span className="w-4 h-4 rounded-full bg-rose-400/25 flex items-center justify-center">
+                  <TrendingDown size={9} className="text-rose-200" />
+                </span>
+                Keluar
               </p>
-              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
+              <p className="text-xs font-bold font-mono tabular-nums mt-1 truncate">
                 {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white/15 backdrop-blur-md px-2.5 py-2 border border-white/20 shadow-inner">
-              <p className="text-[9.5px] text-white/80 font-bold">
-                {monthDelta >= 0 ? '▲ Surplus' : '▼ Defisit'}
+            <div className="rounded-2xl bg-white/[0.14] backdrop-blur-md px-3 py-2.5 border border-white/20 shadow-inner">
+              <p className="text-[9.5px] text-white/80 font-bold uppercase tracking-wider flex items-center gap-1">
+                <span className="w-4 h-4 rounded-full bg-amber-300/25 flex items-center justify-center">
+                  <Sparkles size={9} className="text-amber-200" />
+                </span>
+                Rasio
               </p>
-              <p className="text-[11.5px] font-extrabold font-mono tabular-nums mt-0.5 truncate">
-                {formatCompactIDR(Math.abs(monthDelta), hideBalance)}
+              <p className="text-xs font-bold font-mono tabular-nums mt-1 truncate">
+                {monthlyReport.savingsRatePct}% Save
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. 4 Elevated Action Tiles */}
-      <section className="grid grid-cols-4 gap-2.5 text-center">
-        <button
-          type="button"
-          onClick={() => onOpenTxModal('expense')}
-          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-sky-300 active:scale-95 transition-all group cursor-pointer"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200/70 text-sky-600 group-hover:scale-105 flex items-center justify-center transition-transform">
-            <Camera size={19} />
-          </div>
-          <span className="text-[11px] font-extrabold text-slate-700">
-            Struk AI
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenTxModal('income')}
-          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-emerald-300 active:scale-95 transition-all group cursor-pointer"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-emerald-600 group-hover:scale-105 flex items-center justify-center transition-transform">
-            <TrendingUp size={19} />
-          </div>
-          <span className="text-[11px] font-extrabold text-slate-700">
-            Masuk
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenTxModal('transfer')}
-          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-sky-300 active:scale-95 transition-all group cursor-pointer"
-        >
-          <div className="w-11 h-11 rounded-2xl finora-cta-btn text-white group-hover:scale-105 flex items-center justify-center transition-transform">
-            <Send size={17} />
-          </div>
-          <span className="text-[11px] font-extrabold text-slate-700">
-            Transfer
-          </span>
-        </button>
-
-        <Link
-          to="/goals"
-          className="finora-card rounded-[22px] py-3 px-1.5 flex flex-col items-center gap-1.5 hover:border-amber-300 active:scale-95 transition-all group"
-        >
-          <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/70 text-amber-600 group-hover:scale-105 flex items-center justify-center transition-transform">
-            <Target size={19} />
-          </div>
-          <span className="text-[11px] font-extrabold text-slate-700">
-            Goals
-          </span>
-        </Link>
-      </section>
-
-      {/* 3. Quick Overview 2x2 Grid */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5">
-          <h2 className="text-sm font-extrabold text-slate-900">
-            Quick Overview
-          </h2>
-          <Link
-            to="/reports"
-            className="text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full hover:bg-sky-100 transition-colors"
+      {/* 2. Executive Quick-Action Medallion Dock (Circular Icons — Never Boxy) */}
+      <section className="finora-card rounded-[28px] p-3">
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <button
+            type="button"
+            onClick={() => onOpenTxModal('expense')}
+            className="rounded-2xl py-2 px-1 flex flex-col items-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all group cursor-pointer"
           >
-            Bulan Ini →
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/90 border border-sky-200/80 text-sky-700 shadow-sm group-hover:scale-105 flex items-center justify-center transition-transform">
+              <Camera size={19} strokeWidth={2.2} />
+            </div>
+            <div>
+              <span className="block font-display text-[11.5px] font-bold text-slate-900 leading-tight">
+                Struk AI
+              </span>
+              <span className="block text-[9.5px] font-semibold text-slate-400">
+                Scan OCR
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenTxModal('income')}
+            className="rounded-2xl py-2 px-1 flex flex-col items-center gap-1.5 hover:bg-emerald-50/70 active:scale-95 transition-all group cursor-pointer"
+          >
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-50 to-emerald-100/90 border border-emerald-200/80 text-emerald-600 shadow-sm group-hover:scale-105 flex items-center justify-center transition-transform">
+              <TrendingUp size={19} strokeWidth={2.2} />
+            </div>
+            <div>
+              <span className="block font-display text-[11.5px] font-bold text-slate-900 leading-tight">
+                Masuk
+              </span>
+              <span className="block text-[9.5px] font-semibold text-slate-400">
+                Pemasukan
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenTxModal('transfer')}
+            className="rounded-2xl py-2 px-1 flex flex-col items-center gap-1.5 hover:bg-sky-50/70 active:scale-95 transition-all group cursor-pointer"
+          >
+            <div className="relative w-12 h-12 rounded-full finora-cta-btn text-white group-hover:scale-105 flex items-center justify-center transition-transform">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
+              />
+              <Send size={17} strokeWidth={2.3} />
+            </div>
+            <div>
+              <span className="block font-display text-[11.5px] font-bold text-slate-900 leading-tight">
+                Transfer
+              </span>
+              <span className="block text-[9.5px] font-semibold text-slate-400">
+                Antar Akun
+              </span>
+            </div>
+          </button>
+
+          <Link
+            to="/goals"
+            className="rounded-2xl py-2 px-1 flex flex-col items-center gap-1.5 hover:bg-amber-50/70 active:scale-95 transition-all group"
+          >
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/90 border border-amber-200/80 text-amber-600 shadow-sm group-hover:scale-105 flex items-center justify-center transition-transform">
+              <Target size={19} strokeWidth={2.2} />
+            </div>
+            <div>
+              <span className="block font-display text-[11.5px] font-bold text-slate-900 leading-tight">
+                Goals
+              </span>
+              <span className="block text-[9.5px] font-semibold text-slate-400">
+                Tabungan
+              </span>
+            </div>
           </Link>
         </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <TrendingUp size={13} />
-                </span>
-                Income
-              </span>
-              {monthlyReport.incomeDeltaPct !== null && (
-                <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-[9.5px] font-extrabold text-emerald-700 shrink-0">
-                  {monthlyReport.incomeDeltaPct >= 0 ? `+${monthlyReport.incomeDeltaPct}%` : `${monthlyReport.incomeDeltaPct}%`}
-                </span>
-              )}
-            </div>
-            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
-              {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
-            </p>
-          </div>
-
-          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span className="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                  <TrendingDown size={13} />
-                </span>
-                Expenses
-              </span>
-              {monthlyReport.expenseDeltaPct !== null && (
-                <span className="px-1.5 py-0.5 rounded-full bg-rose-50 text-[9.5px] font-extrabold text-rose-600 shrink-0">
-                  {monthlyReport.expenseDeltaPct >= 0 ? `+${monthlyReport.expenseDeltaPct}%` : `${monthlyReport.expenseDeltaPct}%`}
-                </span>
-              )}
-            </div>
-            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
-              {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
-            </p>
-          </div>
-
-          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span className="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
-                  <Receipt size={13} />
-                </span>
-                Transaksi
-              </span>
-              <span className="px-1.5 py-0.5 rounded-full bg-sky-50 text-[9.5px] font-extrabold text-sky-700">
-                Aktif
-              </span>
-            </div>
-            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900">
-              {monthlyReport.txCount} <span className="text-[11px] font-sans font-bold text-slate-400">item</span>
-            </p>
-          </div>
-
-          <div className="finora-card rounded-[22px] p-3.5 space-y-2">
-            <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-                <span className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                  <PiggyBank size={13} />
-                </span>
-                Savings
-              </span>
-              <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-[9.5px] font-extrabold text-amber-700">
-                {goals.length} Target
-              </span>
-            </div>
-            <p className="text-[15px] font-extrabold font-mono tabular-nums text-slate-900 truncate">
-              {formatCompactIDR(totalGoalSaved, hideBalance)}
-            </p>
-          </div>
-        </div>
       </section>
 
-      {/* Recurring Due Reminders */}
+      {/* 3. Recurring Due Reminders */}
       {dueRules.length > 0 && (
-        <section className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800">
-            <Repeat size={14} />
+        <section className="finora-card rounded-[24px] bg-gradient-to-br from-amber-50/95 via-white to-amber-50/60 border-amber-200/90 p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-amber-900">
+            <span className="w-7 h-7 rounded-full bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+              <Repeat size={13} />
+            </span>
             <span>Jadwal Rutin Jatuh Tempo ({dueRules.length})</span>
           </div>
           {dueRules.map((rule) => (
             <div
               key={rule.id}
-              className="flex items-center justify-between gap-2 bg-white rounded-xl p-2.5 border border-amber-200/70"
+              className="flex items-center justify-between gap-2 bg-white/95 rounded-2xl p-3 border border-amber-200/70 shadow-sm"
             >
               <div className="min-w-0">
-                <p className="text-xs font-bold truncate">{rule.title}</p>
-                <p className="text-[11px] text-slate-500">
-                  {formatIDR(rule.amount, hideBalance)} • {formatDateID(rule.next_due_date)}
+                <p className="text-xs font-extrabold text-slate-900 truncate">{rule.title}</p>
+                <p className="text-[11px] text-slate-500 font-mono tabular-nums mt-0.5">
+                  {formatIDR(rule.amount, hideBalance)} &bull; {formatDateID(rule.next_due_date)}
                 </p>
               </div>
               <button
                 type="button"
                 disabled={processingRuleId === rule.id}
                 onClick={() => handleRecordRecurring(rule.id)}
-                className="shrink-0 h-8 px-3 rounded-lg bg-sky-600 text-white text-[11px] font-bold flex items-center gap-1"
+                className="shrink-0 h-8 px-3.5 rounded-full finora-cta-btn text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer"
               >
                 <CheckCircle2 size={13} /> Catat
               </button>
@@ -472,15 +434,23 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         </section>
       )}
 
-      {/* 4. Sumber Dana (Accounts) */}
+      {/* 4. Sumber Dana — Private Account Cards Carousel */}
       <section className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-extrabold text-slate-900">
-            Sumber Dana
-          </h2>
-          <div className="flex items-center gap-3">
-            <Link to="/settings/wallets" className="text-xs font-bold text-slate-500 hover:text-sky-600">
-              Atur
+        <div className="flex items-end justify-between gap-2 px-0.5">
+          <div>
+            <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-sky-700/80">
+              Portofolio Likuiditas
+            </p>
+            <h2 className="text-[15px] font-bold text-slate-900 mt-0.5">
+              Sumber Dana
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/settings/wallets"
+              className="h-7 px-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-[11px] font-bold text-slate-600 inline-flex items-center transition-colors"
+            >
+              Kelola
             </Link>
             <button
               type="button"
@@ -488,22 +458,23 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 setEditingWallet(null);
                 setWalletModalOpen(true);
               }}
-              className="text-xs font-bold text-sky-600 inline-flex items-center gap-1"
+              className="h-7 px-3 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-[11px] font-extrabold text-sky-700 inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <Plus size={14} /> Tambah
+              <Plus size={13} /> Tambah
             </button>
           </div>
         </div>
 
         {walletsWithBalance.length === 0 ? (
-          <div className="finora-card rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
+          <div className="finora-card rounded-[26px] p-5 flex flex-col items-center text-center space-y-3">
             <img
               src="/assets/empty-wallet.svg"
               alt="Dompet Kosong"
               className="w-28 h-22 object-contain"
             />
-            <p className="text-xs text-slate-500">
-              Belum ada sumber dana. Buat akun <strong>Gaji</strong> atau <strong>Tabungan</strong>!
+            <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
+              Belum ada sumber dana tercatat. Tambahkan rekening <strong>Gaji</strong>,{' '}
+              <strong>Bank</strong>, atau <strong>Tabungan</strong> Anda.
             </p>
             <button
               type="button"
@@ -511,13 +482,13 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 setEditingWallet(null);
                 setWalletModalOpen(true);
               }}
-              className="h-9 px-4 rounded-full bg-sky-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-9 px-4 rounded-full finora-cta-btn text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} /> Tambah Sumber Dana
             </button>
           </div>
         ) : (
-          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             {walletsWithBalance.map((w) => {
               const isExcluded = Boolean(w.is_archived);
               const accentColor = w.color || '#0284c7';
@@ -528,21 +499,20 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     setEditingWallet(w);
                     setWalletModalOpen(true);
                   }}
-                  className={`finora-card relative overflow-hidden min-w-[168px] rounded-[22px] p-3.5 hover:border-sky-400 active:scale-[0.99] transition-all cursor-pointer shrink-0 space-y-2.5 ${
+                  className={`finora-card relative overflow-hidden min-w-[186px] rounded-[26px] p-4 hover:border-sky-300 active:scale-[0.985] transition-all cursor-pointer shrink-0 space-y-3.5 group ${
                     isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/30' : ''
                   }`}
                 >
+                  {/* Soft Radial Color Aura in Top-Right */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-1"
-                    style={{
-                      backgroundColor: accentColor,
-                      opacity: isExcluded ? 0.5 : 0.9,
-                    }}
+                    className="pointer-events-none absolute -right-6 -top-6 w-24 h-24 rounded-full blur-2xl opacity-25 transition-opacity group-hover:opacity-40"
+                    style={{ backgroundColor: accentColor }}
                   />
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
+
+                  <div className="relative z-10 flex items-center justify-between gap-2">
                     <div
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-sm"
+                      className="w-10 h-10 rounded-full ring-2 ring-white flex items-center justify-center text-white shadow-md"
                       style={{
                         backgroundColor: accentColor,
                         opacity: isExcluded ? 0.72 : 1,
@@ -550,26 +520,29 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     >
                       <WalletIcon type={w.wallet_type} />
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
                           isExcluded
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-sky-50 text-sky-700 border border-sky-200/60'
+                            ? 'bg-amber-100 text-amber-800 border border-amber-200/80'
+                            : 'bg-slate-100/90 text-slate-700 border border-slate-200/80'
                         }`}
                       >
                         {isExcluded
                           ? 'Exclude'
                           : WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
                       </span>
-                      <Pencil size={11} className="text-slate-400" />
+                      <span className="w-6 h-6 rounded-full bg-slate-100/80 group-hover:bg-sky-50 flex items-center justify-center text-slate-400 group-hover:text-sky-600 transition-colors">
+                        <Pencil size={10} />
+                      </span>
                     </div>
                   </div>
-                  <div>
+
+                  <div className="relative z-10 space-y-0.5">
                     <p className="text-xs font-bold text-slate-500 truncate">
                       {w.name}
                     </p>
-                    <p className="text-sm font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
+                    <p className="text-[16px] font-bold font-mono tabular-nums text-slate-900 tracking-tight truncate">
                       {formatIDR(w.current_balance, hideBalance)}
                     </p>
                   </div>
@@ -580,27 +553,167 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         )}
       </section>
 
-      {/* 4b. Upgraded Monthly Budget Card */}
-      <section className="finora-card rounded-[24px] p-4 space-y-3 relative overflow-hidden">
+      {/* 5. Portfolio Pulse — 2x2 Executive Bento Insights */}
+      <section className="space-y-2.5">
+        <div className="flex items-end justify-between px-0.5">
+          <div>
+            <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-sky-700/80">
+              Ringkasan Eksekutif
+            </p>
+            <h2 className="text-[15px] font-bold text-slate-900 mt-0.5">
+              Portfolio Pulse
+            </h2>
+          </div>
+          <Link
+            to="/reports"
+            className="inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200/80 px-3 py-1 rounded-full hover:bg-sky-100 transition-colors"
+          >
+            <span>Analitik</span>
+            <ArrowUpRight size={12} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          {/* Income Card */}
+          <div className="finora-card relative overflow-hidden rounded-[24px] p-3.5 space-y-2.5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-emerald-200/40 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                <span className="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-600 flex items-center justify-center">
+                  <TrendingUp size={13} />
+                </span>
+                Arus Masuk
+              </span>
+              {monthlyReport.incomeDeltaPct !== null && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[9.5px] font-extrabold font-mono text-emerald-700 shrink-0">
+                  {monthlyReport.incomeDeltaPct >= 0
+                    ? `+${monthlyReport.incomeDeltaPct}%`
+                    : `${monthlyReport.incomeDeltaPct}%`}
+                </span>
+              )}
+            </div>
+            <div className="relative z-10">
+              <p className="text-[17px] font-bold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(monthlyReport.totalIncome, hideBalance)}
+              </p>
+              <p className="text-[10.5px] font-medium text-slate-400 truncate mt-0.5">
+                Total pemasukan bulan ini
+              </p>
+            </div>
+          </div>
+
+          {/* Expense Card */}
+          <div className="finora-card relative overflow-hidden rounded-[24px] p-3.5 space-y-2.5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-rose-200/40 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                <span className="w-7 h-7 rounded-full bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center">
+                  <TrendingDown size={13} />
+                </span>
+                Arus Keluar
+              </span>
+              {monthlyReport.expenseDeltaPct !== null && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200/60 text-[9.5px] font-extrabold font-mono text-rose-600 shrink-0">
+                  {monthlyReport.expenseDeltaPct >= 0
+                    ? `+${monthlyReport.expenseDeltaPct}%`
+                    : `${monthlyReport.expenseDeltaPct}%`}
+                </span>
+              )}
+            </div>
+            <div className="relative z-10">
+              <p className="text-[17px] font-bold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
+              </p>
+              <p className="text-[10.5px] font-medium text-slate-400 truncate mt-0.5">
+                Rata-rata {formatCompactIDR(dailyAvgExpense, hideBalance)}/hari
+              </p>
+            </div>
+          </div>
+
+          {/* Activity Volume Card */}
+          <div className="finora-card relative overflow-hidden rounded-[24px] p-3.5 space-y-2.5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-sky-200/45 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                <span className="w-7 h-7 rounded-full bg-sky-50 border border-sky-200/70 text-sky-600 flex items-center justify-center">
+                  <Receipt size={13} />
+                </span>
+                Aktivitas
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/60 text-[9.5px] font-extrabold text-sky-700">
+                Bulan Ini
+              </span>
+            </div>
+            <div className="relative z-10">
+              <p className="text-[17px] font-bold font-mono tabular-nums text-slate-900">
+                {monthlyReport.txCount}{' '}
+                <span className="text-xs font-sans font-bold text-slate-400">mutasi</span>
+              </p>
+              <p className="text-[10.5px] font-medium text-slate-400 truncate mt-0.5">
+                {topExpenseCategory ? `Top: ${topExpenseCategory}` : 'Belum ada pengeluaran'}
+              </p>
+            </div>
+          </div>
+
+          {/* Savings Portfolio Card */}
+          <div className="finora-card relative overflow-hidden rounded-[24px] p-3.5 space-y-2.5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full bg-amber-200/45 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-2 text-[11px] font-bold text-slate-500">
+                <span className="w-7 h-7 rounded-full bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center">
+                  <PiggyBank size={13} />
+                </span>
+                Tabungan
+              </span>
+              <span className="finora-gold-pill px-2 py-0.5 rounded-full text-[9.5px] font-extrabold font-mono">
+                {goals.length > 0 ? `${overallGoalPct}%` : '0 Target'}
+              </span>
+            </div>
+            <div className="relative z-10">
+              <p className="text-[17px] font-bold font-mono tabular-nums text-slate-900 truncate">
+                {formatCompactIDR(totalGoalSaved, hideBalance)}
+              </p>
+              <p className="text-[10.5px] font-medium text-slate-400 truncate mt-0.5">
+                {goals.length > 0 ? `Dari ${goals.length} target aktif` : 'Buat target impianmu'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Monthly Budget Intelligence Card */}
+      <section className="finora-card rounded-[26px] p-4 space-y-3.5 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-sky-100/70 blur-2xl"
+          className="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-sky-100/80 blur-2xl"
         />
 
         <div className="relative z-10 flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200/70 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-sky-50 to-sky-100 border border-sky-200/80 flex items-center justify-center shrink-0 shadow-sm">
               <img
                 src="/assets/money-tip.svg"
                 alt="Budget Bulanan"
-                className="w-9 h-9 object-contain"
+                className="w-8 h-8 object-contain"
               />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900">
                   Monthly Budget
-                </span>
+                </h3>
                 {effectiveBudget > 0 && (
                   <span
                     className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold shrink-0 ${
@@ -612,17 +725,17 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                     }`}
                   >
                     {monthlyReport.totalExpense > effectiveBudget
-                      ? 'Over'
+                      ? 'Over Limit'
                       : budgetPct >= 80
                         ? 'Waspada'
-                        : 'Aman'}
+                        : 'Terkendali'}
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-slate-500 truncate">
                 {effectiveBudget > 0
-                  ? `${budgetPct}% dari limit bulan ini`
-                  : 'Atur batas pengeluaran bulananmu'}
+                  ? `${budgetPct}% dari kuota anggaran bulan ini`
+                  : 'Tetapkan batas pengeluaran bulanan Anda'}
               </p>
             </div>
           </div>
@@ -630,7 +743,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
           <button
             type="button"
             onClick={() => setBudgetModalOpen(true)}
-            className="h-8 px-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 shadow-sm shrink-0 transition-colors"
+            className="h-8 px-3.5 rounded-full finora-cta-btn text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 transition-transform active:scale-95 cursor-pointer"
           >
             <Pencil size={11} />
             {effectiveBudget > 0 ? 'Edit' : 'Atur'}
@@ -638,39 +751,43 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         </div>
 
         {effectiveBudget > 0 ? (
-          <div className="relative z-10 space-y-2.5">
-            <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden p-0.5">
+          <div className="relative z-10 space-y-3">
+            <div className="w-full h-3 rounded-full bg-slate-100 border border-slate-200/60 overflow-hidden p-0.5">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
                   monthlyReport.totalExpense > effectiveBudget
-                    ? 'bg-rose-500'
+                    ? 'bg-gradient-to-r from-rose-500 to-rose-600'
                     : budgetPct >= 80
-                      ? 'bg-amber-500'
-                      : 'bg-sky-600'
+                      ? 'bg-gradient-to-r from-amber-400 to-amber-500'
+                      : 'finora-cta-btn'
                 }`}
                 style={{ width: `${Math.min(100, budgetPct)}%` }}
               />
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-[11px]">
-              <div className="finora-soft-box rounded-xl px-2.5 py-2">
-                <p className="text-[9.5px] font-semibold text-slate-400">Terpakai</p>
-                <p className="font-mono tabular-nums font-extrabold text-slate-900 mt-0.5 truncate">
+              <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  Terpakai
+                </p>
+                <p className="font-mono tabular-nums font-bold text-slate-900 mt-0.5 truncate">
                   {formatCompactIDR(monthlyReport.totalExpense, hideBalance)}
                 </p>
               </div>
-              <div className="finora-soft-box rounded-xl px-2.5 py-2">
-                <p className="text-[9.5px] font-semibold text-slate-400">Limit</p>
-                <p className="font-mono tabular-nums font-extrabold text-sky-700 mt-0.5 truncate">
+              <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  Limit
+                </p>
+                <p className="font-mono tabular-nums font-bold text-sky-700 mt-0.5 truncate">
                   {formatCompactIDR(effectiveBudget, hideBalance)}
                 </p>
               </div>
-              <div className="finora-soft-box rounded-xl px-2.5 py-2">
-                <p className="text-[9.5px] font-semibold text-slate-400">
-                  {monthlyReport.totalExpense > effectiveBudget ? 'Lebih' : 'Sisa'}
+              <div className="finora-soft-box rounded-2xl px-2.5 py-2">
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                  {monthlyReport.totalExpense > effectiveBudget ? 'Lebih' : 'Tersisa'}
                 </p>
                 <p
-                  className={`font-mono tabular-nums font-extrabold mt-0.5 truncate ${
+                  className={`font-mono tabular-nums font-bold mt-0.5 truncate ${
                     monthlyReport.totalExpense > effectiveBudget
                       ? 'text-rose-600'
                       : 'text-emerald-600'
@@ -685,12 +802,12 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
             </div>
           </div>
         ) : (
-          <div className="relative z-10 rounded-xl bg-sky-50/70 border border-dashed border-sky-200 px-3 py-2 text-[11px] text-sky-800 flex items-center justify-between gap-2">
-            <span>Belum ada limit budget aktif bulan ini.</span>
+          <div className="relative z-10 rounded-2xl bg-sky-50/75 border border-dashed border-sky-200 px-3.5 py-2.5 text-[11px] text-sky-900 flex items-center justify-between gap-2">
+            <span>Belum ada kuota budget aktif untuk bulan ini.</span>
             <button
               type="button"
               onClick={() => setBudgetModalOpen(true)}
-              className="font-extrabold text-sky-700 hover:underline shrink-0"
+              className="font-extrabold text-sky-700 hover:underline shrink-0 cursor-pointer"
             >
               Pasang →
             </button>
@@ -698,41 +815,64 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         )}
       </section>
 
-      {/* 5. Active Goals Mini Preview */}
+      {/* 7. Active Goals Mini Spotlight */}
       {activeGoals.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-slate-900">
-              Target Tabungan
-            </h2>
-            <Link to="/goals" className="text-xs font-bold text-sky-600">
-              See All →
+        <section className="space-y-2.5">
+          <div className="flex items-end justify-between px-0.5">
+            <div>
+              <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-sky-700/80">
+                Rencana Masa Depan
+              </p>
+              <h2 className="text-[15px] font-bold text-slate-900 mt-0.5">
+                Target Tabungan
+              </h2>
+            </div>
+            <Link
+              to="/goals"
+              className="inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200/80 px-3 py-1 rounded-full hover:bg-sky-100 transition-colors"
+            >
+              <span>Semua</span>
+              <ArrowUpRight size={12} />
             </Link>
           </div>
-          <div className="space-y-2">
+
+          <div className="space-y-2.5">
             {activeGoals.map((goal) => {
               const m = calculateGoalProgress(goal);
+              const accent = goal.color || '#0284c7';
               return (
                 <Link
                   key={goal.id}
                   to="/goals"
-                  className="finora-card block rounded-2xl p-3.5 space-y-2"
+                  className="finora-card block rounded-[24px] p-4 space-y-2.5 hover:border-sky-300 transition-all"
                 >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-slate-900 truncate">
-                      {goal.title}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className="w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0 shadow-sm ring-2 ring-white"
+                        style={{ backgroundColor: accent }}
+                      >
+                        <Target size={14} />
+                      </span>
+                      <span className="font-display text-xs font-bold text-slate-900 truncate">
+                        {goal.title}
+                      </span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 font-mono text-[11px] font-bold tabular-nums text-sky-700">
+                      {m.progressPct}%
                     </span>
-                    <span className="font-bold tabular-nums text-sky-600">{m.progressPct}%</span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden p-0.5">
                     <div
-                      className="h-full rounded-full bg-sky-600"
-                      style={{ width: `${m.progressPct}%` }}
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${m.progressPct}%`, backgroundColor: accent }}
                     />
                   </div>
                   <div className="flex justify-between text-[11px] text-slate-500">
-                    <span className="font-mono tabular-nums">{formatCompactIDR(goal.current_amount, hideBalance)}</span>
-                    <span className="font-semibold font-mono tabular-nums text-amber-600">
+                    <span className="font-mono tabular-nums font-bold text-slate-700">
+                      {formatCompactIDR(goal.current_amount, hideBalance)}
+                    </span>
+                    <span className="font-semibold font-mono tabular-nums text-amber-700">
                       Kurang {formatIDR(m.shortageAmount, hideBalance)}
                     </span>
                   </div>
@@ -743,30 +883,36 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
         </section>
       )}
 
-      {/* 6. Recent Transactions (Swipe Kanan = Edit, Swipe Kiri = Hapus) */}
+      {/* 8. Recent Activity Ledger (Swipe Kanan = Edit, Swipe Kiri = Hapus) */}
       <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between px-0.5">
           <div>
-            <h2 className="text-sm font-extrabold text-slate-900">
-              Recent Transactions
+            <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-sky-700/80">
+              Mutasi Terakhir
+            </p>
+            <h2 className="text-[15px] font-bold text-slate-900 mt-0.5">
+              Aktivitas Terkini
             </h2>
-            <p className="text-[10.5px] text-slate-400">Geser kiri/kanan pada item untuk aksi cepat</p>
           </div>
-          <Link to="/transactions" className="text-xs font-bold text-sky-600">
-            See All →
+          <Link
+            to="/transactions"
+            className="inline-flex items-center gap-1 text-[11px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200/80 px-3 py-1 rounded-full hover:bg-sky-100 transition-colors"
+          >
+            <span>Riwayat</span>
+            <ArrowUpRight size={12} />
           </Link>
         </div>
 
         <div className="space-y-2">
           {transactions.length === 0 ? (
-            <div className="finora-card rounded-2xl p-5 flex flex-col items-center text-center space-y-2">
+            <div className="finora-card rounded-[26px] p-6 flex flex-col items-center text-center space-y-2.5">
               <img
                 src="/assets/receipt-scan.svg"
                 alt="Catat Transaksi"
                 className="w-32 h-24 object-contain"
               />
-              <p className="text-xs text-slate-500">
-                Belum ada transaksi. Tap tombol <strong>+</strong> di bawah atau foto struk belanja!
+              <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
+                Belum ada mutasi tercatat. Ketuk tombol bundar <strong>+</strong> di kanan bawah atau scan foto struk belanja Anda!
               </p>
             </div>
           ) : (
@@ -795,6 +941,7 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
               return (
                 <SwipeableRow
                   key={tx.id}
+                  roundedClassName="rounded-[24px]"
                   leftActions={[
                     {
                       label: 'Edit',
@@ -814,13 +961,13 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 >
                   <Link
                     to="/transactions"
-                    className="finora-card flex items-center justify-between gap-3 p-3.5 rounded-[22px] hover:border-sky-300 transition-all"
+                    className="finora-card flex items-center justify-between gap-3 p-3.5 rounded-[24px] hover:border-sky-300 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
+                        className="w-10 h-10 rounded-full border border-black/5 ring-2 ring-white shadow-sm flex items-center justify-center shrink-0"
                         style={{
-                          backgroundColor: `${iconBg}16`,
+                          backgroundColor: `${iconBg}18`,
                           color: iconBg,
                         }}
                       >
@@ -832,14 +979,16 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                             {title}
                           </p>
                           {tx.receipt_path && (
-                            <Receipt size={11} className="text-sky-500 shrink-0" />
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/70 text-[9px] font-extrabold text-sky-700 shrink-0">
+                              <Receipt size={9} /> Struk
+                            </span>
                           )}
                         </div>
                         <p className="text-[11px] text-slate-400 truncate mt-0.5">{sub}</p>
                       </div>
                     </div>
                     <p
-                      className={`text-xs font-extrabold font-mono tabular-nums shrink-0 ${
+                      className={`text-xs font-bold font-mono tabular-nums shrink-0 ${
                         tx.type === 'income'
                           ? 'text-emerald-600'
                           : tx.type === 'transfer'

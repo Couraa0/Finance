@@ -17,9 +17,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: [
         "icon.svg",
+        "favicon-64x64.png",
         "apple-touch-icon.png",
         "pwa-192x192.png",
         "pwa-512x512.png",
+        "pwa-maskable-512x512.png",
         "assets/hero-finance.svg",
         "assets/goals-banner.svg",
         "assets/avatar-cartoon.svg",
@@ -52,6 +54,12 @@ export default defineConfig({
         categories: ["finance", "productivity"],
         icons: [
           {
+            src: "icon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any",
+          },
+          {
             src: "pwa-192x192.png",
             sizes: "192x192",
             type: "image/png",
@@ -61,13 +69,13 @@ export default defineConfig({
             src: "pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "any",
           },
           {
-            src: "icon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
-            purpose: "any",
+            src: "pwa-maskable-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
         ],
       },

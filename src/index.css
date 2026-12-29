@@ -64,133 +64,164 @@
 @layer base {
   html {
     overscroll-behavior-y: none;
+    text-rendering: optimizeLegibility;
   }
 
   body {
-    @apply bg-slate-50/60 text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-900;
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    @apply bg-slate-50/70 text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.011em;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Sora', 'Manrope', system-ui, sans-serif;
+    letter-spacing: -0.028em;
+  }
+
+  .font-mono {
+    font-family: 'Space Grotesk', 'Manrope', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.022em;
+  }
 }
 
-/* Subtle Pearl & Theme-Tinted Ambient Canvas */
+/* Luxury Pearl & Theme-Tinted Ambient Mesh Canvas */
 .finance-canvas {
-  background-color: #f8fafc;
+  background-color: #f6f8fc;
   background-image:
-    radial-gradient(at 0% 0%, rgb(var(--rf-100) / 0.55) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgb(var(--rf-50) / 0.85) 0px, transparent 48%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, #f8fafc 38%, #f1f5f9 100%);
+    radial-gradient(ellipse 85% 48% at 8% -4%, rgb(var(--rf-200) / 0.42) 0px, transparent 62%),
+    radial-gradient(ellipse 75% 42% at 94% 2%, rgb(var(--rf-100) / 0.72) 0px, transparent 58%),
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92) 0px, transparent 64%),
+    linear-gradient(180deg, #ffffff 0%, #f7f9fc 38%, #eff3f9 100%);
 }
 
-/* Richer Auth / Vault Ambient Backdrop */
+/* Richer Auth / Private Vault Ambient Backdrop */
 .finora-auth-canvas {
-  background-color: #f8fafc;
+  background-color: #f6f8fc;
   background-image:
-    radial-gradient(at 12% 8%, rgb(var(--rf-200) / 0.45) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgb(var(--rf-100) / 0.65) 0px, transparent 46%),
-    radial-gradient(at 50% 100%, rgb(var(--rf-100) / 0.4) 0px, transparent 55%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 55%, #f1f5f9 100%);
+    radial-gradient(ellipse 80% 50% at 10% 6%, rgb(var(--rf-200) / 0.5) 0px, transparent 54%),
+    radial-gradient(ellipse 75% 46% at 90% 10%, rgba(253, 230, 138, 0.26) 0px, transparent 52%),
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgb(var(--rf-100) / 0.48) 0px, transparent 58%),
+    linear-gradient(180deg, #ffffff 0%, #f7f9fc 55%, #eef2f8 100%);
 }
 
-/* Signature Theme Gradient Card (adapts cleanly to Biru / Hijau / Hitam / Pink) */
+/* Signature Sovereign Gradient Card (adapts cleanly to Biru / Hijau / Hitam / Pink) */
 .finora-blue-card {
   position: relative;
   overflow: hidden;
   background: linear-gradient(
-    135deg,
+    138deg,
     rgb(var(--rf-950)) 0%,
-    rgb(var(--rf-800)) 34%,
-    rgb(var(--rf-600)) 74%,
+    rgb(var(--rf-900)) 26%,
+    rgb(var(--rf-700)) 64%,
     rgb(var(--rf-500)) 100%
   );
   box-shadow:
-    0 22px 44px -16px rgb(var(--rf-700) / 0.45),
-    0 6px 16px -6px rgb(var(--rf-900) / 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 26px 52px -16px rgb(var(--rf-800) / 0.48),
+    0 10px 22px -8px rgb(var(--rf-950) / 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .finora-blue-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(255, 255, 255, 0.03) 38%,
-    transparent 62%
-  );
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.24) 0%, transparent 46%),
+    linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      transparent 64%
+    );
   pointer-events: none;
 }
 
 .finora-blue-card::after {
   content: '';
   position: absolute;
-  top: -42%;
-  right: -18%;
-  width: 250px;
-  height: 250px;
+  top: -38%;
+  right: -14%;
+  width: 260px;
+  height: 260px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgb(var(--rf-300) / 0.36) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.18) 0%, rgb(var(--rf-300) / 0.28) 38%, transparent 70%);
   pointer-events: none;
 }
 
-/* Theme-tinted Floating Header & Dock */
+/* Frosted Crystal Floating Header & Dock */
 .finora-top-pill {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 12px 30px -12px rgb(var(--rf-700) / 0.16),
-    0 2px 8px -2px rgba(15, 23, 42, 0.05),
-    0 0 0 1px rgb(var(--rf-200) / 0.55);
+    0 14px 34px -14px rgb(var(--rf-800) / 0.16),
+    0 4px 12px -4px rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgb(var(--rf-200) / 0.5),
+    inset 0 1px 0 #ffffff;
 }
 
 .finora-bottom-dock {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 22px 46px -12px rgb(var(--rf-700) / 0.24),
-    0 4px 14px -3px rgba(15, 23, 42, 0.07),
-    0 0 0 1px rgb(var(--rf-200) / 0.6);
+    0 24px 52px -12px rgb(var(--rf-800) / 0.25),
+    0 6px 18px -4px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgb(var(--rf-200) / 0.58),
+    inset 0 1px 0 #ffffff;
 }
 
 .finora-cta-btn {
   background: linear-gradient(
     135deg,
     rgb(var(--rf-500)) 0%,
-    rgb(var(--rf-600)) 52%,
+    rgb(var(--rf-600)) 48%,
     rgb(var(--rf-800)) 100%
   );
   box-shadow:
-    0 14px 28px -8px rgb(var(--rf-600) / 0.52),
-    0 3px 8px -2px rgb(var(--rf-900) / 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    0 14px 30px -8px rgb(var(--rf-700) / 0.54),
+    0 4px 10px -2px rgb(var(--rf-950) / 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 .finora-cta-btn:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.05);
 }
 
-/* Elevated Clean White Card */
+/* Elevated Porcelain-Glass Luxury Card */
 .finora-card {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(226, 232, 240, 0.88);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.93) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
   box-shadow:
-    0 10px 28px -12px rgba(15, 23, 42, 0.08),
-    0 2px 6px -2px rgba(15, 23, 42, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 14px 34px -16px rgba(15, 23, 42, 0.1),
+    0 3px 8px -3px rgba(15, 23, 42, 0.035),
+    inset 0 1px 0 #ffffff;
 }
 
-/* Soft Tinted Summary Box */
+/* Soft Tinted Executive Metric Tile */
 .finora-soft-box {
   background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid rgba(226, 232, 240, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Warm Champagne Gold Accent Badge */
+.finora-gold-pill {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.95) 0%, rgba(253, 230, 138, 0.88) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #92400e;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
@@ -231,6 +262,10 @@
 
 .pb-safe {
   padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+}
+
+.pb-sheet-safe {
+  padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
 }
 
 .pt-safe {

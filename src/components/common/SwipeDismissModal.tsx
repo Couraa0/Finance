@@ -1,4 +1,104 @@
-import { useRef, type ReactNode, type TouchEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+  type TouchEvent,
+} from 'react';
+import { createPortal } from 'react-dom';
+
+type EscapeHandler = () => void;
+
+let openModalCount = 0;
+let savedBodyOverflow: string | null = null;
+const modalSubscribers = new Set<() => void>();
+const modalEscapeStack: EscapeHandler[] = [];
+
+function emitModalChange() {
+  for (const sub of modalSubscribers) {
+    sub();
+  }
+}
+
+function handleGlobalModalKeyDown(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (document.querySelector('[data-finance-select-open="true"]')) return;
+  const topHandler = modalEscapeStack[modalEscapeStack.length - 1];
+  if (topHandler) {
+    e.preventDefault();
+    e.stopPropagation();
+    topHandler();
+  }
+}
+
+/**
+ * Mendaftarkan modal aktif ke stack global:
+ * - Mengunci scroll `document.body` selama ada minimal 1 modal terbuka
+ * - Menangani tombol `Escape` hanya untuk modal paling atas (aman untuk nested modal)
+ * - Memberi sinyal reaktif ke `useHasOpenModal()` (mis. untuk auto-hide FAB di AppShell)
+ */
+export function registerOpenModal(onEscape?: EscapeHandler): () => void {
+  if (typeof document === 'undefined') {
+    return () => undefined;
+  }
+
+  if (openModalCount === 0) {
+    savedBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleGlobalModalKeyDown);
+  }
+
+  openModalCount += 1;
+  const escEntry: EscapeHandler | null = onEscape ?? null;
+  if (escEntry) {
+    modalEscapeStack.push(escEntry);
+  }
+  emitModalChange();
+
+  let cleaned = false;
+  return () => {
+    if (cleaned) return;
+    cleaned = true;
+
+    if (escEntry) {
+      const idx = modalEscapeStack.lastIndexOf(escEntry);
+      if (idx !== -1) {
+        modalEscapeStack.splice(idx, 1);
+      }
+    }
+
+    openModalCount = Math.max(0, openModalCount - 1);
+    if (openModalCount === 0) {
+      document.body.style.overflow = savedBodyOverflow ?? '';
+      savedBodyOverflow = null;
+      document.removeEventListener('keydown', handleGlobalModalKeyDown);
+    }
+    emitModalChange();
+  };
+}
+
+function subscribeModalState(callback: () => void): () => void {
+  modalSubscribers.add(callback);
+  return () => {
+    modalSubscribers.delete(callback);
+  };
+}
+
+function getHasOpenModalSnapshot(): boolean {
+  return openModalCount > 0;
+}
+
+function getHasOpenModalServerSnapshot(): boolean {
+  return false;
+}
+
+export function useHasOpenModal(): boolean {
+  return useSyncExternalStore(
+    subscribeModalState,
+    getHasOpenModalSnapshot,
+    getHasOpenModalServerSnapshot
+  );
+}
 
 interface SwipeDownOptions {
   onClose: () => void;
@@ -162,12 +262,25 @@ export function SwipeDismissModal({
   onClose,
   children,
   variant = 'sheet',
-  zIndexClass = 'z-50',
+  zIndexClass = 'z-[70]',
   backdropClassName = 'bg-slate-950/55 backdrop-blur-md',
   panelClassName = '',
   ariaLabelledBy,
 }: SwipeDismissModalProps) {
   const { sheetRef, backdropRef, handlers } = useSwipeDownToClose({ onClose });
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    return registerOpenModal(() => onCloseRef.current());
+  }, []);
+
+  if (typeof document === 'undefined') {
+    return null;
+  }
 
   const containerAlign =
     variant === 'dialog'
@@ -177,9 +290,9 @@ export function SwipeDismissModal({
   const defaultPanel =
     variant === 'dialog'
       ? 'relative w-full max-w-xs sm:max-w-sm bg-white rounded-[28px] border border-white/80 ring-1 ring-slate-900/5 shadow-[0_28px_60px_-16px_rgba(15,23,42,0.35)] p-6 overflow-hidden'
-      : 'w-full sm:max-w-md bg-white rounded-t-[30px] sm:rounded-[30px] border border-white/80 ring-1 ring-slate-900/5 shadow-[0_28px_60px_-16px_rgba(15,23,42,0.35)] px-5 pb-5 pt-2.5 pb-safe max-h-[92dvh] overflow-y-auto';
+      : 'w-full sm:max-w-md bg-white rounded-t-[30px] sm:rounded-[30px] border border-white/80 ring-1 ring-slate-900/5 shadow-[0_28px_60px_-16px_rgba(15,23,42,0.35)] px-5 pt-2.5 pb-sheet-safe max-h-[92dvh] overflow-y-auto';
 
-  return (
+  return createPortal(
     <div
       ref={backdropRef}
       role="dialog"
@@ -188,7 +301,14 @@ export function SwipeDismissModal({
       data-no-page-swipe="true"
       data-no-pull-refresh="true"
       className={`fixed inset-0 ${zIndexClass} ${backdropClassName} flex ${containerAlign}`}
-      onClick={onClose}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      onTouchCancel={(e) => e.stopPropagation()}
     >
       <div
         ref={sheetRef}
@@ -209,6 +329,7 @@ export function SwipeDismissModal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

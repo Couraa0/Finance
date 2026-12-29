@@ -147,15 +147,28 @@ export function ReportsPage() {
       </div>
 
       {/* Hero Total Spending + KPI Strip + Area/Bar Chart */}
-      <section className="finora-card rounded-[26px] p-4 space-y-3.5">
-        <div className="flex items-start justify-between gap-2">
+      <section className="finora-card rounded-[28px] p-4 space-y-3.5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full bg-sky-100/70 blur-2xl"
+        />
+        <div className="relative z-10 flex items-start justify-between gap-2">
           <div>
-            <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-sky-700/80">
               Total Pengeluaran Bulan Ini
             </p>
-            <p className="text-2xl font-extrabold font-mono tabular-nums text-slate-900 mt-0.5">
-              {formatIDR(report.totalExpense, hideBalance)}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+              <p className="text-2xl font-bold font-mono tabular-nums text-slate-900">
+                {formatIDR(report.totalExpense, hideBalance)}
+              </p>
+              {report.expenseDeltaPct !== null && (
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200/70 text-[10px] font-extrabold font-mono text-rose-600">
+                  {report.expenseDeltaPct >= 0
+                    ? `+${report.expenseDeltaPct}%`
+                    : `${report.expenseDeltaPct}%`}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex rounded-full bg-slate-100 p-1 text-[11px] font-extrabold border border-slate-200/60">
@@ -457,8 +470,8 @@ export function ReportsPage() {
                 return (
                   <div key={item.categoryId} className="flex items-center gap-3">
                     <div
-                      className="w-10 h-10 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${item.color}16`, color: item.color }}
+                      className="w-10 h-10 rounded-full border border-black/5 ring-2 ring-white shadow-sm flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${item.color}18`, color: item.color }}
                     >
                       <CatIcon size={16} />
                     </div>

@@ -3,12 +3,12 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   Delete,
-  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
+import { BrandMark } from '@/components/common/BrandMark';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { formatPinCooldown, getPinCooldownSeconds } from '@/lib/crypto';
 
@@ -152,14 +152,12 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       {/* Top Bar */}
       <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between pt-2">
         <div className="inline-flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-2xl finora-cta-btn text-white flex items-center justify-center">
-            <ShieldCheck size={17} strokeWidth={2.3} />
-          </span>
+          <BrandMark size={38} />
           <div>
-            <span className="block text-xs font-extrabold text-slate-900 leading-none">
+            <span className="block font-display text-xs font-bold text-slate-900 leading-none">
               Rakha Finance
             </span>
-            <span className="block text-[10px] font-bold text-slate-400 mt-0.5">
+            <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
               Encrypted PIN Vault
             </span>
           </div>
@@ -181,7 +179,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       >
         {mode === 'setup' ? (
           <div className="relative mb-3.5 flex flex-col items-center">
-            <div className="w-28 h-28 rounded-[30px] bg-white/90 border border-sky-200/80 shadow-xl shadow-sky-600/15 flex items-center justify-center p-3">
+            <div className="w-28 h-28 rounded-full bg-white/95 border border-sky-200/80 ring-4 ring-white/80 shadow-xl shadow-sky-600/15 flex items-center justify-center p-4">
               <img
                 src="/assets/pin-vault.svg"
                 alt="Brankas Pintar"
@@ -292,7 +290,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
               type="button"
               disabled={busy || cooldownRemainingSec > 0}
               onClick={() => appendDigit(num)}
-              className="finora-keypad-btn h-[68px] rounded-[24px] disabled:opacity-40 text-[26px] font-extrabold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
+              className="finora-keypad-btn h-[66px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
             >
               {num}
             </motion.button>
@@ -307,7 +305,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             type="button"
             disabled={busy || cooldownRemainingSec > 0}
             onClick={() => appendDigit('0')}
-            className="finora-keypad-btn h-[68px] rounded-[24px] disabled:opacity-40 text-[26px] font-extrabold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
+            className="finora-keypad-btn h-[66px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
           >
             0
           </motion.button>
@@ -317,7 +315,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             disabled={busy || digits.length === 0}
             onClick={backspace}
             aria-label="Hapus digit"
-            className="h-[68px] rounded-[24px] bg-white/80 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:bg-rose-100 disabled:opacity-30 border border-slate-200/80 shadow-sm text-slate-600 transition-all flex items-center justify-center cursor-pointer"
+            className="h-[66px] rounded-full bg-white/85 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:bg-rose-100 disabled:opacity-30 border border-slate-200/80 shadow-sm text-slate-600 transition-all flex items-center justify-center cursor-pointer"
           >
             <Delete size={24} />
           </motion.button>

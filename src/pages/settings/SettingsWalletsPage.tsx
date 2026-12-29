@@ -250,7 +250,7 @@ export function SettingsWalletsPage() {
                       className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
                     >
                       <div
-                        className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm"
+                        className="w-11 h-11 rounded-full ring-2 ring-white flex items-center justify-center text-white shrink-0 shadow-md"
                         style={{
                           backgroundColor: w.color || '#0284c7',
                           opacity: isExcluded ? 0.72 : 1,

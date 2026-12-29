@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
+import { BrandMark } from '@/components/common/BrandMark';
 import { calculateFinancialHealth } from '@/lib/financial-health';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { formatQuickAmountLabel, readQuickAmounts } from '@/lib/quick-amounts';
@@ -89,11 +90,15 @@ export function SettingsPage() {
   return (
     <div className="space-y-4">
       {/* Executive Profile Membership Card */}
-      <section className="finora-card rounded-[26px] p-4 flex items-center justify-between gap-3.5">
-        <div className="flex items-center gap-3.5 min-w-0">
+      <section className="finora-card rounded-[28px] p-4 flex items-center justify-between gap-3.5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full bg-sky-100/75 blur-2xl"
+        />
+        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
           <Link
             to="/settings/profile"
-            className="relative p-[2.5px] rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-100 shadow-md shadow-sky-600/15 shrink-0 hover:scale-105 transition-transform"
+            className="relative p-[2.5px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shadow-md shadow-sky-600/15 shrink-0 hover:scale-105 transition-transform"
           >
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white bg-sky-50">
               <img
@@ -104,10 +109,10 @@ export function SettingsPage() {
             </div>
           </Link>
           <div className="min-w-0 space-y-0.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[9.5px] font-extrabold uppercase tracking-wider text-sky-700">
-              <ShieldCheck size={10} /> Vault Member
+            <span className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-800">
+              <BrandMark size={13} /> Private Vault
             </span>
-            <h2 className="text-base font-extrabold text-slate-900 truncate">
+            <h2 className="text-base font-bold text-slate-900 truncate">
               {profile?.full_name || user?.email?.split('@')[0] || 'Pengguna'}
             </h2>
             <p className="text-xs text-slate-500 truncate">{user?.email}</p>
@@ -117,7 +122,7 @@ export function SettingsPage() {
         <Link
           to="/settings/profile"
           aria-label="Edit Profil"
-          className="w-9 h-9 rounded-2xl bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/80 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
+          className="relative z-10 w-9 h-9 rounded-full bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/80 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
         >
           <Pencil size={14} />
         </Link>
@@ -237,7 +242,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <UserCircle2 size={18} />
               </div>
               <div className="min-w-0">
@@ -255,7 +260,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <Palette size={18} />
               </div>
               <div className="min-w-0">
@@ -285,7 +290,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <Wallet size={18} />
               </div>
               <div className="min-w-0">
@@ -306,7 +311,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <PiggyBank size={18} />
               </div>
               <div className="min-w-0">
@@ -327,7 +332,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <Repeat size={18} />
               </div>
               <div className="min-w-0">
@@ -349,7 +354,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <Zap size={18} />
               </div>
               <div className="min-w-0">
@@ -377,7 +382,7 @@ export function SettingsPage() {
             className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-50 to-sky-100/80 border border-sky-200/70 text-sky-700 flex items-center justify-center shrink-0">
                 <ShieldCheck size={18} />
               </div>
               <div className="min-w-0">

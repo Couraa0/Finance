@@ -18,6 +18,7 @@ interface CategoryFormModalProps {
   category?: FinanceCategory | null;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
+  zIndexClass?: string;
 }
 
 export function CategoryFormModal({
@@ -25,6 +26,7 @@ export function CategoryFormModal({
   category,
   onClose,
   onSaved,
+  zIndexClass = 'z-[75]',
 }: CategoryFormModalProps) {
   const { user } = useFinanceAuth();
   const confirm = useConfirm();
@@ -121,7 +123,11 @@ export function CategoryFormModal({
   const PreviewIcon = getCategoryIcon(icon);
 
   return (
-    <SwipeDismissModal onClose={onClose} panelClassName="space-y-4">
+    <SwipeDismissModal
+      onClose={onClose}
+      zIndexClass={zIndexClass}
+      panelClassName="space-y-4"
+    >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div

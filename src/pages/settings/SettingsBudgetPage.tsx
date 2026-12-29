@@ -208,9 +208,9 @@ export function SettingsBudgetPage() {
                 <div className="py-2.5 px-3 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-sky-300 flex items-center justify-between gap-2 text-xs transition-colors">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-9 h-9 rounded-2xl border border-black/5 flex items-center justify-center shrink-0"
+                      className="w-9 h-9 rounded-full border border-black/5 ring-2 ring-white shadow-sm flex items-center justify-center shrink-0"
                       style={{
-                        backgroundColor: `${c.color || '#0284c7'}16`,
+                        backgroundColor: `${c.color || '#0284c7'}18`,
                         color: c.color || '#0284c7',
                       }}
                     >

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Camera,
   ImagePlus,
@@ -9,7 +10,10 @@ import {
   X,
 } from 'lucide-react';
 import { compressReceiptImage } from '@/lib/receipt-ocr';
-import { useSwipeDownToClose } from '@/components/common/SwipeDismissModal';
+import {
+  registerOpenModal,
+  useSwipeDownToClose,
+} from '@/components/common/SwipeDismissModal';
 
 export interface CapturedReceiptPayload {
   blob: Blob;
@@ -100,6 +104,19 @@ export function ReceiptCameraModal({
     [stopStream]
   );
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    return registerOpenModal(() => {
+      stopStream();
+      onCloseRef.current();
+    });
+  }, [open, stopStream]);
+
   useEffect(() => {
     if (!open) {
       stopStream();
@@ -114,7 +131,7 @@ export function ReceiptCameraModal({
     };
   }, [open, facingMode, captured, startStream, stopStream]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
   const handleCapturePhoto = async () => {
     const video = videoRef.current;
@@ -190,14 +207,18 @@ export function ReceiptCameraModal({
     onCapture(payload);
   };
 
-  return (
+  return createPortal(
     <div
       ref={backdropRef}
       role="dialog"
       aria-modal="true"
       data-no-page-swipe="true"
       data-no-pull-refresh="true"
-      className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col"
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      onTouchCancel={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-[85] bg-slate-950 text-white flex flex-col"
     >
       <div ref={sheetRef} {...handlers} className="flex-1 flex flex-col min-h-0">
       {/* Subtle swipe-down indicator pill */}
@@ -390,6 +411,7 @@ export function ReceiptCameraModal({
         )}
       </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
