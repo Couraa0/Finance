@@ -272,11 +272,22 @@ export function HomePage({ onOpenTxModal, onEditTransaction }: HomePageProps) {
                 </span>
               </span>
 
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 border border-white/18 text-[10.5px] text-white/90 font-semibold backdrop-blur-md">
+              <Link
+                to="/settings/wallets"
+                title={
+                  excludedWalletsCount > 0
+                    ? `${activeWallets.length} sumber dana aktif, ${excludedWalletsCount} dikecualikan`
+                    : `${activeWallets.length} sumber dana aktif`
+                }
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 hover:bg-black/30 border border-white/18 text-[10.5px] text-white/90 font-bold backdrop-blur-md transition-colors whitespace-nowrap"
+              >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                {activeWallets.length} akun aktif
-                {excludedWalletsCount > 0 ? ` • ${excludedWalletsCount} exclude` : ''}
-              </span>
+                <Wallet size={10.5} className="text-white/80" />
+                <span className="font-mono tabular-nums">
+                  {activeWallets.length} Aktif
+                  {excludedWalletsCount > 0 ? ` · ${excludedWalletsCount} Excl` : ''}
+                </span>
+              </Link>
             </div>
           </div>
 

@@ -78,7 +78,10 @@ export function useFinanceData() {
   );
 
   const invalidateAll = async () => {
-    await queryClient.invalidateQueries({ queryKey });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey }),
+      queryClient.invalidateQueries({ queryKey: ['rakha-peek-balance', userId] }),
+    ]);
   };
 
   return {

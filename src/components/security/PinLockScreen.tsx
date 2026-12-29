@@ -1,20 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type TouchEvent,
+} from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
+  ChevronDown,
   Delete,
+  Eye,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { BrandMark } from '@/components/common/BrandMark';
+import { PeekBalanceDrawer } from '@/components/security/PeekBalanceDrawer';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { formatPinCooldown, getPinCooldownSeconds } from '@/lib/crypto';
+import { computeWalletBalances, getTransactions, getWallets } from '@/lib/finance-db';
 
 interface PinLockScreenProps {
   mode: 'setup' | 'unlock';
 }
+
+const SWIPE_PEEK_THRESHOLD = 54;
 
 export function PinLockScreen({ mode }: PinLockScreenProps) {
   const {
@@ -34,6 +49,48 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
   const [busy, setBusy] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
 
+  // Intip Saldo (Swipe-down Quick Peek like Livin' by Mandiri)
+  const [peekOpen, setPeekOpen] = useState(false);
+  const [pullOffset, setPullOffset] = useState(0);
+  const swipeRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    active: boolean;
+    vibrated: boolean;
+  } | null>(null);
+
+  const isCoolingDown = cooldownRemainingSec > 0;
+  const canPeek = mode === 'unlock' && !isCoolingDown && Boolean(user?.id);
+
+  const peekQuery = useQuery({
+    queryKey: ['rakha-peek-balance', user?.id],
+    enabled: mode === 'unlock' && Boolean(user?.id),
+    staleTime: 30_000,
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const [wallets, transactions] = await Promise.all([
+        getWallets(user.id),
+        getTransactions(user.id),
+      ]);
+      return computeWalletBalances(wallets, transactions);
+    },
+  });
+
+  const peekWallets = peekQuery.data ?? [];
+  const activePeekWallets = useMemo(
+    () => peekWallets.filter((w) => !w.is_archived),
+    [peekWallets]
+  );
+  const excludedPeekWallets = useMemo(
+    () => peekWallets.filter((w) => Boolean(w.is_archived)),
+    [peekWallets]
+  );
+  const totalPeekBalance = useMemo(
+    () => activePeekWallets.reduce((sum, w) => sum + w.current_balance, 0),
+    [activePeekWallets]
+  );
+
   const triggerShake = (msg: string) => {
     setErrorText(msg);
     setShake(true);
@@ -43,11 +100,10 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
     }, 420);
   };
 
-  const isCoolingDown = cooldownRemainingSec > 0;
-
   useEffect(() => {
     if (isCoolingDown) {
       setErrorText(null);
+      setPeekOpen(false);
     }
   }, [isCoolingDown]);
 
@@ -98,20 +154,21 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
 
   const appendDigit = useCallback(
     (d: string) => {
-      if (busy || cooldownRemainingSec > 0 || digits.length >= 6) return;
+      if (peekOpen || busy || cooldownRemainingSec > 0 || digits.length >= 6) return;
       setErrorText(null);
       setDigits((prev) => prev + d);
     },
-    [busy, cooldownRemainingSec, digits.length]
+    [peekOpen, busy, cooldownRemainingSec, digits.length]
   );
 
   const backspace = useCallback(() => {
-    if (busy || digits.length === 0) return;
+    if (peekOpen || busy || digits.length === 0) return;
     setDigits((prev) => prev.slice(0, -1));
-  }, [busy, digits.length]);
+  }, [peekOpen, busy, digits.length]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (peekOpen) return;
       if (/^\d$/.test(e.key)) {
         e.preventDefault();
         appendDigit(e.key);
@@ -122,7 +179,128 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [appendDigit, backspace]);
+  }, [appendDigit, backspace, peekOpen]);
+
+  // Swipe-Down Gesture Handlers for Intip Saldo
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (!canPeek || peekOpen || e.touches.length !== 1) {
+      swipeRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    if (!t) return;
+    swipeRef.current = {
+      x: t.clientX,
+      y: t.clientY,
+      time: Date.now(),
+      active: false,
+      vibrated: false,
+    };
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    const state = swipeRef.current;
+    if (!state || !canPeek || peekOpen) return;
+    const t = e.touches[0];
+    if (!t) return;
+
+    const dy = t.clientY - state.y;
+    const dx = t.clientX - state.x;
+
+    if (!state.active) {
+      if (dy < -8 || (Math.abs(dx) > 10 && Math.abs(dx) >= dy)) {
+        swipeRef.current = null;
+        setPullOffset(0);
+        return;
+      }
+      if (dy < 10) return;
+      state.active = true;
+    }
+
+    const damped = Math.max(0, Math.min(72, (dy - 8) * 0.65));
+    setPullOffset(damped);
+
+    if (dy >= SWIPE_PEEK_THRESHOLD && !state.vibrated) {
+      state.vibrated = true;
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        // ignore unsupported vibrate API
+      }
+    } else if (dy < SWIPE_PEEK_THRESHOLD - 8 && state.vibrated) {
+      state.vibrated = false;
+    }
+  };
+
+  const finishSwipe = (endY?: number) => {
+    const state = swipeRef.current;
+    swipeRef.current = null;
+    setPullOffset(0);
+    if (!state || !state.active || !canPeek || peekOpen) return;
+
+    const dy = typeof endY === 'number' ? endY - state.y : 0;
+    const elapsed = Math.max(1, Date.now() - state.time);
+    const velocity = dy / elapsed;
+
+    if (dy >= SWIPE_PEEK_THRESHOLD || (dy >= 32 && velocity >= 0.35)) {
+      setPeekOpen(true);
+    }
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.changedTouches[0];
+    finishSwipe(t?.clientY);
+  };
+
+  const handleTouchCancel = () => {
+    swipeRef.current = null;
+    setPullOffset(0);
+  };
+
+  // Optional Desktop Mouse Drag-Down Support
+  const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+    if (!canPeek || peekOpen || e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button')) return;
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startTime = Date.now();
+    let active = false;
+
+    const onMove = (ev: globalThis.MouseEvent) => {
+      const dy = ev.clientY - startY;
+      const dx = ev.clientX - startX;
+      if (!active) {
+        if (dy < -8 || (Math.abs(dx) > 10 && Math.abs(dx) >= dy)) {
+          cleanup();
+          return;
+        }
+        if (dy < 10) return;
+        active = true;
+      }
+      setPullOffset(Math.max(0, Math.min(72, (dy - 8) * 0.65)));
+    };
+
+    const onUp = (ev: globalThis.MouseEvent) => {
+      const dy = ev.clientY - startY;
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = dy / elapsed;
+      cleanup();
+      if (active && (dy >= SWIPE_PEEK_THRESHOLD || (dy >= 32 && velocity >= 0.35))) {
+        setPeekOpen(true);
+      }
+    };
+
+    const cleanup = () => {
+      setPullOffset(0);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Pengguna';
   const avatar = resolveProfileAvatar(profile?.avatar_color);
@@ -141,41 +319,96 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
         : 'Masukkan ulang 6 digit PIN yang sama untuk konfirmasi.'
       : 'Masukkan 6 digit PIN untuk membuka dompet Anda.';
 
+  const pullReady = pullOffset >= (SWIPE_PEEK_THRESHOLD - 8) * 0.65;
+
   return (
-    <div className="min-h-dvh w-full finora-auth-canvas relative overflow-hidden flex flex-col justify-between px-5 pt-safe pb-safe">
+    <div
+      data-testid="pin-lock-root"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
+      onMouseDown={handleMouseDown}
+      className="min-h-dvh w-full finora-auth-canvas relative overflow-hidden flex flex-col justify-between px-5 pt-safe pb-safe select-none"
+    >
       {/* Ambient Vault Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-sky-300/25 blur-3xl"
       />
 
-      {/* Top Bar */}
-      <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between pt-2">
-        <div className="inline-flex items-center gap-2.5">
-          <BrandMark size={38} />
-          <div>
-            <span className="block font-display text-xs font-bold text-slate-900 leading-none">
-              Rakha Finance
-            </span>
-            <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
-              Encrypted PIN Vault
-            </span>
+      {/* Top Bar + Swipe-Down Intip Saldo Indicator */}
+      <div className="relative z-10 w-full max-w-md mx-auto pt-2 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-2.5">
+            <BrandMark size={38} />
+            <div>
+              <span className="block font-display text-xs font-bold text-slate-900 leading-none">
+                Rakha Finance
+              </span>
+              <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
+                Encrypted PIN Vault
+              </span>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => void switchUser()}
+            className="finora-card inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-sky-700 hover:border-sky-300 px-3.5 py-2 rounded-full transition-all cursor-pointer"
+          >
+            <Users size={13} /> Ganti User
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => void switchUser()}
-          className="finora-card inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-sky-700 hover:border-sky-300 px-3.5 py-2 rounded-full transition-all cursor-pointer"
-        >
-          <Users size={13} /> Ganti User
-        </button>
+
+        {/* Livin'-style Swipe-Down Intip Saldo Pull Capsule */}
+        {canPeek && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setPeekOpen(true)}
+              style={{
+                transform:
+                  pullOffset > 0
+                    ? `translate3d(0, ${Math.round(pullOffset * 0.45)}px, 0) scale(${(
+                        1 +
+                        pullOffset * 0.0012
+                      ).toFixed(3)})`
+                    : undefined,
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[10.5px] font-extrabold transition-colors cursor-pointer ${
+                pullReady
+                  ? 'finora-cta-btn text-white border-transparent'
+                  : 'bg-white/88 hover:bg-white backdrop-blur-md border-sky-200/85 text-sky-800 shadow-sm'
+              }`}
+            >
+              <Eye size={12} className={pullReady ? 'text-amber-200' : 'text-sky-600'} />
+              <span>
+                {pullReady
+                  ? 'Lepas untuk Intip Saldo'
+                  : pullOffset > 4
+                    ? 'Tarik ke bawah untuk Intip Saldo...'
+                    : 'Geser ke bawah untuk Intip Saldo'}
+              </span>
+              <ChevronDown
+                size={13}
+                className={`transition-transform ${
+                  pullReady ? 'translate-y-0.5 text-white' : 'animate-bounce text-sky-600'
+                }`}
+              />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Main Profile & PIN Indicators (Vertically Centered) */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center text-center py-3"
+        style={{
+          transform:
+            pullOffset > 0 ? `translate3d(0, ${Math.round(pullOffset * 0.35)}px, 0)` : undefined,
+        }}
+        className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center text-center py-2"
       >
         {mode === 'setup' ? (
           <div className="relative mb-3.5 flex flex-col items-center">
@@ -193,8 +426,8 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             </div>
           </div>
         ) : (
-          <div className="relative mb-3.5">
-            <div className="p-1 rounded-full bg-gradient-to-tr from-sky-600 via-sky-400 to-sky-100 shadow-xl shadow-sky-600/20">
+          <div className="relative mb-3">
+            <div className="p-1 rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shadow-xl shadow-sky-600/20">
               <img
                 src={avatar.src}
                 alt={displayName}
@@ -211,7 +444,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           </div>
         )}
 
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {title}
         </h1>
         {user?.email && (
@@ -219,19 +452,19 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             {user.email}
           </span>
         )}
-        <p className="text-xs text-slate-500 mt-2 max-w-[290px] leading-relaxed">
+        <p className="text-xs text-slate-500 mt-1.5 max-w-[290px] leading-relaxed">
           {subtitle}
         </p>
 
         {mode === 'unlock' && (
-          <span className="mt-2.5 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-50/90 border border-sky-200/80 text-[10.5px] font-extrabold text-sky-700">
+          <span className="mt-2 inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-sky-50/90 border border-sky-200/80 text-[10px] font-extrabold text-sky-700">
             <Sparkles size={11} /> Akses Cepat Brankas
           </span>
         )}
 
         {/* 6 PIN Dots inside Frosted Glass Pill */}
         <div
-          className={`mt-5 mb-3.5 px-6 py-3.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-sm flex items-center gap-4 ${
+          className={`mt-4 mb-3 px-6 py-3.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/90 shadow-sm flex items-center gap-4 ${
             shake ? 'animate-pin-shake border-rose-300 bg-rose-50/50' : ''
           }`}
         >
@@ -252,7 +485,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           })}
         </div>
 
-        <div className="min-h-[38px] flex items-center justify-center px-2">
+        <div className="min-h-[34px] flex items-center justify-center px-2">
           {cooldownRemainingSec > 0 ? (
             <div className="px-4 py-2 rounded-2xl bg-rose-50/95 border border-rose-200 shadow-sm text-xs font-bold flex items-center gap-2 text-rose-600">
               <AlertTriangle size={15} className="shrink-0" />
@@ -281,8 +514,8 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       </motion.div>
 
       {/* Bottom Full-Width Tactile Vault Keypad + Copyright Footer */}
-      <div className="relative z-10 w-full max-w-md mx-auto space-y-4 pb-3">
-        <div className="grid grid-cols-3 gap-3 w-full">
+      <div className="relative z-10 w-full max-w-md mx-auto space-y-3.5 pb-2.5">
+        <div className="grid grid-cols-3 gap-2.5 w-full">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
             <motion.button
               key={num}
@@ -290,7 +523,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
               type="button"
               disabled={busy || cooldownRemainingSec > 0}
               onClick={() => appendDigit(num)}
-              className="finora-keypad-btn h-[66px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
+              className="finora-keypad-btn h-[64px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
             >
               {num}
             </motion.button>
@@ -305,7 +538,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             type="button"
             disabled={busy || cooldownRemainingSec > 0}
             onClick={() => appendDigit('0')}
-            className="finora-keypad-btn h-[66px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
+            className="finora-keypad-btn h-[64px] rounded-full disabled:opacity-40 font-mono text-[25px] font-bold text-slate-900 transition-all flex items-center justify-center cursor-pointer select-none"
           >
             0
           </motion.button>
@@ -315,9 +548,9 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
             disabled={busy || digits.length === 0}
             onClick={backspace}
             aria-label="Hapus digit"
-            className="h-[66px] rounded-full bg-white/85 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:bg-rose-100 disabled:opacity-30 border border-slate-200/80 shadow-sm text-slate-600 transition-all flex items-center justify-center cursor-pointer"
+            className="h-[64px] rounded-full bg-white/85 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 active:bg-rose-100 disabled:opacity-30 border border-slate-200/80 shadow-sm text-slate-600 transition-all flex items-center justify-center cursor-pointer"
           >
-            <Delete size={24} />
+            <Delete size={23} />
           </motion.button>
         </div>
 
@@ -325,6 +558,17 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           &copy; {new Date().getFullYear()} M Rakha Syamputra
         </footer>
       </div>
+
+      {/* Livin'-style Intip Saldo Pull-Down Drawer */}
+      <PeekBalanceDrawer
+        open={peekOpen}
+        onClose={() => setPeekOpen(false)}
+        displayName={displayName}
+        activeWallets={activePeekWallets}
+        excludedWallets={excludedPeekWallets}
+        totalNetBalance={totalPeekBalance}
+        isLoading={peekQuery.isLoading}
+      />
     </div>
   );
 }

@@ -152,7 +152,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
     readSavedAccounts()
   );
   const [pinStatus, setPinStatus] = useState<PinGateStatus>('checking');
-  const [hideBalance, setHideBalance] = useState(false);
+  const [hideBalance, setHideBalance] = useState(true);
   const [theme, setTheme] = useState<ThemePreference>(() => {
     return normalizeThemePreference(localStorage.getItem('rakha_finance_color_theme'));
   });
@@ -248,10 +248,12 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
 
       if (!userSettings || !userSettings.pin_hash || !userSettings.pin_salt) {
         setSettings(userSettings);
+        setHideBalance(true);
         setPinStatus('needs-setup');
       } else {
         setSettings(userSettings);
-        setHideBalance(Boolean(userSettings.hide_balance_default));
+        // Selalu sembunyikan saldo secara default saat pertama membuka sesi / aplikasi
+        setHideBalance(true);
         const localBudgetRaw = localStorage.getItem(`rakha_finance_monthly_budget_${currentUser.id}`);
         if (typeof userSettings.monthly_budget_limit === 'number' && userSettings.monthly_budget_limit >= 0) {
           setMonthlyBudgetState(userSettings.monthly_budget_limit);
@@ -316,6 +318,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
 
   const lockNow = useCallback(() => {
     if (settings?.pin_hash) {
+      setHideBalance(true);
       setPinStatus('locked');
     }
   }, [settings?.pin_hash]);
@@ -440,7 +443,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       auto_lock_minutes: settings?.auto_lock_minutes ?? 5,
       currency: 'IDR',
       theme,
-      hide_balance_default: hideBalance,
+      hide_balance_default: true,
     });
     setSettings(saved);
     writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
@@ -504,7 +507,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       auto_lock_minutes: settings.auto_lock_minutes,
       currency: settings.currency,
       theme,
-      hide_balance_default: hideBalance,
+      hide_balance_default: true,
     });
     setSettings(updated);
     writeAttemptState(user.id, { failedCount: 0, cooldownUntil: 0 });
@@ -526,7 +529,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       auto_lock_minutes: settings.auto_lock_minutes,
       currency: settings.currency,
       theme: normalized,
-      hide_balance_default: hideBalance,
+      hide_balance_default: true,
     });
     setSettings(updated);
   };
@@ -540,7 +543,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       currency: settings.currency,
       theme,
       monthly_budget_limit: monthlyBudgetLimit,
-      hide_balance_default: hideBalance,
+      hide_balance_default: true,
     });
     setSettings(updated);
   };
@@ -558,7 +561,7 @@ export function FinanceAuthProvider({ children }: { children: ReactNode }) {
       currency: settings.currency,
       theme,
       monthly_budget_limit: clean,
-      hide_balance_default: hideBalance,
+      hide_balance_default: true,
     });
     setSettings(updated);
   };
