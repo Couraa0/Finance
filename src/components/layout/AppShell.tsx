@@ -58,13 +58,11 @@ function shouldIgnorePageSwipe(target: EventTarget | null): boolean {
     ) {
       return true;
     }
-    const style = window.getComputedStyle(node);
-    const overflowX = style.overflowX;
-    if (
-      (overflowX === 'auto' || overflowX === 'scroll') &&
-      node.scrollWidth > node.clientWidth + 4
-    ) {
-      return true;
+    if (node.scrollWidth > node.clientWidth + 4) {
+      const overflowX = window.getComputedStyle(node).overflowX;
+      if (overflowX === 'auto' || overflowX === 'scroll') {
+        return true;
+      }
     }
     node = node.parentElement;
   }
@@ -128,6 +126,10 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     const start = swipeStartRef.current;
     if (!start) return;
+    if (e.defaultPrevented) {
+      swipeDirRef.current = 'vertical';
+      return;
+    }
     const t = e.touches[0];
     if (!t) return;
 

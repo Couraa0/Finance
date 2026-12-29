@@ -62,11 +62,15 @@
 }
 
 @layer base {
+  html {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-slate-50/60 text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-900;
     font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
 }
@@ -256,22 +260,16 @@
 
 @keyframes threadsDollarWave {
   0% {
-    stroke-dasharray: 28 72;
     stroke-dashoffset: 100;
   }
-  50% {
-    stroke-dasharray: 56 44;
-    stroke-dashoffset: 25;
-  }
   100% {
-    stroke-dasharray: 28 72;
-    stroke-dashoffset: -100;
+    stroke-dashoffset: 0;
   }
 }
 
 @keyframes threadsStemPulse {
   0%, 100% {
-    opacity: 0.42;
+    opacity: 0.48;
   }
   50% {
     opacity: 1;
@@ -280,10 +278,10 @@
 
 @keyframes threadsOrbitSpin {
   0% {
-    transform: rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg);
   }
   100% {
-    transform: rotate(360deg);
+    transform: translate3d(0, 0, 0) rotate(360deg);
   }
 }
 
@@ -306,15 +304,17 @@
 }
 
 .animate-threads-dollar-wave {
-  animation: threadsDollarWave 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  stroke-dasharray: 44 56;
+  animation: threadsDollarWave 0.95s linear infinite;
 }
 
 .animate-threads-stem-pulse {
-  animation: threadsStemPulse 1.15s ease-in-out infinite;
+  animation: threadsStemPulse 1.05s ease-in-out infinite;
 }
 
 .animate-threads-orbit {
-  animation: threadsOrbitSpin 1.25s linear infinite;
+  will-change: transform;
+  animation: threadsOrbitSpin 1.05s linear infinite;
 }
 
 .animate-threads-orbit-slow {

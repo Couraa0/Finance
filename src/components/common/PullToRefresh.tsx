@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface PullToRefreshProps {
   onRefresh: () => Promise<unknown> | void;
@@ -6,20 +6,34 @@ interface PullToRefreshProps {
   disabled?: boolean;
 }
 
-const THRESHOLD = 64;
-const MAX_PULL = 112;
+const TRIGGER_OFFSET = 58;
+const MAX_OFFSET = 96;
 const REFRESH_HOLD_OFFSET = 54;
+const DAMPING_TAU = 128;
+const PULL_SLOP = 8;
+const GLYPH_STAGE_HEIGHT = 40;
+const MIN_REFRESH_MS = 620;
+const SPRING_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const POP_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+const DOLLAR_CURVE_PATH =
+  'M 23.4 11.6 C 23.4 8.8 21.1 7.4 18 7.4 C 14.5 7.4 12.3 9.2 12.3 12.1 C 12.3 15.3 15.2 16.7 18 17.8 C 20.8 18.9 23.7 20.3 23.7 23.6 C 23.7 26.7 21.3 28.6 18 28.6 C 14.6 28.6 12.4 26.9 12.4 24.2';
 
 function hasScrolledAncestor(el: EventTarget | null): boolean {
   let node = el instanceof HTMLElement ? el : null;
   while (node && node !== document.body && node !== document.documentElement) {
-    if (node.dataset.noPullRefresh === 'true' || node.getAttribute('role') === 'dialog') {
+    if (
+      node.dataset.noPullRefresh === 'true' ||
+      node.getAttribute('role') === 'dialog'
+    ) {
       return true;
     }
-    const style = window.getComputedStyle(node);
-    const overflowY = style.overflowY;
-    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollTop > 0) {
-      return true;
+    // Fast-path: check scrollTop > 0 before getComputedStyle to avoid style thrashing
+    if (node.scrollTop > 0) {
+      const overflowY = window.getComputedStyle(node).overflowY;
+      if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') {
+        return true;
+      }
     }
     node = node.parentElement;
   }
@@ -27,296 +41,523 @@ function hasScrolledAncestor(el: EventTarget | null): boolean {
 }
 
 /**
- * Threads-inspired pure minimalist "$" vector glyph:
- * - Saat ditarik (pulling): garis vertikal & kurva S pada simbol "$" tergambar
- *   secara progresif mengikuti tarikan jari (stroke-dashoffset 100 -> 0).
- * - Saat melewati ambang (ready): efek pop halus + pendaran aksen.
- * - Saat menyegarkan (refreshing): gelombang garis mengalir kontinu sepanjang
- *   jalur kurva "$" disertai cincin orbit tipis — tanpa teks apa pun.
+ * GPU-composited Pull-to-Refresh (60/120fps):
+ * - Zero React re-render saat jari menarik (100% direct DOM + requestAnimationFrame).
+ * - Zero layout reflow: tidak pernah mengubah `height`, murni `translate3d` & `opacity`.
+ * - Non-passive `touchmove` mencegah konflik rubber-band bawaan browser saat aktif menarik.
  */
-function ThreadsDollarGlyph({
-  progress,
-  refreshing,
-  ready,
-}: {
-  progress: number;
-  refreshing: boolean;
-  ready: boolean;
-}) {
-  const clamped = Math.max(0, Math.min(1, progress));
-  // Stem mulai tergambar lebih dulu, diikuti kurva S "$"
-  const stemProgress = Math.min(1, clamped / 0.55);
-  const curveProgress = Math.max(0, Math.min(1, (clamped - 0.1) / 0.9));
-  const scale = refreshing ? 1 : ready ? 1.08 : 0.72 + clamped * 0.28;
-
-  const dollarCurvePath =
-    'M 23.4 11.6 C 23.4 8.8 21.1 7.4 18 7.4 C 14.5 7.4 12.3 9.2 12.3 12.1 C 12.3 15.3 15.2 16.7 18 17.8 C 20.8 18.9 23.7 20.3 23.7 23.6 C 23.7 26.7 21.3 28.6 18 28.6 C 14.6 28.6 12.4 26.9 12.4 24.2';
-
-  return (
-    <div
-      className="relative w-10 h-10 flex items-center justify-center select-none"
-      style={{
-        transform: `scale(${scale})`,
-        transition: refreshing || ready ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-      }}
-    >
-      {/* Soft ambient halo when threshold reached or refreshing */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0.5 rounded-full bg-sky-400/20 blur-md transition-opacity duration-200 ${
-          ready || refreshing ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
-
-      {/* Outer precision progress / orbital arc (HTML-level SVG spin for 100% iOS Safari compatibility) */}
-      {refreshing ? (
-        <svg
-          viewBox="0 0 36 36"
-          className="absolute inset-0 m-auto w-9 h-9 animate-threads-orbit"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            pathLength={100}
-            stroke="rgb(var(--rf-600))"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeDasharray="30 70"
-          />
-        </svg>
-      ) : null}
-
-      <svg
-        viewBox="0 0 36 36"
-        className="relative w-9 h-9 overflow-visible"
-        fill="none"
-        aria-hidden="true"
-      >
-        {/* Subtle outer circular track */}
-        <circle
-          cx="18"
-          cy="18"
-          r="15.5"
-          stroke="rgb(var(--rf-600) / 0.12)"
-          strokeWidth="1.5"
-        />
-
-        {!refreshing && (
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            pathLength={100}
-            stroke="rgb(var(--rf-600) / 0.55)"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeDasharray={100}
-            strokeDashoffset={100 - clamped * 100}
-            transform="rotate(-90 18 18)"
-          />
-        )}
-
-        {/* Base ghost "$" silhouette */}
-        <line
-          x1="18"
-          y1="4.6"
-          x2="18"
-          y2="31.4"
-          stroke="rgb(var(--rf-600) / 0.16)"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
-        <path
-          d={dollarCurvePath}
-          stroke="rgb(var(--rf-600) / 0.16)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Active animated "$" vertical spine */}
-        <line
-          x1="18"
-          y1="4.6"
-          x2="18"
-          y2="31.4"
-          pathLength={100}
-          stroke="rgb(var(--rf-600))"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-          className={refreshing ? 'animate-threads-stem-pulse' : undefined}
-          strokeDasharray={refreshing ? undefined : 100}
-          strokeDashoffset={refreshing ? undefined : 100 - stemProgress * 100}
-        />
-
-        {/* Active animated "$" S-curve (draws on pull, waves continuously like Threads on refresh) */}
-        <path
-          d={dollarCurvePath}
-          pathLength={100}
-          stroke="rgb(var(--rf-600))"
-          strokeWidth="2.65"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={refreshing ? 'animate-threads-dollar-wave' : undefined}
-          strokeDasharray={refreshing ? undefined : 100}
-          strokeDashoffset={refreshing ? undefined : 100 - curveProgress * 100}
-        />
-      </svg>
-    </div>
-  );
-}
-
 export function PullToRefresh({
   onRefresh,
   children,
   disabled = false,
 }: PullToRefreshProps) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const glyphScaleRef = useRef<HTMLDivElement>(null);
+  const glyphPopRef = useRef<HTMLDivElement>(null);
+  const haloRef = useRef<HTMLDivElement>(null);
+  const ringCircleRef = useRef<SVGCircleElement>(null);
+  const stemLineRef = useRef<SVGLineElement>(null);
+  const curvePathRef = useRef<SVGPathElement>(null);
+
+  const onRefreshRef = useRef(onRefresh);
+  const disabledRef = useRef(disabled);
+
+  useEffect(() => {
+    onRefreshRef.current = onRefresh;
+    disabledRef.current = disabled;
+  }, [onRefresh, disabled]);
+
   const startYRef = useRef<number | null>(null);
   const startXRef = useRef<number | null>(null);
   const activePullRef = useRef(false);
+  const refreshingRef = useRef(false);
   const vibratedRef = useRef(false);
+  const readyRef = useRef(false);
+  const layerPromotedRef = useRef(false);
+  const currentOffsetRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
+  const cleanupTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
-  const [pullDistance, setPullDistance] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    const root = rootRef.current;
+    if (!root) return;
 
-  const resetGesture = useCallback(() => {
-    startYRef.current = null;
-    startXRef.current = null;
-    activePullRef.current = false;
-    vibratedRef.current = false;
+    const clearCleanupTimer = () => {
+      if (cleanupTimerRef.current !== null) {
+        window.clearTimeout(cleanupTimerRef.current);
+        cleanupTimerRef.current = null;
+      }
+    };
+
+    const cancelPendingRaf = () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+
+    const resetTouchTracking = () => {
+      startYRef.current = null;
+      startXRef.current = null;
+      activePullRef.current = false;
+      vibratedRef.current = false;
+    };
+
+    const promoteLayers = () => {
+      clearCleanupTimer();
+      const content = contentRef.current;
+      const stage = stageRef.current;
+      const glyphScale = glyphScaleRef.current;
+      if (!layerPromotedRef.current) {
+        layerPromotedRef.current = true;
+        if (content) content.style.willChange = 'transform';
+        if (stage) stage.style.willChange = 'transform, opacity';
+      }
+      if (content) content.style.transition = 'none';
+      if (stage) stage.style.transition = 'none';
+      if (glyphScale) glyphScale.style.transition = 'none';
+      if (ringCircleRef.current) ringCircleRef.current.style.opacity = '1';
+    };
+
+    const scheduleIdleCleanup = (delayMs: number) => {
+      clearCleanupTimer();
+      cleanupTimerRef.current = window.setTimeout(() => {
+        cleanupTimerRef.current = null;
+        if (activePullRef.current || refreshingRef.current) return;
+        const content = contentRef.current;
+        const stage = stageRef.current;
+        const glyphScale = glyphScaleRef.current;
+        if (content) {
+          content.style.transition = '';
+          content.style.transform = '';
+          content.style.willChange = '';
+        }
+        if (stage) {
+          stage.style.transition = '';
+          stage.style.transform = '';
+          stage.style.opacity = '';
+          stage.style.willChange = '';
+        }
+        if (glyphScale) {
+          glyphScale.style.transition = '';
+          glyphScale.style.transform = '';
+        }
+        if (glyphPopRef.current) {
+          glyphPopRef.current.style.transform = '';
+        }
+        if (haloRef.current) {
+          haloRef.current.style.opacity = '';
+        }
+        if (ringCircleRef.current) {
+          ringCircleRef.current.style.strokeDashoffset = '';
+          ringCircleRef.current.style.opacity = '';
+        }
+        if (stemLineRef.current) {
+          stemLineRef.current.style.strokeDashoffset = '';
+        }
+        if (curvePathRef.current) {
+          curvePathRef.current.style.strokeDashoffset = '';
+        }
+        currentOffsetRef.current = 0;
+        layerPromotedRef.current = false;
+      }, delayMs);
+    };
+
+    const flushPullFrame = () => {
+      rafIdRef.current = null;
+      if (!activePullRef.current || refreshingRef.current) return;
+
+      const offset = currentOffsetRef.current;
+      const clamped = Math.max(0, Math.min(1, offset / TRIGGER_OFFSET));
+      const ready = offset >= TRIGGER_OFFSET;
+      const stageY = offset * 0.5 - GLYPH_STAGE_HEIGHT * 0.5;
+      const opacity = offset <= 2 ? 0 : Math.min(1, clamped * 1.35);
+      const scale = 0.72 + clamped * 0.28;
+
+      if (contentRef.current) {
+        contentRef.current.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+      }
+      if (stageRef.current) {
+        stageRef.current.style.transform = `translate3d(0, ${stageY.toFixed(2)}px, 0)`;
+        stageRef.current.style.opacity = opacity.toFixed(3);
+      }
+      if (glyphScaleRef.current) {
+        glyphScaleRef.current.style.transform = `scale(${scale.toFixed(3)})`;
+      }
+
+      if (ready !== readyRef.current) {
+        readyRef.current = ready;
+        if (glyphPopRef.current) {
+          glyphPopRef.current.style.transform = ready ? 'scale(1.09)' : 'scale(1)';
+        }
+        if (haloRef.current) {
+          haloRef.current.style.opacity = ready ? '1' : '0';
+        }
+      }
+
+      const stemProgress = Math.min(1, clamped / 0.55);
+      const curveProgress = Math.max(0, Math.min(1, (clamped - 0.08) / 0.92));
+
+      if (ringCircleRef.current) {
+        ringCircleRef.current.style.strokeDashoffset = (100 - clamped * 100).toFixed(2);
+      }
+      if (stemLineRef.current) {
+        stemLineRef.current.style.strokeDashoffset = (100 - stemProgress * 100).toFixed(2);
+      }
+      if (curvePathRef.current) {
+        curvePathRef.current.style.strokeDashoffset = (100 - curveProgress * 100).toFixed(2);
+      }
+    };
+
+    const snapToZero = (durationMs = 260) => {
+      cancelPendingRaf();
+      readyRef.current = false;
+      currentOffsetRef.current = 0;
+
+      const content = contentRef.current;
+      const stage = stageRef.current;
+      const glyphScale = glyphScaleRef.current;
+
+      if (content) {
+        content.style.transition = `transform ${durationMs}ms ${SPRING_EASE}`;
+        content.style.transform = 'translate3d(0, 0px, 0)';
+      }
+      if (stage) {
+        stage.style.transition = `transform ${durationMs}ms ${SPRING_EASE}, opacity ${Math.round(
+          durationMs * 0.78
+        )}ms ease-out`;
+        stage.style.transform = `translate3d(0, ${-GLYPH_STAGE_HEIGHT * 0.5}px, 0)`;
+        stage.style.opacity = '0';
+      }
+      if (glyphScale) {
+        glyphScale.style.transition = `transform ${durationMs}ms ${SPRING_EASE}`;
+        glyphScale.style.transform = 'scale(0.72)';
+      }
+      if (glyphPopRef.current) {
+        glyphPopRef.current.style.transform = 'scale(1)';
+      }
+      if (haloRef.current) {
+        haloRef.current.style.opacity = '0';
+      }
+
+      scheduleIdleCleanup(durationMs + 24);
+    };
+
+    const handleTouchStart = (e: globalThis.TouchEvent) => {
+      if (disabledRef.current || refreshingRef.current) return;
+      if (e.touches.length !== 1) return;
+      if (window.scrollY > 2) return;
+      if (hasScrolledAncestor(e.target)) return;
+
+      const touch = e.touches[0];
+      if (!touch) return;
+      startYRef.current = touch.clientY;
+      startXRef.current = touch.clientX;
+      activePullRef.current = false;
+      vibratedRef.current = false;
+    };
+
+    const handleTouchMove = (e: globalThis.TouchEvent) => {
+      if (disabledRef.current || refreshingRef.current) return;
+      if (startYRef.current === null || startXRef.current === null) return;
+      const touch = e.touches[0];
+      if (!touch) return;
+
+      const dy = touch.clientY - startYRef.current;
+      const dx = touch.clientX - startXRef.current;
+
+      if (!activePullRef.current) {
+        if (dy < -PULL_SLOP) {
+          resetTouchTracking();
+          return;
+        }
+        if (Math.abs(dx) > PULL_SLOP && Math.abs(dx) >= dy) {
+          resetTouchTracking();
+          return;
+        }
+        if (dy < PULL_SLOP) return;
+        if (dy <= Math.abs(dx) * 1.15 || window.scrollY > 2) {
+          resetTouchTracking();
+          return;
+        }
+        activePullRef.current = true;
+        promoteLayers();
+      }
+
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+
+      const effectiveDy = Math.max(0, dy - PULL_SLOP);
+      const damped =
+        effectiveDy <= 0 ? 0 : MAX_OFFSET * (1 - Math.exp(-effectiveDy / DAMPING_TAU));
+
+      currentOffsetRef.current = damped;
+
+      if (damped >= TRIGGER_OFFSET && !vibratedRef.current) {
+        vibratedRef.current = true;
+        try {
+          navigator.vibrate?.(10);
+        } catch {
+          // ignore unsupported vibrate API
+        }
+      } else if (damped < TRIGGER_OFFSET - 6 && vibratedRef.current) {
+        vibratedRef.current = false;
+      }
+
+      if (rafIdRef.current === null) {
+        rafIdRef.current = window.requestAnimationFrame(flushPullFrame);
+      }
+    };
+
+    const triggerRefreshCycle = async () => {
+      cancelPendingRaf();
+      refreshingRef.current = true;
+      readyRef.current = false;
+      currentOffsetRef.current = REFRESH_HOLD_OFFSET;
+
+      // Clear curve inline dashoffset so CSS wave keyframe takes over; keep stem solid
+      if (stemLineRef.current) stemLineRef.current.style.strokeDashoffset = '0';
+      if (curvePathRef.current) curvePathRef.current.style.strokeDashoffset = '';
+      if (ringCircleRef.current) ringCircleRef.current.style.opacity = '0';
+
+      const holdStageY = REFRESH_HOLD_OFFSET * 0.5 - GLYPH_STAGE_HEIGHT * 0.5;
+      if (contentRef.current) {
+        contentRef.current.style.transition = `transform 250ms ${SPRING_EASE}`;
+        contentRef.current.style.transform = `translate3d(0, ${REFRESH_HOLD_OFFSET}px, 0)`;
+      }
+      if (stageRef.current) {
+        stageRef.current.style.transition = `transform 250ms ${SPRING_EASE}, opacity 180ms ease-out`;
+        stageRef.current.style.transform = `translate3d(0, ${holdStageY}px, 0)`;
+        stageRef.current.style.opacity = '1';
+      }
+      if (glyphScaleRef.current) {
+        glyphScaleRef.current.style.transition = `transform 240ms ${SPRING_EASE}`;
+        glyphScaleRef.current.style.transform = 'scale(1)';
+      }
+      if (glyphPopRef.current) {
+        glyphPopRef.current.style.transform = 'scale(1)';
+      }
+      if (haloRef.current) {
+        haloRef.current.style.opacity = '1';
+      }
+
+      setRefreshing(true);
+
+      // Let the compositor commit the release transition frame before running heavy fetch/query updates
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => resolve());
+      });
+
+      const startedAt = performance.now();
+      try {
+        await onRefreshRef.current();
+      } finally {
+        const elapsed = performance.now() - startedAt;
+        const remaining = Math.max(0, MIN_REFRESH_MS - elapsed);
+        if (remaining > 0) {
+          await new Promise((r) => window.setTimeout(r, remaining));
+        }
+        if (mountedRef.current) {
+          // Keep "$" fully drawn while collapsing smoothly
+          if (stemLineRef.current) stemLineRef.current.style.strokeDashoffset = '0';
+          if (curvePathRef.current) curvePathRef.current.style.strokeDashoffset = '0';
+          refreshingRef.current = false;
+          setRefreshing(false);
+          snapToZero(280);
+        }
+      }
+    };
+
+    const handleTouchEnd = () => {
+      if (!activePullRef.current) {
+        resetTouchTracking();
+        return;
+      }
+      const reached = currentOffsetRef.current >= TRIGGER_OFFSET;
+      resetTouchTracking();
+
+      if (!reached) {
+        snapToZero(260);
+        return;
+      }
+
+      void triggerRefreshCycle();
+    };
+
+    const handleTouchCancel = () => {
+      const wasActive = activePullRef.current;
+      resetTouchTracking();
+      if (wasActive && !refreshingRef.current) {
+        snapToZero(240);
+      }
+    };
+
+    root.addEventListener('touchstart', handleTouchStart, { passive: true });
+    root.addEventListener('touchmove', handleTouchMove, { passive: false });
+    root.addEventListener('touchend', handleTouchEnd, { passive: true });
+    root.addEventListener('touchcancel', handleTouchCancel, { passive: true });
+
+    return () => {
+      mountedRef.current = false;
+      cancelPendingRaf();
+      clearCleanupTimer();
+      root.removeEventListener('touchstart', handleTouchStart);
+      root.removeEventListener('touchmove', handleTouchMove);
+      root.removeEventListener('touchend', handleTouchEnd);
+      root.removeEventListener('touchcancel', handleTouchCancel);
+    };
   }, []);
 
-  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    if (disabled || refreshing) return;
-    if (window.scrollY > 2) return;
-    if (hasScrolledAncestor(e.target)) return;
-    const touch = e.touches[0];
-    if (!touch) return;
-    startYRef.current = touch.clientY;
-    startXRef.current = touch.clientX;
-    activePullRef.current = false;
-    vibratedRef.current = false;
-  };
-
-  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    if (disabled || refreshing) return;
-    if (startYRef.current === null || startXRef.current === null) return;
-    const touch = e.touches[0];
-    if (!touch) return;
-
-    const dy = touch.clientY - startYRef.current;
-    const dx = touch.clientX - startXRef.current;
-
-    if (!activePullRef.current) {
-      if (dy < 8) {
-        if (dy < -8) resetGesture();
-        return;
-      }
-      if (Math.abs(dx) > dy) {
-        resetGesture();
-        return;
-      }
-      if (window.scrollY > 2) {
-        resetGesture();
-        return;
-      }
-      activePullRef.current = true;
-    }
-
-    if (dy <= 0) {
-      setPullDistance(0);
-      return;
-    }
-
-    // Hyperbolic rubber-band resistance (semakin ditarik, semakin kenyal seperti native iOS/Threads)
-    const damped = MAX_PULL * (1 - Math.exp(-dy / 175));
-    setPullDistance(damped);
-
-    if (damped >= THRESHOLD && !vibratedRef.current) {
-      vibratedRef.current = true;
-      try {
-        navigator.vibrate?.(12);
-      } catch {
-        // ignore unsupported vibrate API
-      }
-    } else if (damped < THRESHOLD - 6 && vibratedRef.current) {
-      vibratedRef.current = false;
-    }
-  };
-
-  const handleTouchEnd = async () => {
-    if (!activePullRef.current) {
-      resetGesture();
-      return;
-    }
-    const reached = pullDistance >= THRESHOLD;
-    resetGesture();
-
-    if (!reached) {
-      setPullDistance(0);
-      return;
-    }
-
-    setRefreshing(true);
-    setPullDistance(THRESHOLD);
-    const startTime = Date.now();
-    try {
-      await onRefresh();
-    } finally {
-      const elapsed = Date.now() - startTime;
-      const wait = Math.max(0, 850 - elapsed);
-      if (wait > 0) {
-        await new Promise((r) => setTimeout(r, wait));
-      }
-      setRefreshing(false);
-      setPullDistance(0);
-    }
-  };
-
-  const progress = Math.min(1, pullDistance / THRESHOLD);
-  const ready = pullDistance >= THRESHOLD;
-  const visible = pullDistance > 4 || refreshing;
-  const contentOffset = refreshing
-    ? REFRESH_HOLD_OFFSET
-    : Math.round(pullDistance * 0.72);
-
   return (
-    <div
-      className="flex-1 flex flex-col relative"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={() => void handleTouchEnd()}
-      onTouchCancel={() => {
-        resetGesture();
-        if (!refreshing) setPullDistance(0);
-      }}
-    >
-      {/* Threads-style Top Reveal Stage — Icon "$" Only, Zero Text */}
+    <div ref={rootRef} className="flex-1 flex flex-col relative">
+      {/* Fixed-box Top Reveal Stage: zero height mutation, pure GPU translate3d + opacity */}
       <div
         aria-live="polite"
         aria-label={refreshing ? 'Menyegarkan data' : undefined}
-        style={{
-          height: `${contentOffset}px`,
-          opacity: visible ? Math.min(1, progress * 1.35) : 0,
-        }}
-        className={`w-full flex items-center justify-center overflow-hidden pointer-events-none select-none ${
-          activePullRef.current
-            ? ''
-            : 'transition-[height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
-        }`}
+        className="absolute inset-x-0 top-0 h-28 overflow-hidden pointer-events-none select-none z-0"
       >
-        <ThreadsDollarGlyph
-          progress={refreshing ? 1 : progress}
-          refreshing={refreshing}
-          ready={ready}
-        />
+        <div
+          ref={stageRef}
+          className="w-full h-10 flex items-center justify-center opacity-0 -translate-y-5"
+        >
+          <div
+            ref={glyphScaleRef}
+            style={{ contain: 'layout style paint' }}
+            className="w-10 h-10 flex items-center justify-center scale-[0.72]"
+          >
+            <div
+              ref={glyphPopRef}
+              style={{ transition: `transform 200ms ${POP_EASE}` }}
+              className="relative w-10 h-10 flex items-center justify-center"
+            >
+              {/* Theme-aware GPU-friendly radial glow (replaces expensive CSS filter blur) */}
+              <div
+                ref={haloRef}
+                aria-hidden="true"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgb(var(--rf-400) / 0.34) 0%, rgb(var(--rf-400) / 0.12) 48%, transparent 72%)',
+                }}
+                className="absolute -inset-1 rounded-full opacity-0 transition-opacity duration-200"
+              />
+
+              {/* Outer orbital arc during active refresh */}
+              <svg
+                viewBox="0 0 36 36"
+                className={`absolute inset-0 m-auto w-9 h-9 transition-opacity duration-150 ${
+                  refreshing ? 'opacity-100 animate-threads-orbit' : 'opacity-0'
+                }`}
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  pathLength={100}
+                  stroke="rgb(var(--rf-600))"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeDasharray="30 70"
+                />
+              </svg>
+
+              {/* Main "$" glyph vector */}
+              <svg
+                viewBox="0 0 36 36"
+                className="relative w-9 h-9 overflow-visible"
+                fill="none"
+                aria-hidden="true"
+              >
+                {/* Subtle outer circular track */}
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  stroke="rgb(var(--rf-600) / 0.12)"
+                  strokeWidth="1.5"
+                />
+
+                {/* Pull progress arc */}
+                <circle
+                  ref={ringCircleRef}
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  pathLength={100}
+                  stroke="rgb(var(--rf-600) / 0.55)"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeDasharray={100}
+                  strokeDashoffset={100}
+                  className="transition-opacity duration-150"
+                  transform="rotate(-90 18 18)"
+                />
+
+                {/* Base ghost "$" silhouette */}
+                <line
+                  x1="18"
+                  y1="4.6"
+                  x2="18"
+                  y2="31.4"
+                  stroke="rgb(var(--rf-600) / 0.16)"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={DOLLAR_CURVE_PATH}
+                  stroke="rgb(var(--rf-600) / 0.16)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+
+                {/* Active animated "$" vertical spine */}
+                <line
+                  ref={stemLineRef}
+                  x1="18"
+                  y1="4.6"
+                  x2="18"
+                  y2="31.4"
+                  pathLength={100}
+                  stroke="rgb(var(--rf-600))"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeDasharray={100}
+                  strokeDashoffset={100}
+                  className={refreshing ? 'animate-threads-stem-pulse' : undefined}
+                />
+
+                {/* Active animated "$" S-curve */}
+                <path
+                  ref={curvePathRef}
+                  d={DOLLAR_CURVE_PATH}
+                  pathLength={100}
+                  stroke="rgb(var(--rf-600))"
+                  strokeWidth="2.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray={100}
+                  strokeDashoffset={100}
+                  className={refreshing ? 'animate-threads-dollar-wave' : undefined}
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Content Wrapper */}
-      <div className="flex-1 flex flex-col">{children}</div>
+      {/* Content Wrapper: stays transform: none when idle so fixed modals work normally */}
+      <div ref={contentRef} className="relative z-10 flex-1 flex flex-col">
+        {children}
+      </div>
     </div>
   );
 }
