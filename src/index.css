@@ -2,21 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 4 App Color Palettes (Biru default, Hijau, Hitam, Pink) */
+/* 4 App Color Palettes (Biru Royal-Periwinkle default, Hijau Mint, Hitam, Pink) */
 :root,
 :root[data-theme='blue'] {
   color-scheme: light;
-  --rf-50: 240 249 255;
-  --rf-100: 224 242 254;
-  --rf-200: 186 230 253;
-  --rf-300: 125 211 252;
-  --rf-400: 56 189 248;
-  --rf-500: 14 165 233;
-  --rf-600: 2 132 199;
-  --rf-700: 3 105 161;
-  --rf-800: 7 89 133;
-  --rf-900: 12 74 110;
-  --rf-950: 8 47 73;
+  --rf-50: 242 246 255;
+  --rf-100: 226 236 255;
+  --rf-200: 195 215 252;
+  --rf-300: 147 184 253;
+  --rf-400: 92 149 252;
+  --rf-500: 40 117 251;
+  --rf-600: 31 94 228;
+  --rf-700: 30 63 178;
+  --rf-800: 23 45 135;
+  --rf-900: 14 27 92;
+  --rf-950: 3 14 80;
 }
 
 :root[data-theme='green'] {
@@ -90,43 +90,48 @@
   }
 }
 
-/* Luxury Pearl & Theme-Tinted Ambient Mesh Canvas */
+/* Soft Airy Pastel-Snow Canvas */
 .finance-canvas {
-  background-color: #f6f8fc;
+  background-color: #f6f8fd;
   background-image:
-    radial-gradient(ellipse 85% 48% at 8% -4%, rgb(var(--rf-200) / 0.42) 0px, transparent 62%),
-    radial-gradient(ellipse 75% 42% at 94% 2%, rgb(var(--rf-100) / 0.72) 0px, transparent 58%),
-    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92) 0px, transparent 64%),
-    linear-gradient(180deg, #ffffff 0%, #f7f9fc 38%, #eff3f9 100%);
+    radial-gradient(ellipse 90% 44% at 50% 0%, rgb(var(--rf-100) / 0.72) 0px, transparent 62%),
+    linear-gradient(180deg, #f8faff 0%, #f5f7fc 48%, #f0f4fb 100%);
 }
 
-/* Richer Auth / Private Vault Ambient Backdrop */
+/* Dreamy Top Header Sky Backdrop (matches modern soft-gradient mascot UI) */
+.finora-sky-backdrop {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--rf-700)) 0%,
+    rgb(var(--rf-500)) 42%,
+    rgb(var(--rf-200) / 0.62) 78%,
+    rgba(246, 248, 253, 0) 100%
+  );
+}
+
+/* Airy Pastel Onboarding & Auth Canvas */
 .finora-auth-canvas {
-  background-color: #f6f8fc;
+  background-color: #fafbff;
   background-image:
-    radial-gradient(ellipse 80% 50% at 10% 6%, rgb(var(--rf-200) / 0.5) 0px, transparent 54%),
-    radial-gradient(ellipse 75% 46% at 90% 10%, rgba(253, 230, 138, 0.26) 0px, transparent 52%),
-    radial-gradient(ellipse 70% 55% at 50% 100%, rgb(var(--rf-100) / 0.48) 0px, transparent 58%),
-    linear-gradient(180deg, #ffffff 0%, #f7f9fc 55%, #eef2f8 100%);
+    radial-gradient(circle at 50% 34%, rgb(var(--rf-100) / 0.85) 0px, rgba(255, 237, 213, 0.32) 34%, transparent 66%),
+    radial-gradient(ellipse 75% 42% at 15% 6%, rgb(var(--rf-200) / 0.38) 0px, transparent 54%),
+    linear-gradient(180deg, #ffffff 0%, #f8faff 58%, #f2f6fd 100%);
 }
 
-/* Signature Sovereign Gradient Card (adapts cleanly to Biru / Hijau / Hitam / Pink) */
+/* Vibrant Mascot Progress Banner Card */
 .finora-blue-card {
   position: relative;
   overflow: hidden;
   background: linear-gradient(
-    138deg,
-    rgb(var(--rf-950)) 0%,
-    rgb(var(--rf-900)) 26%,
-    rgb(var(--rf-700)) 64%,
+    135deg,
+    rgb(var(--rf-700)) 0%,
+    rgb(var(--rf-600)) 48%,
     rgb(var(--rf-500)) 100%
   );
   box-shadow:
-    0 26px 52px -16px rgb(var(--rf-800) / 0.48),
-    0 10px 22px -8px rgb(var(--rf-950) / 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    0 20px 44px -14px rgb(var(--rf-600) / 0.42),
+    0 8px 18px -8px rgb(var(--rf-800) / 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 
 .finora-blue-card::before {
@@ -170,51 +175,46 @@
 }
 
 .finora-bottom-dock {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 24px 52px -12px rgb(var(--rf-800) / 0.25),
-    0 6px 18px -4px rgba(15, 23, 42, 0.08),
-    0 0 0 1px rgb(var(--rf-200) / 0.58),
-    inset 0 1px 0 #ffffff;
+    0 18px 42px -10px rgba(15, 23, 42, 0.12),
+    0 4px 14px -4px rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgba(226, 232, 240, 0.72);
 }
 
 .finora-cta-btn {
   background: linear-gradient(
     135deg,
     rgb(var(--rf-500)) 0%,
-    rgb(var(--rf-600)) 48%,
-    rgb(var(--rf-800)) 100%
+    rgb(var(--rf-600)) 55%,
+    rgb(var(--rf-700)) 100%
   );
   box-shadow:
-    0 14px 30px -8px rgb(var(--rf-700) / 0.54),
-    0 4px 10px -2px rgb(var(--rf-950) / 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    0 12px 26px -8px rgb(var(--rf-600) / 0.48),
+    0 3px 8px -2px rgb(var(--rf-900) / 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
 }
 
 .finora-cta-btn:hover {
   filter: brightness(1.05);
 }
 
-/* Elevated Porcelain-Glass Luxury Card */
+/* Soft Modern Airy White Bento Card */
 .finora-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.93) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(226, 232, 240, 0.85);
+  background: #ffffff;
+  border: 1px solid rgba(235, 241, 250, 0.96);
   box-shadow:
-    0 14px 34px -16px rgba(15, 23, 42, 0.1),
-    0 3px 8px -3px rgba(15, 23, 42, 0.035),
-    inset 0 1px 0 #ffffff;
+    0 12px 32px -14px rgba(15, 23, 42, 0.07),
+    0 2px 6px -2px rgba(15, 23, 42, 0.025);
 }
 
-/* Soft Tinted Executive Metric Tile */
+/* Soft Tinted List Row / Metric Tile */
 .finora-soft-box {
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 1px solid rgba(226, 232, 240, 0.82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: #f7f9fd;
+  border: 1px solid rgba(229, 236, 248, 0.9);
 }
 
 /* Warm Champagne Gold Accent Badge */

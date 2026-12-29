@@ -12,7 +12,7 @@ import {
   Target,
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
-import { BrandMark } from '@/components/common/BrandMark';
+import { AppFooter } from '@/components/common/AppFooter';
 import { PullToRefresh } from '@/components/common/PullToRefresh';
 import { useHasOpenModal } from '@/components/common/SwipeDismissModal';
 import { resolveProfileAvatar } from '@/lib/avatars';
@@ -28,9 +28,9 @@ const TAB_ROUTES = ['/', '/reports', '/goals', '/transactions', '/settings'] as 
 const PAGE_TITLES: Record<string, string> = {
   '/transactions': 'Riwayat Transaksi',
   '/goals': 'Target Tabungan',
-  '/reports': 'Laporan & Analitik',
+  '/reports': 'Analitik & Tracker',
   '/settings': 'Pengaturan',
-  '/settings/profile': 'Profil & Avatar',
+  '/settings/profile': 'Profil & Maskot',
   '/settings/appearance': 'Tema Warna',
   '/settings/wallets': 'Sumber Dana',
   '/settings/budget': 'Budget & Kategori',
@@ -38,22 +38,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/settings/shortcuts': 'Shortcut Nominal',
   '/settings/security': 'PIN & Auto-Lock',
 };
-
-function getGreeting(): string {
-  const h = new Date().getHours();
-  if (h >= 4 && h < 11) return 'Selamat Pagi';
-  if (h >= 11 && h < 15) return 'Selamat Siang';
-  if (h >= 15 && h < 18) return 'Selamat Sore';
-  return 'Selamat Malam';
-}
-
-function getTodayShortID(): string {
-  return new Date().toLocaleDateString('id-ID', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-}
 
 function shouldIgnorePageSwipe(target: EventTarget | null): boolean {
   let node = target instanceof HTMLElement ? target : null;
@@ -100,7 +84,6 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
   const isSettingsTab = pathname === '/settings' || isSettingsSubpage;
   const backTarget = isSettingsSubpage ? '/settings' : '/';
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'Pengguna';
-  const shortName = displayName.split(' ')[0];
   const avatar = resolveProfileAvatar(profile?.avatar_color);
 
   // Horizontal swipe-to-switch-page state
@@ -159,7 +142,6 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
 
     if (swipeDirRef.current !== 'horizontal') return;
 
-    // Slight resistance at the first and last tab edges
     const atLeftEdge = activeTabIdx === 0 && dx > 0;
     const atRightEdge = activeTabIdx === TAB_ROUTES.length - 1 && dx < 0;
     const damped = atLeftEdge || atRightEdge ? dx * 0.18 : Math.max(-72, Math.min(72, dx * 0.36));
@@ -204,39 +186,39 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
   };
 
   return (
-    <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col overflow-x-clip">
-      {/* Stylish Floating Crystal Header Pill */}
-      <header className="sticky top-0 z-30 px-3 pt-safe pt-2.5 pb-1.5 no-print">
-        <div className="finora-top-pill max-w-md mx-auto rounded-full px-3 py-1.5 flex items-center justify-between gap-2">
+    <div className="min-h-dvh finance-canvas text-slate-900 flex flex-col overflow-x-clip relative">
+      {/* Dreamy Soft-Gradient Top Sky Backdrop (matches modern mascot tracker UI) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 finora-sky-backdrop z-0 transition-all duration-300 ${
+          isHome ? 'h-[290px]' : 'h-[215px]'
+        }`}
+      />
+
+      {/* Minimal Translucent Glass Top Header over Gradient Sky */}
+      <header className="relative z-20 px-4 pt-safe pt-3 pb-1.5 no-print">
+        <div className="max-w-md mx-auto flex items-center justify-between gap-2">
           {isHome ? (
-            <div className="flex items-center gap-2.5 min-w-0 pl-0.5">
+            <div className="flex items-center gap-2">
               <Link
                 to="/settings/profile"
-                title="Profil & Avatar"
-                className="relative p-[2px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shrink-0 shadow-sm hover:scale-105 transition-transform"
+                title="Profil & Maskot"
+                className="relative w-10 h-10 rounded-full bg-white/25 backdrop-blur-md border border-white/45 p-0.5 shadow-sm hover:scale-105 transition-transform shrink-0"
               >
-                <div className="w-9 h-9 rounded-full overflow-hidden border-[1.5px] border-white bg-sky-50">
-                  <img
-                    src={avatar.src}
-                    alt={displayName}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <img
+                  src={avatar.src}
+                  alt={displayName}
+                  className="w-full h-full rounded-full object-cover bg-white"
+                />
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                  className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white"
                 />
               </Link>
-              <div className="min-w-0">
-                <p className="text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/90 leading-none truncate">
-                  {getGreeting()} &bull; {getTodayShortID()}
-                </p>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <h1 className="font-display text-[15px] font-bold tracking-tight text-slate-900 truncate">
-                    {shortName}
-                  </h1>
-                  <BrandMark size={16} />
-                </div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/35 text-white shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+                <span className="text-[11px] font-extrabold tracking-tight">RF-V1</span>
               </div>
             </div>
           ) : (
@@ -246,56 +228,58 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 type="button"
                 onClick={() => navigate(backTarget)}
                 aria-label={isSettingsSubpage ? 'Kembali ke Pengaturan' : 'Kembali ke Beranda'}
-                className="w-9 h-9 rounded-full bg-slate-100/90 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-200 flex items-center justify-center text-slate-700 hover:text-sky-700 transition-colors shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/35 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
               >
                 <ArrowLeft size={16} />
               </motion.button>
-              <div className="min-w-0">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-sky-700/90 leading-none flex items-center gap-1">
-                  <BrandMark size={12} />
-                  <span>{isSettingsSubpage ? 'Pengaturan' : 'Private Wealth'}</span>
-                </p>
-                <h1 className="font-display text-[14.5px] font-bold tracking-tight text-slate-900 mt-0.5 truncate">
-                  {PAGE_TITLES[pathname] || 'Rakha Finance'}
-                </h1>
-              </div>
+              <h1 className="font-display text-[17px] font-bold tracking-tight text-white drop-shadow-sm truncate">
+                {PAGE_TITLES[pathname] || 'RF-V1'}
+              </h1>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 shrink-0 pr-0.5">
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              onClick={lockNow}
-              title="Kunci Aplikasi (PIN)"
-              aria-label="Kunci Aplikasi"
-              className="h-8 px-3 rounded-full bg-slate-100/85 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200/80 inline-flex items-center gap-1.5 text-[10.5px] font-extrabold transition-colors cursor-pointer"
-            >
-              <Lock size={12} />
-              <span className="hidden min-[360px]:inline">Kunci</span>
-            </motion.button>
-            {!isHome && (
-              <Link
-                to="/settings/profile"
-                title="Profil & Avatar"
-                className="p-[1.5px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shrink-0 shadow-sm hover:scale-105 transition-transform"
+          {/* Right Translucent Glass Action Capsule */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isHome && (
+              <span className="hidden min-[350px]:inline-flex items-center px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/35 text-[10.5px] font-bold text-white">
+                Let&apos;s grow steady!
+              </span>
+            )}
+
+            <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/20 backdrop-blur-md border border-white/35">
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                onClick={lockNow}
+                title="Kunci Aplikasi (PIN)"
+                aria-label="Kunci Aplikasi"
+                className="h-7 px-2.5 rounded-full bg-white/20 hover:bg-white/35 text-white inline-flex items-center gap-1 text-[10.5px] font-extrabold transition-colors cursor-pointer"
               >
-                <div className="w-8 h-8 rounded-full overflow-hidden border border-white bg-sky-50">
+                <Lock size={12} />
+                <span className="hidden min-[360px]:inline">Kunci</span>
+              </motion.button>
+
+              {!isHome && (
+                <Link
+                  to="/settings/profile"
+                  title="Profil & Maskot"
+                  className="w-7 h-7 rounded-full overflow-hidden border border-white/80 bg-white shrink-0 hover:scale-105 transition-transform"
+                >
                   <img
                     src={avatar.src}
                     alt={displayName}
                     className="w-full h-full object-cover"
                   />
-                </div>
-              </Link>
-            )}
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content with Pull-to-Refresh + Seamless Horizontal Page Swipe */}
       <div
-        className="flex-1 flex flex-col"
+        className="relative z-10 flex-1 flex flex-col"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -313,15 +297,16 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 initial={
                   lastDirectionRef.current === 0
                     ? false
-                    : { opacity: 0.85, x: lastDirectionRef.current * 24 }
+                    : { opacity: 0.88, x: lastDirectionRef.current * 22 }
                 }
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.16, ease: 'easeOut' }}
-                className={`flex-1 w-full max-w-md mx-auto px-4 pt-2 ${
+                className={`flex-1 w-full max-w-md mx-auto px-4 pt-1.5 flex flex-col justify-between ${
                   isHome ? 'pb-36' : 'pb-28'
                 }`}
               >
-                {children}
+                <div>{children}</div>
+                <AppFooter className="pt-6" />
               </motion.main>
             </PullToRefresh>
           ) : (
@@ -330,22 +315,23 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
               initial={
                 lastDirectionRef.current === 0
                   ? false
-                  : { opacity: 0.85, x: lastDirectionRef.current * 24 }
+                  : { opacity: 0.88, x: lastDirectionRef.current * 22 }
               }
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
-              className={`flex-1 w-full max-w-md mx-auto px-4 pt-2 ${
+              className={`flex-1 w-full max-w-md mx-auto px-4 pt-1.5 flex flex-col justify-between ${
                 isHome ? 'pb-36' : 'pb-28'
               }`}
             >
-              {children}
+              <div>{children}</div>
+              <AppFooter className="pt-6" />
             </motion.main>
           )}
         </div>
       </div>
 
-      {/* Floating Circular Luxury Quick-Add Medallion — Appears ONLY on Home */}
-      <div className="fixed bottom-[90px] inset-x-0 z-30 pointer-events-none no-print">
+      {/* Floating Circular Quick-Add Button — Appears ONLY on Home */}
+      <div className="fixed bottom-[88px] inset-x-0 z-30 pointer-events-none no-print">
         <div className="max-w-md mx-auto px-4 flex justify-end">
           <AnimatePresence initial={false}>
             {showQuickAdd && (
@@ -361,27 +347,23 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 onClick={onQuickAdd}
                 title="Catat Transaksi"
                 aria-label="Catat Transaksi Baru"
-                className="pointer-events-auto relative finora-cta-btn w-[56px] h-[56px] rounded-full text-white ring-4 ring-white/95 shadow-[0_18px_36px_-8px_rgb(var(--rf-700)/0.58)] flex items-center justify-center cursor-pointer"
+                className="pointer-events-auto relative finora-cta-btn w-[54px] h-[54px] rounded-full text-white ring-4 ring-white shadow-[0_16px_34px_-8px_rgb(var(--rf-600)/0.55)] flex items-center justify-center cursor-pointer"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
-                />
-                <Plus size={25} strokeWidth={2.7} />
+                <Plus size={24} strokeWidth={2.7} />
               </motion.button>
             )}
           </AnimatePresence>
         </div>
       </div>
 
-      {/* Floating Detached Bottom Navigation Dock: Home | Analytics | Goals | History | Settings */}
+      {/* Clean Airy Floating White Pill Bottom Dock (matches reference Images 1 & 2) */}
       <nav
         aria-label="Navigasi Utama"
         aria-hidden={hasOpenModal || undefined}
-        className="fixed bottom-0 inset-x-0 z-30 px-3 pb-safe pb-2.5 pointer-events-none no-print"
+        className="fixed bottom-0 inset-x-0 z-30 px-3.5 pb-safe pb-2.5 pointer-events-none no-print"
       >
         <div
-          className={`finora-bottom-dock max-w-md mx-auto rounded-[30px] h-[68px] px-2 grid grid-cols-5 items-center relative ${
+          className={`finora-bottom-dock max-w-md mx-auto rounded-[32px] h-[66px] px-2 grid grid-cols-5 items-center relative ${
             hasOpenModal ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >
@@ -394,7 +376,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 lastDirectionRef.current = -1;
               }
             }}
-            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+            className="relative flex flex-col items-center justify-center h-12 rounded-full"
           >
             {({ isActive }) => (
               <>
@@ -402,24 +384,24 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-sky-50 border border-sky-200/70"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-700'
-                      : 'text-slate-400 hover:text-slate-700'
+                      ? 'text-slate-900'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  <Home size={18} strokeWidth={isActive ? 2.5 : 2} />
+                  <Home size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-sky-600' : ''} />
                   <span>Home</span>
                 </div>
               </>
             )}
           </NavLink>
 
-          {/* 2. Analytics */}
+          {/* 2. Tracker / Analytics */}
           <NavLink
             to="/reports"
             onClick={() => {
@@ -427,7 +409,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 lastDirectionRef.current = 1 > activeTabIdx ? 1 : -1;
               }
             }}
-            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+            className="relative flex flex-col items-center justify-center h-12 rounded-full"
           >
             {({ isActive }) => (
               <>
@@ -435,24 +417,24 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-sky-50 border border-sky-200/70"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-700'
-                      : 'text-slate-400 hover:text-slate-700'
+                      ? 'text-slate-900'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  <BarChart3 size={18} strokeWidth={isActive ? 2.5 : 2} />
-                  <span>Analytics</span>
+                  <BarChart3 size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-sky-600' : ''} />
+                  <span>Tracker</span>
                 </div>
               </>
             )}
           </NavLink>
 
-          {/* 3. Center Elevated Circular Medallion Tab: Goals */}
+          {/* 3. Goals */}
           <NavLink
             to="/goals"
             onClick={() => {
@@ -460,33 +442,28 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 lastDirectionRef.current = 2 > activeTabIdx ? 1 : -1;
               }
             }}
-            className="flex flex-col items-center justify-center -mt-6"
+            className="relative flex flex-col items-center justify-center h-12 rounded-full"
           >
             {({ isActive }) => (
-              <div className="flex flex-col items-center gap-0.5">
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId="finance-nav-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-sky-50 border border-sky-200/70"
+                  />
+                )}
                 <div
-                  className={`relative w-[52px] h-[52px] rounded-full ring-4 ring-white flex items-center justify-center transition-all ${
+                  className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'finora-cta-btn text-white scale-105'
-                      : 'bg-white text-sky-700 border border-sky-200/90 shadow-md shadow-slate-900/10 hover:bg-sky-50'
+                      ? 'text-slate-900'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-1 rounded-full border border-white/25"
-                    />
-                  )}
-                  <Target size={22} strokeWidth={isActive ? 2.6 : 2.2} />
+                  <Target size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-sky-600' : ''} />
+                  <span>Goals</span>
                 </div>
-                <span
-                  className={`text-[9.5px] font-extrabold leading-none ${
-                    isActive ? 'text-sky-700' : 'text-slate-400'
-                  }`}
-                >
-                  Goals
-                </span>
-              </div>
+              </>
             )}
           </NavLink>
 
@@ -498,7 +475,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 lastDirectionRef.current = 3 > activeTabIdx ? 1 : -1;
               }
             }}
-            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+            className="relative flex flex-col items-center justify-center h-12 rounded-full"
           >
             {({ isActive }) => (
               <>
@@ -506,24 +483,24 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-sky-50 border border-sky-200/70"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isActive
-                      ? 'text-sky-700'
-                      : 'text-slate-400 hover:text-slate-700'
+                      ? 'text-slate-900'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  <ListOrdered size={18} strokeWidth={isActive ? 2.5 : 2} />
+                  <ListOrdered size={18} strokeWidth={isActive ? 2.5 : 2} className={isActive ? 'text-sky-600' : ''} />
                   <span>History</span>
                 </div>
               </>
             )}
           </NavLink>
 
-          {/* 5. Settings (far right) */}
+          {/* 5. Settings */}
           <NavLink
             to="/settings"
             onClick={() => {
@@ -531,7 +508,7 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                 lastDirectionRef.current = 1;
               }
             }}
-            className="relative flex flex-col items-center justify-center h-12 rounded-2xl"
+            className="relative flex flex-col items-center justify-center h-12 rounded-full"
           >
             {() => (
               <>
@@ -539,17 +516,17 @@ export function AppShell({ children, onQuickAdd, onRefresh }: AppShellProps) {
                   <motion.span
                     layoutId="finance-nav-pill"
                     transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                    className="absolute inset-x-1 inset-y-0.5 rounded-2xl bg-gradient-to-b from-sky-50 to-sky-100/70 border border-sky-200/80 shadow-sm"
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-sky-50 border border-sky-200/70"
                   />
                 )}
                 <div
                   className={`relative z-10 flex flex-col items-center gap-0.5 text-[10px] font-extrabold transition-colors ${
                     isSettingsTab
-                      ? 'text-sky-700'
-                      : 'text-slate-400 hover:text-slate-700'
+                      ? 'text-slate-900'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
-                  <Settings size={18} strokeWidth={isSettingsTab ? 2.5 : 2} />
+                  <Settings size={18} strokeWidth={isSettingsTab ? 2.5 : 2} className={isSettingsTab ? 'text-sky-600' : ''} />
                   <span>Settings</span>
                 </div>
               </>

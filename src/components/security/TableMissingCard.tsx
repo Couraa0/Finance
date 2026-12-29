@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Check, Copy, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { AppFooter } from '@/components/common/AppFooter';
 
 export function TableMissingCard({ onRetry }: { onRetry: () => void }) {
   const [copied, setCopied] = useState(false);
@@ -17,7 +18,8 @@ export function TableMissingCard({ onRetry }: { onRetry: () => void }) {
   };
 
   return (
-    <div className="min-h-dvh finance-canvas flex items-center justify-center p-4">
+    <div className="min-h-dvh finance-canvas flex flex-col items-center justify-between p-5 pt-safe pb-safe">
+      <div aria-hidden="true" className="h-4" />
       <div className="finora-card max-w-md w-full rounded-[28px] p-6 space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
           <AlertTriangle size={24} />
@@ -54,6 +56,7 @@ export function TableMissingCard({ onRetry }: { onRetry: () => void }) {
           <span>Cek Kembali Database</span>
         </button>
       </div>
+      <AppFooter className="pt-2" />
     </div>
   );
 }

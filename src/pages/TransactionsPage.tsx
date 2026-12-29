@@ -289,11 +289,11 @@ export function TransactionsPage({ onEditTransaction }: TransactionsPageProps) {
         </p>
       )}
       {groupedByDate.length === 0 ? (
-        <div className="finora-card rounded-2xl p-6 flex flex-col items-center text-center space-y-2">
+        <div className="finora-card rounded-[28px] p-6 flex flex-col items-center text-center space-y-2.5">
           <img
-            src="/assets/receipt-scan.svg"
-            alt="Scan Struk"
-            className="w-36 h-26 object-contain"
+            src="/assets/avatars/coco.jpg"
+            alt="Tidak Ada Transaksi"
+            className="w-16 h-16 rounded-2xl object-cover shadow-sm"
           />
           <p className="text-xs text-slate-500">
             Tidak ada transaksi yang cocok dengan filter ini.

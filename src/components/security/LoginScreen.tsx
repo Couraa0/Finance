@@ -7,13 +7,12 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AppFooter } from '@/components/common/AppFooter';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
-import { BrandMark } from '@/components/common/BrandMark';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
@@ -27,7 +26,7 @@ export function LoginScreen() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      toast.error('Masukkan email dan password akun Supabase.');
+      toast.error('Masukkan email dan password akun.');
       return;
     }
     setSubmitting(true);
@@ -42,78 +41,54 @@ export function LoginScreen() {
   };
 
   return (
-    <div className="min-h-dvh finora-auth-canvas relative overflow-hidden flex flex-col justify-between px-5 py-4 pt-safe pb-safe">
-      {/* Decorative Ambient Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-sky-300/25 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 -left-24 w-64 h-64 rounded-full bg-sky-200/25 blur-3xl"
-      />
-
-      {/* Top Brand Header */}
-      <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-between pt-1">
-        <div className="flex items-center gap-2.5">
-          <BrandMark size={38} />
-          <div>
-            <span className="block font-display text-sm font-bold tracking-tight text-slate-900 leading-none">
-              Rakha Finance
-            </span>
-            <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
-              Private Wealth Suite
-            </span>
-          </div>
+    <div className="min-h-dvh finora-auth-canvas relative overflow-hidden flex flex-col justify-between px-5 py-5 pt-safe pb-safe">
+      {/* Top Status Capsule Pill (matches reference Image 2 "Connected ●") */}
+      <div className="relative z-10 w-full max-w-md mx-auto flex items-center justify-center pt-1">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/75 shadow-[0_8px_22px_-8px_rgba(15,23,42,0.12)]">
+          <span className="text-[11.5px] font-bold text-slate-800">
+            RF-V1 Vault Ready
+          </span>
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
         </div>
-
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 border border-sky-200/80 shadow-sm text-[10px] font-extrabold text-sky-700">
-          <ShieldCheck size={12} /> Vault Ready
-        </span>
       </div>
 
-      {/* Main Content */}
+      {/* Main Mascot + Auth Form */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.34, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-md mx-auto my-auto py-4 space-y-4"
+        transition={{ duration: 0.3, ease: 'easeOut' }}
+        className="relative z-10 w-full max-w-md mx-auto my-auto py-3 space-y-5"
       >
-        {/* Hero Visual Banner + Editorial Copy */}
-        <div className="space-y-3">
-          <div className="relative rounded-[26px] overflow-hidden border border-white shadow-[0_20px_44px_-18px_rgb(var(--rf-700)/0.34)] bg-slate-900">
-            <img
-              src="/assets/login-banner.jpg"
-              alt="Ilustrasi Rakha Finance"
-              className="w-full aspect-[16/8.6] object-cover object-center scale-[1.01]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-            <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/25 text-[10px] font-extrabold text-white">
-                <Sparkles size={11} className="text-amber-300" /> AI Struk OCR &amp; Analitik
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-md border border-white/15 text-[10px] font-bold text-white/90">
-                <Lock size={10} /> 6-Digit PIN
-              </span>
+        {/* Centered 3D Mascot Buddy Welcome */}
+        <div className="flex flex-col items-center text-center space-y-3">
+          <div className="relative">
+            <div className="w-28 h-28 rounded-[34px] overflow-hidden border-4 border-white shadow-[0_22px_48px_-14px_rgba(40,117,251,0.24)] bg-white">
+              <img
+                src="/assets/avatars/cielo.jpg"
+                alt="RF-V1 Mascot"
+                className="w-full h-full object-cover"
+              />
             </div>
+            <span className="absolute -bottom-1.5 -right-1.5 px-2.5 py-0.5 rounded-full finora-cta-btn text-white text-[9.5px] font-extrabold shadow-md inline-flex items-center gap-1">
+              <Sparkles size={10} /> RF-V1
+            </span>
           </div>
 
-          <div className="px-0.5 space-y-1">
-            <h1 className="text-[24px] leading-[1.18] font-extrabold tracking-tight text-slate-900">
-              Take Control of{' '}
-              <span className="text-sky-600">Your Finances</span>
+          <div className="space-y-1 px-2">
+            <h1 className="font-display text-[26px] leading-[1.18] font-extrabold tracking-tight text-slate-900">
+              Hello, Welcome Back!
             </h1>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Catat transaksi &amp; foto struk otomatis, kelola sumber dana, dan pantau target tabungan. Login sekali, selanjutnya buka instan pakai PIN.
+            <p className="text-xs text-slate-500 leading-relaxed max-w-[290px] mx-auto font-medium">
+              Masuk sekali ke akunmu — selanjutnya buka aplikasi instan dengan PIN 6-digit.
             </p>
           </div>
         </div>
 
-        {/* Elevated Glass Auth Card */}
-        <div className="finora-card rounded-[28px] p-4 sm:p-5 space-y-4">
+        {/* Clean Airy White Auth Card */}
+        <div className="finora-card rounded-[30px] p-5 space-y-4">
           {/* Quick Account Switcher Chips */}
           {savedAccounts.length > 0 && (
-            <div className="space-y-2 pb-1 border-b border-slate-100">
+            <div className="space-y-2 pb-2 border-b border-slate-100">
               <div className="flex items-center justify-between">
                 <p className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
                   Akun Tersimpan
@@ -131,8 +106,8 @@ export function LoginScreen() {
                       key={acc.id}
                       className={`inline-flex items-center gap-1.5 pl-1 pr-1.5 py-1 rounded-full border text-xs transition-all ${
                         active
-                          ? 'bg-sky-50 border-sky-500 text-sky-800 ring-2 ring-sky-500/15 shadow-sm'
-                          : 'bg-slate-50/90 border-slate-200/90 text-slate-700 hover:border-sky-300'
+                          ? 'bg-sky-50 border-sky-500 text-sky-800 ring-2 ring-sky-500/15'
+                          : 'bg-slate-50 border-slate-200/90 text-slate-700 hover:border-sky-300'
                       }`}
                     >
                       <button
@@ -143,7 +118,7 @@ export function LoginScreen() {
                         <img
                           src={avatar.src}
                           alt={acc.fullName}
-                          className="w-5 h-5 rounded-full object-cover shrink-0 ring-1 ring-black/5"
+                          className="w-5 h-5 rounded-full object-cover shrink-0"
                         />
                         <span className="max-w-[120px] truncate">{acc.fullName}</span>
                       </button>
@@ -170,7 +145,6 @@ export function LoginScreen() {
             </div>
           )}
 
-          {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div className="space-y-1.5">
               <label className="block text-[11px] font-extrabold text-slate-600 pl-1">
@@ -224,20 +198,17 @@ export function LoginScreen() {
               whileTap={{ scale: 0.985 }}
               type="submit"
               disabled={submitting}
-              className="finora-cta-btn w-full h-12 rounded-2xl disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer mt-1"
+              className="finora-cta-btn w-full h-12 rounded-full disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer mt-1"
             >
               {submitting ? <Loader2 size={17} className="animate-spin" /> : null}
-              <span>{submitting ? 'Memverifikasi Brankas...' : 'Masuk ke Brankas'}</span>
+              <span>{submitting ? 'Memverifikasi...' : 'Masuk ke RF-V1'}</span>
               {!submitting && <ArrowRight size={17} />}
             </motion.button>
           </form>
         </div>
       </motion.div>
 
-      {/* Security & Copyright Footer */}
-      <footer className="relative z-10 text-center text-[11px] font-semibold text-slate-400 pt-1">
-        Enkripsi PIN SHA-256 &bull; &copy; {new Date().getFullYear()} M Rakha Syamputra
-      </footer>
+      <AppFooter className="relative z-10 pt-1" />
     </div>
   );
 }

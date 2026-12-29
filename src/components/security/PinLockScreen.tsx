@@ -18,8 +18,8 @@ import {
   Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AppFooter } from '@/components/common/AppFooter';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
-import { BrandMark } from '@/components/common/BrandMark';
 import { PeekBalanceDrawer } from '@/components/security/PeekBalanceDrawer';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { formatPinCooldown, getPinCooldownSeconds } from '@/lib/crypto';
@@ -340,21 +340,16 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       {/* Top Bar + Swipe-Down Intip Saldo Indicator */}
       <div className="relative z-10 w-full max-w-md mx-auto pt-2 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2.5">
-            <BrandMark size={38} />
-            <div>
-              <span className="block font-display text-xs font-bold text-slate-900 leading-none">
-                Rakha Finance
-              </span>
-              <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-700/80 mt-0.5">
-                Encrypted PIN Vault
-              </span>
-            </div>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-display text-xs font-bold text-slate-900 leading-none">
+              RF-V1 Vault
+            </span>
           </div>
           <button
             type="button"
             onClick={() => void switchUser()}
-            className="finora-card inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-sky-700 hover:border-sky-300 px-3.5 py-2 rounded-full transition-all cursor-pointer"
+            className="finora-card inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 hover:text-sky-700 hover:border-sky-300 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
           >
             <Users size={13} /> Ganti User
           </button>
@@ -375,10 +370,10 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
                       ).toFixed(3)})`
                     : undefined,
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[10.5px] font-extrabold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[11px] font-extrabold transition-all cursor-pointer ${
                 pullReady
-                  ? 'finora-cta-btn text-white border-transparent'
-                  : 'bg-white/88 hover:bg-white backdrop-blur-md border-sky-200/85 text-sky-800 shadow-sm'
+                  ? 'finora-cta-btn text-white border-transparent shadow-md'
+                  : 'bg-white hover:bg-sky-50 border-sky-200 text-sky-800 shadow-[0_8px_20px_-8px_rgba(15,23,42,0.14)]'
               }`}
             >
               <Eye size={12} className={pullReady ? 'text-amber-200' : 'text-sky-600'} />
@@ -412,11 +407,11 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
       >
         {mode === 'setup' ? (
           <div className="relative mb-3.5 flex flex-col items-center">
-            <div className="w-28 h-28 rounded-full bg-white/95 border border-sky-200/80 ring-4 ring-white/80 shadow-xl shadow-sky-600/15 flex items-center justify-center p-4">
+            <div className="w-28 h-28 rounded-[34px] overflow-hidden bg-white border-4 border-white shadow-[0_18px_40px_-12px_rgba(16,185,129,0.22)]">
               <img
-                src="/assets/pin-vault.svg"
-                alt="Brankas Pintar"
-                className="w-full h-full object-contain select-none"
+                src="/assets/avatars/minty.jpg"
+                alt="Setup PIN Mascot"
+                className="w-full h-full object-cover select-none"
               />
             </div>
             <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-sky-200/80 shadow-sm text-[10.5px] font-extrabold text-sky-700">
@@ -427,18 +422,11 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           </div>
         ) : (
           <div className="relative mb-3">
-            <div className="p-1 rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shadow-xl shadow-sky-600/20">
+            <div className="w-24 h-24 rounded-[30px] overflow-hidden border-4 border-white shadow-[0_18px_40px_-12px_rgba(40,117,251,0.22)] bg-white">
               <img
                 src={avatar.src}
                 alt={displayName}
-                className="w-24 h-24 rounded-full object-cover border-[3px] border-white bg-sky-50 select-none"
-              />
-            </div>
-            <div className="w-9 h-9 rounded-full bg-white border border-sky-200 p-1 absolute -bottom-1 -right-1 shadow-md flex items-center justify-center">
-              <img
-                src="/assets/pin-vault.svg"
-                alt="PIN Lock"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover select-none"
               />
             </div>
           </div>
@@ -554,9 +542,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
           </motion.button>
         </div>
 
-        <footer className="text-center text-[11px] font-semibold text-slate-400 pt-0.5">
-          &copy; {new Date().getFullYear()} M Rakha Syamputra
-        </footer>
+        <AppFooter className="pt-0.5" />
       </div>
 
       {/* Livin'-style Intip Saldo Pull-Down Drawer */}
@@ -564,6 +550,7 @@ export function PinLockScreen({ mode }: PinLockScreenProps) {
         open={peekOpen}
         onClose={() => setPeekOpen(false)}
         displayName={displayName}
+        avatarSrc={avatar.src}
         activeWallets={activePeekWallets}
         excludedWallets={excludedPeekWallets}
         totalNetBalance={totalPeekBalance}

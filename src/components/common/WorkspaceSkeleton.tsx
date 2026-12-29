@@ -96,39 +96,32 @@ export function WorkspaceSkeleton({ pathname }: WorkspaceSkeletonProps) {
     );
   }
 
-  // Default: Home & Settings luxury dashboard skeleton
+  // Default: Home & Settings modern mascot Bento skeleton
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Memuat beranda keuangan">
-      {/* Hero Balance Card Skeleton */}
-      <div className="finora-blue-card rounded-[30px] p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="h-6 w-40 rounded-full bg-white/20 animate-pulse" />
-          <div className="h-6 w-20 rounded-full bg-white/20 animate-pulse" />
+    <div className="space-y-4" aria-busy="true" aria-label="Memuat beranda keuangan">
+      {/* Top Sky Greeting + Mascot Skeleton */}
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="space-y-2 flex-1">
+          <div className="h-6 w-36 rounded-full bg-white/30 animate-pulse" />
+          <div className="h-3.5 w-44 rounded-full bg-white/20 animate-pulse" />
+          <div className="h-8 w-52 rounded-xl bg-white/35 animate-pulse mt-1" />
         </div>
-        <div className="space-y-2.5">
-          <div className="h-3 w-28 rounded-full bg-white/25 animate-pulse" />
-          <div className="h-9 w-52 rounded-xl bg-white/30 animate-pulse" />
-          <div className="flex gap-2">
-            <div className="h-5 w-28 rounded-full bg-white/20 animate-pulse" />
-            <div className="h-5 w-24 rounded-full bg-white/15 animate-pulse" />
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
-          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
-          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
-          <div className="h-14 rounded-2xl bg-white/15 animate-pulse" />
-        </div>
+        <div className="w-[82px] h-[82px] rounded-[28px] bg-white/30 border-2 border-white/50 animate-pulse shrink-0" />
       </div>
 
-      {/* 4 Quick Action Medallions Dock */}
-      <div className="finora-card rounded-[28px] p-3 grid grid-cols-4 gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="py-2 px-1 flex flex-col items-center gap-2">
-            <div className="finora-skeleton w-12 h-12 rounded-full" />
+      {/* 3 Vertical Pill Metric Cards */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="finora-card rounded-[26px] py-3.5 px-2.5 flex flex-col items-center gap-2">
+            <div className="finora-skeleton w-10 h-10 rounded-2xl" />
             <div className="finora-skeleton h-3 w-12 rounded-full" />
+            <div className="finora-skeleton h-4 w-16 rounded-full" />
           </div>
         ))}
       </div>
+
+      {/* Mascot Progress Banner Skeleton */}
+      <div className="finora-blue-card rounded-[28px] p-4 h-24 animate-pulse" />
 
       {/* 2x2 Quick Overview */}
       <div className="grid grid-cols-2 gap-2.5">

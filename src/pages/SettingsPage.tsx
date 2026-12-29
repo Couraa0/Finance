@@ -9,6 +9,7 @@ import {
   PiggyBank,
   Repeat,
   ShieldCheck,
+  Sparkles,
   UserCircle2,
   Users,
   Wallet,
@@ -16,7 +17,6 @@ import {
 } from 'lucide-react';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
-import { BrandMark } from '@/components/common/BrandMark';
 import { calculateFinancialHealth } from '@/lib/financial-health';
 import { resolveProfileAvatar } from '@/lib/avatars';
 import { formatQuickAmountLabel, readQuickAmounts } from '@/lib/quick-amounts';
@@ -89,40 +89,34 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Executive Profile Membership Card */}
-      <section className="finora-card rounded-[28px] p-4 flex items-center justify-between gap-3.5 relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full bg-sky-100/75 blur-2xl"
-        />
-        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
+      {/* Modern Mascot Profile Card */}
+      <section className="finora-card rounded-[30px] p-4 flex items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
           <Link
             to="/settings/profile"
-            className="relative p-[2.5px] rounded-full bg-gradient-to-tr from-sky-700 via-amber-300 to-sky-400 shadow-md shadow-sky-600/15 shrink-0 hover:scale-105 transition-transform"
+            className="w-16 h-16 rounded-[22px] overflow-hidden border-2 border-sky-100 shadow-md bg-white shrink-0 hover:scale-105 transition-transform"
           >
-            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white bg-sky-50">
-              <img
-                src={activeAvatar.src}
-                alt={activeAvatar.label}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <img
+              src={activeAvatar.src}
+              alt={activeAvatar.label}
+              className="w-full h-full object-cover"
+            />
           </Link>
           <div className="min-w-0 space-y-0.5">
-            <span className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-sky-800">
-              <BrandMark size={13} /> Private Vault
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-50 text-[10px] font-extrabold text-sky-700">
+              <Sparkles size={10} /> RF-V1 &bull; {activeAvatar.label}
             </span>
             <h2 className="text-base font-bold text-slate-900 truncate">
               {profile?.full_name || user?.email?.split('@')[0] || 'Pengguna'}
             </h2>
-            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+            <p className="text-xs text-slate-400 truncate">{user?.email}</p>
           </div>
         </div>
 
         <Link
           to="/settings/profile"
           aria-label="Edit Profil"
-          className="relative z-10 w-9 h-9 rounded-full bg-slate-100/90 hover:bg-sky-50 hover:text-sky-700 border border-slate-200/80 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
+          className="w-9 h-9 rounded-full bg-slate-100 hover:bg-sky-50 hover:text-sky-700 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
         >
           <Pencil size={14} />
         </Link>
@@ -276,6 +270,27 @@ export function SettingsPage() {
             </div>
             <ChevronRight size={16} className="text-slate-300 shrink-0" />
           </Link>
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('rf:open-onboarding'))}
+            className="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-200/70 text-amber-600 flex items-center justify-center shrink-0">
+                <Sparkles size={18} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-slate-900 truncate">
+                  Intro Onboarding RF-V1
+                </p>
+                <p className="text-[11px] text-slate-400 truncate">
+                  Lihat kembali panduan sambutan maskot 3D
+                </p>
+              </div>
+            </div>
+            <ChevronRight size={16} className="text-slate-300 shrink-0" />
+          </button>
         </div>
       </section>
 

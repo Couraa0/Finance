@@ -10,6 +10,11 @@ import { LoginScreen } from '@/components/security/LoginScreen';
 import { PinLockScreen } from '@/components/security/PinLockScreen';
 import { TableMissingCard } from '@/components/security/TableMissingCard';
 import { VaultLoadingScreen } from '@/components/security/VaultLoadingScreen';
+import {
+  OnboardingScreen,
+  hasCompletedOnboarding,
+  markOnboardingCompleted,
+} from '@/components/onboarding/OnboardingScreen';
 import { AppShell } from '@/components/layout/AppShell';
 import { TransactionFormModal } from '@/components/transactions/TransactionFormModal';
 import {
@@ -41,6 +46,26 @@ const queryClient = new QueryClient({
 
 function FinanceGate() {
   const { pinStatus, reloadSettings } = useFinanceAuth();
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(
+    () => !hasCompletedOnboarding()
+  );
+
+  useEffect(() => {
+    const handleReplay = () => setShowOnboarding(true);
+    window.addEventListener('rf:open-onboarding', handleReplay);
+    return () => window.removeEventListener('rf:open-onboarding', handleReplay);
+  }, []);
+
+  if (showOnboarding) {
+    return (
+      <OnboardingScreen
+        onComplete={() => {
+          markOnboardingCompleted();
+          setShowOnboarding(false);
+        }}
+      />
+    );
+  }
 
   if (pinStatus === 'checking') {
     return <VaultLoadingScreen />;

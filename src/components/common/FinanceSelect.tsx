@@ -143,7 +143,7 @@ export function FinanceSelect({
           compact ? 'h-9 px-3 text-xs font-bold' : 'h-10 px-3.5 text-xs font-bold'
         } ${
           open
-            ? 'bg-white border-sky-500 ring-4 ring-sky-500/12 text-slate-900'
+            ? 'bg-white border-sky-500 ring-4 ring-sky-500/15 text-slate-900'
             : 'bg-slate-50/90 border-slate-200/80 hover:border-sky-300 text-slate-800'
         } ${className}`}
       >
@@ -189,7 +189,7 @@ export function FinanceSelect({
               maxHeight: menuPos.maxHeight,
               zIndex: 9999,
             }}
-            className="overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-sky-200/90 shadow-2xl shadow-slate-900/12 p-1.5 space-y-0.5 animate-in fade-in-0 zoom-in-95 duration-150"
+            className="overflow-y-auto rounded-2xl bg-white/95 backdrop-blur-xl border border-sky-200/90 shadow-2xl shadow-slate-900/15 p-1.5 space-y-0.5 animate-in fade-in-0 zoom-in-95 duration-150"
           >
             {options.length === 0 ? (
               <div className="px-3 py-2 text-xs text-slate-400 text-center">

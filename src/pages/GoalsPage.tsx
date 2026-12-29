@@ -12,7 +12,6 @@ import {
 import { toast } from 'sonner';
 import { useFinanceAuth } from '@/hooks/useFinanceAuth';
 import { useFinanceData } from '@/hooks/useFinanceData';
-import { BrandMark } from '@/components/common/BrandMark';
 import { useConfirm } from '@/components/common/ConfirmDialog';
 import { deleteSavingsGoal } from '@/lib/finance-db';
 import { formatCompactIDR, formatDateID, formatIDR } from '@/lib/format';
@@ -79,55 +78,73 @@ export function GoalsPage() {
 
   return (
     <div className="space-y-4">
-      {/* "Build Your Future" Luxury Hero Banner Card */}
-      <section className="relative rounded-[30px] overflow-hidden border border-white/80 shadow-[0_24px_48px_-16px_rgb(var(--rf-800)/0.4)]">
-        <img
-          src="/assets/goals-banner.svg"
-          alt="Build Your Future"
-          className="w-full h-44 object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/88 via-sky-950/65 to-sky-900/25 p-5 flex flex-col justify-between text-white">
-          <div className="flex items-start justify-between gap-2">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-0.5 rounded-full bg-white/18 backdrop-blur-md border border-white/25 text-[9.5px] font-extrabold uppercase tracking-[0.12em]">
-                <BrandMark size={14} />
-                <span>Savings Portfolio</span>
+      {/* Modern 3D Mascot Savings Portfolio Showcase Card */}
+      <section className="finora-card rounded-[32px] p-5 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <img
+              src="/assets/avatars/minty.jpg"
+              alt="Minty Vault Cloud"
+              className="w-16 h-16 rounded-[22px] object-cover border-2 border-emerald-100 shadow-sm shrink-0"
+            />
+            <div className="min-w-0 space-y-0.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-extrabold text-emerald-700">
+                {summary.completedCount}/{goals.length} Tercapai
               </span>
-              <h2 className="text-xl font-bold tracking-tight leading-tight">
+              <h2 className="text-lg font-bold text-slate-900 truncate">
                 Build Your Future
               </h2>
-              <p className="text-[11px] text-white/85 font-medium">
-                Terkumpul <strong className="font-mono">{formatCompactIDR(summary.totalSaved, hideBalance)}</strong> &bull; Kurang{' '}
-                <strong className="font-mono">{formatCompactIDR(summary.totalShortage, hideBalance)}</strong>
+              <p className="text-[11.5px] text-slate-400 font-medium truncate">
+                Terkumpul{' '}
+                <strong className="font-mono text-slate-700">
+                  {formatCompactIDR(summary.totalSaved, hideBalance)}
+                </strong>
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEditingGoal(null);
-                setGoalFormOpen(true);
-              }}
-              className="h-9 px-3.5 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-extrabold text-xs flex items-center gap-1 shadow-md shrink-0 transition-colors cursor-pointer"
-            >
-              <Plus size={14} /> Target
-            </button>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[10.5px] font-extrabold">
-              <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/20">
-                {summary.completedCount}/{goals.length} Target Tercapai
-              </span>
-              <span className="font-mono tabular-nums text-white/95">
-                {summary.overallPct}% Total
-              </span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden p-0.5 backdrop-blur-sm">
-              <div
-                className="h-full rounded-full bg-white transition-all duration-500"
-                style={{ width: `${summary.overallPct}%` }}
-              />
-            </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingGoal(null);
+              setGoalFormOpen(true);
+            }}
+            className="h-9 px-3.5 rounded-full finora-cta-btn text-white font-extrabold text-xs flex items-center gap-1 shrink-0 cursor-pointer"
+          >
+            <Plus size={14} /> Target
+          </button>
+        </div>
+
+        {/* Segmented Capsule Progress Bar */}
+        <div className="space-y-1.5">
+          <div className="grid grid-cols-6 gap-1.5" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((seg) => {
+              const filled =
+                seg <
+                Math.min(
+                  6,
+                  Math.max(summary.overallPct > 0 ? 1 : 0, Math.round((summary.overallPct / 100) * 6))
+                );
+              return (
+                <span
+                  key={seg}
+                  className={`h-2.5 rounded-full transition-all ${
+                    filled ? 'bg-emerald-500' : 'bg-slate-100'
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+            <span>
+              Kurang{' '}
+              <strong className="font-mono text-slate-700">
+                {formatCompactIDR(summary.totalShortage, hideBalance)}
+              </strong>
+            </span>
+            <span className="font-mono font-bold text-emerald-600">
+              {summary.overallPct}% Total
+            </span>
           </div>
         </div>
       </section>

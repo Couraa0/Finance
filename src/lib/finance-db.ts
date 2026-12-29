@@ -101,7 +101,7 @@ export async function getOrCreateFinanceProfile(user: User): Promise<FinanceProf
         id: user.id,
         full_name: metaName.trim() || 'Pengguna',
         email: user.email || null,
-        avatar_color: 'boy',
+        avatar_color: 'cielo',
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }

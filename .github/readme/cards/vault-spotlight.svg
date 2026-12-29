@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="420" viewBox="0 0 450 420" role="img" aria-label="Private Vault Security &amp; Swipe-Down Intip Saldo UX">
+<title>Private Vault Security &amp; Swipe-Down Intip Saldo UX</title>
+<style>
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .8s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,1.35,.5,1) both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.float{animation:float 6.5s ease-in-out infinite alternate}
+.floatSlow{animation:floatSlow 8s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.shine{animation:shine 1.3s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:none}}
+@keyframes spin{from{opacity:0;transform:rotate(-38deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(5px,-8px)}}
+@keyframes floatSlow{from{transform:translate(0,0)}to{transform:translate(-5px,7px)}}
+@keyframes pulse{0%{opacity:.65;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="card"><path d="M37.5 0H396.5C430.63 0 434 3.38 434 37.5V366.5C434 400.63 430.63 404 396.5 404H37.5C3.38 404 0 400.63 0 366.5V37.5C0 3.38 3.38 0 37.5 0Z"/></clipPath></defs>
+<g transform="translate(8 8)">
+<path d="M37.5 0H396.5C430.63 0 434 3.38 434 37.5V366.5C434 400.63 430.63 404 396.5 404H37.5C3.38 404 0 400.63 0 366.5V37.5C0 3.38 3.38 0 37.5 0Z" fill="url(#vltbg1)" stroke="#2547B8" stroke-width="1"/>
+<g clip-path="url(#card)"><defs>
+      <linearGradient id="vltbg1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#030E50"/>
+        <stop offset="56%" stop-color="#0D2170"/>
+        <stop offset="100%" stop-color="#064E3B"/>
+      </linearGradient>
+    </defs><defs><pattern id="gp2" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M 26 0 L 0 0 0 26" fill="none" stroke="#93B8FD" stroke-width="1" stroke-opacity="0.06"/></pattern></defs><rect width="434" height="404" fill="url(#gp2)"/><circle cx="392" cy="52" r="96" fill="#10B981" fill-opacity="0.18"/><path d="M390 35Q392.42 43.58 401 46Q392.42 48.42 390 57Q387.58 48.42 379 46Q387.58 43.58 390 35Z" fill="#34D399" class="spin" style="animation-delay:0.38s"/></g>
+<text x="28" y="38" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" letter-spacing="0.32" fill="#6EE7B7">02 // SECURITY &amp; PRIVACY ARCHITECTURE</text><g class="pop" style="animation-delay:0.12s"><path d="M39 52H169A11 11 0 0 1 169 74H39A11 11 0 0 1 39 52Z" fill="#072F38" stroke="#10B981" stroke-width="1"/><text x="39" y="66.15" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="700" letter-spacing="0.27" fill="#6EE7B7">BANKING-GRADE PRIVACY UX</text></g><defs>
+    <linearGradient id="mrim3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#DCE8FF"/>
+      <stop offset="70%" stop-color="#75A7FF"/>
+      <stop offset="100%" stop-color="#1E3FB2"/>
+    </linearGradient>
+    <linearGradient id="msky4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#68A0FF"/>
+      <stop offset="44%" stop-color="#2875FB"/>
+      <stop offset="80%" stop-color="#1E3FB2"/>
+      <stop offset="100%" stop-color="#0B1B69"/>
+    </linearGradient>
+    <linearGradient id="mbody5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F1F6FF"/>
+      <stop offset="100%" stop-color="#C3D7FC"/>
+    </linearGradient>
+    <linearGradient id="mear6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#93B8FD"/>
+      <stop offset="100%" stop-color="#4B88FA"/>
+    </linearGradient>
+    <linearGradient id="mgold7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <g class="pop" style="animation-delay:0.22s">
+    <g transform="translate(360 40) scale(0.09)">
+      <circle cx="256" cy="256" r="244" fill="url(#mrim3)"/>
+      <circle cx="256" cy="256" r="227" fill="url(#msky4)"/>
+      <path d="M 142 204 L 128 134 C 126 122 138 114 149 120 L 204 154 Z" fill="url(#mbody5)"/>
+      <path d="M 148 192 L 139 143 C 138 137 144 133 149 136 L 188 160 Z" fill="url(#mear6)"/>
+      <path d="M 370 204 L 384 134 C 386 122 374 114 363 120 L 308 154 Z" fill="url(#mbody5)"/>
+      <path d="M 364 192 L 373 143 C 374 137 368 133 363 136 L 324 160 Z" fill="url(#mear6)"/>
+      <path d="M 164 366 C 118 366 92 332 92 288 C 92 254 112 225 142 214 C 154 166 199 136 256 136 C 313 136 358 166 370 214 C 400 225 420 254 420 288 C 420 332 394 366 348 366 Z" fill="url(#mbody5)"/>
+      <ellipse cx="152" cy="292" rx="20" ry="11" fill="#FB7185" fill-opacity="0.38"/>
+      <ellipse cx="360" cy="292" rx="20" ry="11" fill="#FB7185" fill-opacity="0.38"/>
+      <ellipse cx="198" cy="256" rx="26" ry="30" fill="#030E50"/>
+      <circle cx="189" cy="244" r="9.5" fill="#FFFFFF"/>
+      <circle cx="208" cy="267" r="4.2" fill="#C3D7FC"/>
+      <ellipse cx="314" cy="256" rx="26" ry="30" fill="#030E50"/>
+      <circle cx="305" cy="244" r="9.5" fill="#FFFFFF"/>
+      <circle cx="324" cy="267" r="4.2" fill="#C3D7FC"/>
+      <path d="M 237 284 Q 256 303 275 284" stroke="#030E50" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <circle cx="358" cy="356" r="54" fill="url(#mgold7)"/>
+      <circle cx="358" cy="356" r="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3"/>
+      <line x1="358" y1="322" x2="358" y2="390" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M 374 340 C 374 331 367 327 357 327 C 346 327 339 332 339 341 C 339 351 348 354 358 358 C 368 362 377 366 377 376 C 377 386 369 391 357 391 C 346 391 339 386 338 378" fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="176" cy="364" rx="24" ry="17" fill="#FFFFFF"/>
+      <ellipse cx="304" cy="360" rx="23" ry="17" transform="rotate(-14 304 360)" fill="#FFFFFF"/>
+      <path d="M 408 102 L 416 122 L 436 130 L 416 138 L 408 158 L 400 138 L 380 130 L 400 122 Z" fill="url(#mgold7)"/>
+    </g>
+  </g><text x="28" y="122" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.94" fill="#FFFFFF" class="rise" style="animation-delay:0.06s">Private Vault</text><text x="28" y="148" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.2" font-weight="500" letter-spacing="0" fill="#DCE8FF">Privasi berlapis dengan isolasi data per pengguna (RLS)</text><path d="M44.25 178H389.75C404.54 178 406 179.46 406 194.25V204.75C406 219.54 404.54 221 389.75 221H44.25C29.46 221 28 219.54 28 204.75V194.25C28 179.46 29.46 178 44.25 178Z" fill="#0C1F66" stroke="#2547B8" stroke-width="1" class="rise"/><path d="M49 188.5H85A11 11 0 0 1 85 210.5H49A11 11 0 0 1 49 188.5Z" fill="#2875FB"/><text x="67" y="202.5" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" font-weight="800" letter-spacing="0.23" fill="#FFFFFF" text-anchor="middle">MASKED</text><text x="106" y="197.5" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.31" fill="#F8FAFC">Default Saldo Tersembunyi</text><text x="106" y="212" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.7" font-weight="500" letter-spacing="0" fill="#C3D7FC">Saldo otomatis disensor (Rp •••••••) saat apli…</text><path d="M44.25 229H389.75C404.54 229 406 230.46 406 245.25V255.75C406 270.54 404.54 272 389.75 272H44.25C29.46 272 28 270.54 28 255.75V245.25C28 230.46 29.46 229 44.25 229Z" fill="#0C1F66" stroke="#2547B8" stroke-width="1" class="rise"/><path d="M49 239.5H85A11 11 0 0 1 85 261.5H49A11 11 0 0 1 49 239.5Z" fill="#D97706"/><text x="67" y="253.5" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" font-weight="800" letter-spacing="0.23" fill="#FFFFFF" text-anchor="middle">PEEK</text><text x="106" y="248.5" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.31" fill="#F8FAFC">Swipe-Down Intip Saldo</text><text x="106" y="263" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.7" font-weight="500" letter-spacing="0" fill="#C3D7FC">Tarik layar PIN ke bawah ala Mandiri + pop-up…</text><path d="M44.25 280H389.75C404.54 280 406 281.46 406 296.25V306.75C406 321.54 404.54 323 389.75 323H44.25C29.46 323 28 321.54 28 306.75V296.25C28 281.46 29.46 280 44.25 280Z" fill="#0C1F66" stroke="#2547B8" stroke-width="1" class="rise"/><path d="M49 290.5H85A11 11 0 0 1 85 312.5H49A11 11 0 0 1 49 290.5Z" fill="#10B981"/><text x="67" y="304.5" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" font-weight="800" letter-spacing="0.23" fill="#FFFFFF" text-anchor="middle">VAULT</text><text x="106" y="299.5" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.31" fill="#F8FAFC">PIN 6-Digit SHA-256 &amp; Auto-Lock</text><text x="106" y="314" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.7" font-weight="500" letter-spacing="0" fill="#C3D7FC">Verifikasi hash + salt, proteksi cooldown &amp; ku…</text><path d="M44.25 331H389.75C404.54 331 406 332.46 406 347.25V357.75C406 372.54 404.54 374 389.75 374H44.25C29.46 374 28 372.54 28 357.75V347.25C28 332.46 29.46 331 44.25 331Z" fill="#0C1F66" stroke="#2547B8" stroke-width="1" class="rise"/><path d="M49 341.5H85A11 11 0 0 1 85 363.5H49A11 11 0 0 1 49 341.5Z" fill="#6366F1"/><text x="67" y="355.5" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="7.8" font-weight="800" letter-spacing="0.23" fill="#FFFFFF" text-anchor="middle">COMPACT</text><text x="106" y="350.5" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12" font-weight="800" letter-spacing="-0.31" fill="#F8FAFC">Indikator Ringkas Aktif · Excl</text><text x="106" y="365" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="9.7" font-weight="500" letter-spacing="0" fill="#C3D7FC">Pisahkan akun tabungan khusus dari hitungan To…</text>
+</g>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="252" viewBox="0 0 900 252" role="img" aria-label="Experience RF-V1 at finance.mrakha.my.id">
+<title>Experience RF-V1 at finance.mrakha.my.id</title>
+<style>
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .8s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,1.35,.5,1) both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.float{animation:float 6.5s ease-in-out infinite alternate}
+.floatSlow{animation:floatSlow 8s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.shine{animation:shine 1.3s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:none}}
+@keyframes spin{from{opacity:0;transform:rotate(-38deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(5px,-8px)}}
+@keyframes floatSlow{from{transform:translate(0,0)}to{transform:translate(-5px,7px)}}
+@keyframes pulse{0%{opacity:.65;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="card"><path d="M37.5 0H846.5C880.63 0 884 3.38 884 37.5V198.5C884 232.63 880.63 236 846.5 236H37.5C3.38 236 0 232.63 0 198.5V37.5C0 3.38 3.38 0 37.5 0Z"/></clipPath></defs>
+<g transform="translate(8 8)">
+<path d="M37.5 0H846.5C880.63 0 884 3.38 884 37.5V198.5C884 232.63 880.63 236 846.5 236H37.5C3.38 236 0 232.63 0 198.5V37.5C0 3.38 3.38 0 37.5 0Z" fill="url(#footbg1)" stroke="#4B88FA" stroke-width="1"/>
+<g clip-path="url(#card)"><defs>
+      <linearGradient id="footbg1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#030E50"/>
+        <stop offset="56%" stop-color="#1E3FB2"/>
+        <stop offset="100%" stop-color="#2875FB"/>
+      </linearGradient>
+      <linearGradient id="footword2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#C3D7FC"/>
+        <stop offset="58%" stop-color="#FFFFFF"/>
+        <stop offset="100%" stop-color="#FDE047"/>
+      </linearGradient>
+    </defs><defs>
+    <pattern id="sdot3" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="1.6" fill="#C3D7FC" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="884" height="236" fill="url(#sdot3)"/><circle cx="790" cy="56" r="144" fill="#FBBF24" fill-opacity="0.12" class="float"/><circle cx="786" cy="118" r="48" fill="none" stroke="#C3D7FC" stroke-width="1.2" stroke-opacity="0.22"/><circle cx="786" cy="118" r="68" fill="none" stroke="#C3D7FC" stroke-width="1.2" stroke-opacity="0.22"/><circle cx="786" cy="118" r="88" fill="none" stroke="#C3D7FC" stroke-width="1.2" stroke-opacity="0.22"/><defs>
+    <linearGradient id="mrim4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#DCE8FF"/>
+      <stop offset="70%" stop-color="#75A7FF"/>
+      <stop offset="100%" stop-color="#1E3FB2"/>
+    </linearGradient>
+    <linearGradient id="msky5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#68A0FF"/>
+      <stop offset="44%" stop-color="#2875FB"/>
+      <stop offset="80%" stop-color="#1E3FB2"/>
+      <stop offset="100%" stop-color="#0B1B69"/>
+    </linearGradient>
+    <linearGradient id="mbody6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F1F6FF"/>
+      <stop offset="100%" stop-color="#C3D7FC"/>
+    </linearGradient>
+    <linearGradient id="mear7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#93B8FD"/>
+      <stop offset="100%" stop-color="#4B88FA"/>
+    </linearGradient>
+    <linearGradient id="mgold8" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <g class="pop" style="animation-delay:0.25s">
+    <g transform="translate(746 78) scale(0.16)">
+      <circle cx="256" cy="256" r="244" fill="url(#mrim4)"/>
+      <circle cx="256" cy="256" r="227" fill="url(#msky5)"/>
+      <path d="M 142 204 L 128 134 C 126 122 138 114 149 120 L 204 154 Z" fill="url(#mbody6)"/>
+      <path d="M 148 192 L 139 143 C 138 137 144 133 149 136 L 188 160 Z" fill="url(#mear7)"/>
+      <path d="M 370 204 L 384 134 C 386 122 374 114 363 120 L 308 154 Z" fill="url(#mbody6)"/>
+      <path d="M 364 192 L 373 143 C 374 137 368 133 363 136 L 324 160 Z" fill="url(#mear7)"/>
+      <path d="M 164 366 C 118 366 92 332 92 288 C 92 254 112 225 142 214 C 154 166 199 136 256 136 C 313 136 358 166 370 214 C 400 225 420 254 420 288 C 420 332 394 366 348 366 Z" fill="url(#mbody6)"/>
+      <ellipse cx="152" cy="292" rx="20" ry="11" fill="#FB7185" fill-opacity="0.38"/>
+      <ellipse cx="360" cy="292" rx="20" ry="11" fill="#FB7185" fill-opacity="0.38"/>
+      <ellipse cx="198" cy="256" rx="26" ry="30" fill="#030E50"/>
+      <circle cx="189" cy="244" r="9.5" fill="#FFFFFF"/>
+      <circle cx="208" cy="267" r="4.2" fill="#C3D7FC"/>
+      <ellipse cx="314" cy="256" rx="26" ry="30" fill="#030E50"/>
+      <circle cx="305" cy="244" r="9.5" fill="#FFFFFF"/>
+      <circle cx="324" cy="267" r="4.2" fill="#C3D7FC"/>
+      <path d="M 237 284 Q 256 303 275 284" stroke="#030E50" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <circle cx="358" cy="356" r="54" fill="url(#mgold8)"/>
+      <circle cx="358" cy="356" r="43" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3"/>
+      <line x1="358" y1="322" x2="358" y2="390" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round"/>
+      <path d="M 374 340 C 374 331 367 327 357 327 C 346 327 339 332 339 341 C 339 351 348 354 358 358 C 368 362 377 366 377 376 C 377 386 369 391 357 391 C 346 391 339 386 338 378" fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="176" cy="364" rx="24" ry="17" fill="#FFFFFF"/>
+      <ellipse cx="304" cy="360" rx="23" ry="17" transform="rotate(-14 304 360)" fill="#FFFFFF"/>
+      <path d="M 408 102 L 416 122 L 436 130 L 416 138 L 408 158 L 400 138 L 380 130 L 400 122 Z" fill="url(#mgold8)"/>
+    </g>
+  </g><path d="M712 40Q715.08 50.92 726 54Q715.08 57.08 712 68Q708.92 57.08 698 54Q708.92 50.92 712 40Z" fill="#FDE047" class="spin" style="animation-delay:0.35s"/></g>
+<text x="42" y="46" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" letter-spacing="0.32" fill="#FDE68A">RF-V1 · SMART FINANCE BUDDY · PRIVACY BY DEFAULT</text><text x="42" y="106" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.94" fill="#FFFFFF" class="rise" style="animation-delay:0.06s">Experience smart personal finance</text><text x="42" y="158" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2" fill="url(#footword2)" class="rise" style="animation-delay:0.12s">finance.mrakha.my.id</text><text x="42" y="198" font-family="&quot;Manrope&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.8" font-weight="500" letter-spacing="0" fill="#DCE8FF">© 2026 M Rakha Syamputra · Part of the mrakha.my.id Digital Ecosystem</text>
+</g>
+</svg>

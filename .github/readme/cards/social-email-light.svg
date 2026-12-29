@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="225" height="88" viewBox="0 0 225 88" role="img" aria-label="Email — Gmail Direct">
+<title>Email — Gmail Direct</title>
+<style>
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.fade{animation:fade .8s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .7s cubic-bezier(.3,1.35,.5,1) both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.float{animation:float 6.5s ease-in-out infinite alternate}
+.floatSlow{animation:floatSlow 8s ease-in-out infinite alternate}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+.shine{animation:shine 1.3s cubic-bezier(.4,0,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:none}}
+@keyframes spin{from{opacity:0;transform:rotate(-38deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:translate(0,0)}to{transform:translate(5px,-8px)}}
+@keyframes floatSlow{from{transform:translate(0,0)}to{transform:translate(-5px,7px)}}
+@keyframes pulse{0%{opacity:.65;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes shine{from{transform:translateX(0)}to{transform:translateX(var(--to))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="card"><path d="M36 0H173C205.76 0 209 3.24 209 36V36C209 68.76 205.76 72 173 72H36C3.24 72 0 68.76 0 36V36C0 3.24 3.24 0 36 0Z"/></clipPath></defs>
+<g transform="translate(8 8)">
+<path d="M36 0H173C205.76 0 209 3.24 209 36V36C209 68.76 205.76 72 173 72H36C3.24 72 0 68.76 0 36V36C0 3.24 3.24 0 36 0Z" fill="#FFFFFF" stroke="#DCE7FA" stroke-width="1"/>
+<g clip-path="url(#card)"></g>
+<circle cx="36" cy="36" r="22" fill="#2563EB"/><g transform="translate(26 26) scale(0.83)"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v.51l8 5 8-5V6H4Zm0 12h16V8.86l-7.47 4.67a1 1 0 0 1-1.06 0L4 8.86V18Z" fill="#FFFFFF"/></g><text x="68" y="33" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="14.5" font-weight="800" letter-spacing="-0.38" fill="#0F172A">Email</text><text x="68" y="50" font-family="&quot;Space Grotesk&quot;, &quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="500" letter-spacing="0.28" fill="#475569">Gmail Direct</text><text x="191" y="41" font-family="&quot;Sora&quot;, &quot;Plus Jakarta Sans&quot;, Inter, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="14" font-weight="800" letter-spacing="-0.36" fill="#64748B" text-anchor="end">↗</text>
+</g>
+</svg>

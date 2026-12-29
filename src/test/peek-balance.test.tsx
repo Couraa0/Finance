@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { PinLockScreen } from '@/components/security/PinLockScreen';
+import { LoginScreen } from '@/components/security/LoginScreen';
+import { VaultLoadingScreen } from '@/components/security/VaultLoadingScreen';
+import { OnboardingScreen } from '@/components/onboarding/OnboardingScreen';
+import { AppFooter } from '@/components/common/AppFooter';
 import { HomePage } from '@/pages/HomePage';
 import { ConfirmProvider } from '@/components/common/ConfirmDialog';
 
@@ -73,6 +77,9 @@ vi.mock('@/hooks/useFinanceAuth', () => ({
     cooldownRemainingSec: 0,
     failedAttempts: 0,
     switchUser: vi.fn(),
+    signIn: vi.fn(),
+    savedAccounts: [],
+    removeSavedAccount: vi.fn(),
   }),
 }));
 
@@ -130,6 +137,11 @@ describe('Default Hidden Balance, Compact Home Badge & Swipe-Down Intip Saldo', 
     const dialog = await screen.findByRole('dialog', { name: 'Intip Saldo' });
     expect(dialog).toBeInTheDocument();
 
+    // Outer pop-up card uses solid high-contrast bg-white (never transparent invalid bg-white/96)
+    const sheet = screen.getByTestId('peek-balance-sheet');
+    expect(sheet.className).toContain('bg-white');
+    expect(sheet.className).not.toContain('bg-white/96');
+
     // Active wallets & net total (3.750.000 + 500.000 = 4.250.000) appear; excluded wallet hidden by default
     await waitFor(() => {
       expect(screen.getByText('Gaji BCA')).toBeInTheDocument();
@@ -162,5 +174,41 @@ describe('Default Hidden Balance, Compact Home Badge & Swipe-Down Intip Saldo', 
     expect(screen.getAllByText('Rp •••••••').length).toBeGreaterThan(0);
     // Compact active + excluded indicator
     expect(screen.getByText('2 Aktif · 1 Excl')).toBeInTheDocument();
+  });
+
+  it('renders a unified copyright-only footer without PIN encrypt text and auto-updates on year rollover', () => {
+    vi.useFakeTimers();
+    try {
+      // 31 Desember 2026 pukul 23:59:55 waktu lokal
+      vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 55));
+
+      const { unmount: unmountLogin } = render(<LoginScreen />);
+      const loginFooter = screen.getByTestId('app-footer');
+      expect(loginFooter).toHaveTextContent('© 2026 M Rakha Syamputra');
+      expect(loginFooter.textContent).not.toMatch(/SHA-256|Encrypt|PIN/i);
+      unmountLogin();
+
+      const { unmount: unmountVault } = render(<VaultLoadingScreen />);
+      const vaultFooter = screen.getByTestId('app-footer');
+      expect(vaultFooter).toHaveTextContent('© 2026 M Rakha Syamputra');
+      expect(vaultFooter.textContent).not.toMatch(/SHA-256|Encrypt|PIN/i);
+      unmountVault();
+
+      const { unmount: unmountOnboarding } = render(<OnboardingScreen onComplete={vi.fn()} />);
+      expect(screen.getByTestId('app-footer')).toHaveTextContent('© 2026 M Rakha Syamputra');
+      unmountOnboarding();
+
+      // Pergantian tahun otomatis tepat lewat tengah malam ke 1 Januari 2027 tanpa reload
+      const { unmount: unmountFooter } = render(<AppFooter />);
+      expect(screen.getByTestId('app-footer')).toHaveTextContent('© 2026 M Rakha Syamputra');
+
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+      });
+      expect(screen.getByTestId('app-footer')).toHaveTextContent('© 2027 M Rakha Syamputra');
+      unmountFooter();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

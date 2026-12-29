@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronUp,
+  Clock,
   Eye,
   EyeOff,
   Landmark,
@@ -11,7 +12,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { BrandMark } from '@/components/common/BrandMark';
+import { registerOpenModal } from '@/components/common/SwipeDismissModal';
 import { formatIDR } from '@/lib/format';
 import type { WalletWithBalance } from '@/types/finance';
 
@@ -19,6 +20,7 @@ interface PeekBalanceDrawerProps {
   open: boolean;
   onClose: () => void;
   displayName: string;
+  avatarSrc?: string;
   activeWallets: WalletWithBalance[];
   excludedWallets: WalletWithBalance[];
   totalNetBalance: number;
@@ -38,14 +40,14 @@ const WALLET_TYPE_LABEL: Record<string, string> = {
 function PeekWalletIcon({ type }: { type: string }) {
   switch (type) {
     case 'savings':
-      return <PiggyBank size={15} />;
+      return <PiggyBank size={16} />;
     case 'bank':
     case 'salary':
-      return <Landmark size={15} />;
+      return <Landmark size={16} />;
     case 'ewallet':
-      return <Smartphone size={15} />;
+      return <Smartphone size={16} />;
     default:
-      return <Wallet size={15} />;
+      return <Wallet size={16} />;
   }
 }
 
@@ -53,6 +55,7 @@ export function PeekBalanceDrawer({
   open,
   onClose,
   displayName,
+  avatarSrc = '/assets/avatars/minty.jpg',
   activeWallets,
   excludedWallets,
   totalNetBalance,
@@ -78,6 +81,8 @@ export function PeekBalanceDrawer({
     setShowExcluded(false);
     setSecondsLeft(AUTO_CLOSE_SECONDS);
 
+    const unregisterModal = registerOpenModal(() => onCloseRef.current());
+
     const interval = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -89,17 +94,9 @@ export function PeekBalanceDrawer({
       });
     }, 1000);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCloseRef.current();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener('keydown', onKeyDown);
+      unregisterModal();
     };
   }, [open]);
 
@@ -145,13 +142,14 @@ export function PeekBalanceDrawer({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-[95] bg-slate-950/55 backdrop-blur-md flex flex-col items-center justify-start px-3.5 pt-safe pt-3"
+          className="fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-md flex flex-col items-center justify-start px-3.5 pt-safe pt-3.5"
         >
           <motion.div
             key="peek-balance-sheet"
-            initial={{ opacity: 0, y: -64, scale: 0.96 }}
+            data-testid="peek-balance-sheet"
+            initial={{ opacity: 0, y: -56, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -56, scale: 0.96 }}
+            exit={{ opacity: 0, y: -48, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             onClick={(e) => {
               e.stopPropagation();
@@ -159,12 +157,12 @@ export function PeekBalanceDrawer({
             }}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative w-full max-w-md bg-white/96 backdrop-blur-2xl rounded-[30px] border border-white/90 ring-1 ring-slate-900/5 shadow-[0_30px_64px_-16px_rgba(15,23,42,0.42)] overflow-hidden p-4 space-y-3.5"
+            className="relative w-full max-w-md bg-white text-slate-900 rounded-[32px] border border-slate-200/95 ring-1 ring-slate-900/5 shadow-[0_32px_68px_-16px_rgba(15,23,42,0.48)] overflow-hidden p-5 space-y-4"
           >
-            {/* Top Privacy Auto-Hide Countdown Progress Hairline */}
+            {/* Top Auto-Hide Countdown Progress Bar */}
             <div
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1 bg-slate-100 overflow-hidden"
+              className="absolute inset-x-0 top-0 h-1.5 bg-slate-100 overflow-hidden"
             >
               <div
                 className="h-full finora-cta-btn transition-all duration-1000 ease-linear"
@@ -172,21 +170,28 @@ export function PeekBalanceDrawer({
               />
             </div>
 
-            {/* Header Row */}
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <BrandMark size={30} />
+            {/* Clean Mascot Header Row */}
+            <div className="flex items-center justify-between gap-3 pt-0.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-2xl overflow-hidden border-2 border-sky-100 bg-slate-50 shadow-sm shrink-0">
+                  <img
+                    src={avatarSrc}
+                    alt={shortName}
+                    className="w-full h-full object-cover select-none"
+                  />
+                </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h2 className="font-display text-sm font-bold text-slate-900 leading-none">
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-display text-[15px] font-extrabold text-slate-900 leading-none">
                       Intip Saldo
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200/80 text-[9px] font-extrabold uppercase tracking-wider text-sky-700">
-                      Quick Peek
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-extrabold font-mono text-sky-700">
+                      <Clock size={10} />
+                      <span>{secondsLeft}d</span>
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                    Brankas {shortName} &bull; Otomatis tertutup {secondsLeft}d
+                  <p className="text-xs font-semibold text-slate-500 truncate mt-1">
+                    Brankas {shortName} &bull; Mode intip cepat
                   </p>
                 </div>
               </div>
@@ -195,67 +200,56 @@ export function PeekBalanceDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup Intip Saldo"
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-600 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
-                <X size={15} />
+                <X size={16} />
               </button>
             </div>
 
-            {/* Sovereign Total Active Balance Hero Card */}
-            <div className="finora-blue-card rounded-[24px] p-4 text-white relative overflow-hidden space-y-2">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-55 mix-blend-overlay"
-                style={{
-                  backgroundImage: "url('/assets/batik-card-pattern.svg')",
-                  backgroundSize: '128px 128px',
-                }}
-              />
-              <img
-                src="/assets/batik-mega-mendung.svg"
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute -bottom-2 right-0 w-40 h-auto opacity-75"
-              />
-
+            {/* High-Contrast Total Active Balance Hero Card */}
+            <div className="finora-blue-card rounded-[26px] p-4 text-white relative overflow-hidden space-y-2.5">
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/80">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-white/90">
                   Total Saldo Aktif
                 </span>
                 <button
                   type="button"
                   onClick={() => setMasked((m) => !m)}
                   aria-label={masked ? 'Tampilkan nominal intip saldo' : 'Samarkan nominal intip saldo'}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-[10px] font-extrabold text-white backdrop-blur-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/25 hover:bg-black/35 border border-white/25 text-[10.5px] font-extrabold text-white transition-colors cursor-pointer"
                 >
                   {masked ? <EyeOff size={11} /> : <Eye size={11} />}
                   <span>{masked ? 'Tampil' : 'Sensor'}</span>
                 </button>
               </div>
 
-              <div className="relative z-10 flex items-end justify-between gap-2 pt-0.5">
-                <p className="text-[26px] font-bold font-mono tabular-nums leading-none tracking-tight">
-                  {isLoading ? 'Memuat...' : formatIDR(totalNetBalance, masked)}
-                </p>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/20 border border-white/15 text-[10px] font-bold font-mono text-white/90 whitespace-nowrap">
+              <p className="relative z-10 text-[26px] sm:text-[28px] font-extrabold font-mono tabular-nums leading-tight tracking-tight text-white drop-shadow-sm">
+                {isLoading ? 'Memuat...' : formatIDR(totalNetBalance, masked)}
+              </p>
+
+              <div className="relative z-10 flex items-center justify-between gap-2 pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 border border-white/20 text-[10.5px] font-bold font-mono text-white whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
                   {activeWallets.length} Aktif
                   {excludedWallets.length > 0 ? ` · ${excludedWallets.length} Excl` : ''}
                 </span>
+                <span className="text-[10.5px] font-semibold text-white/85 truncate">
+                  Otomatis tertutup {secondsLeft}d
+                </span>
               </div>
             </div>
 
-            {/* Active Wallets Breakdown List (Livin'-style Account Peek) */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-0.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+            {/* Active & Excluded Wallets Breakdown List */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-slate-600">
                   Rincian Sumber Dana
                 </span>
                 {excludedWallets.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowExcluded((v) => !v)}
-                    className="text-[10.5px] font-extrabold text-sky-700 hover:underline cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[10.5px] font-extrabold text-sky-700 transition-colors cursor-pointer"
                   >
                     {showExcluded
                       ? 'Sembunyikan Exclude'
@@ -269,24 +263,24 @@ export function PeekBalanceDrawer({
                   {[0, 1].map((i) => (
                     <div
                       key={i}
-                      className="h-12 rounded-2xl finora-skeleton"
+                      className="h-14 rounded-2xl finora-skeleton"
                     />
                   ))}
                 </div>
               ) : activeWallets.length === 0 && excludedWallets.length === 0 ? (
-                <div className="finora-soft-box rounded-2xl p-3.5 text-center text-xs text-slate-500">
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 text-center text-xs font-semibold text-slate-600">
                   Belum ada sumber dana tercatat di brankas ini.
                 </div>
               ) : (
-                <div className="max-h-[36dvh] overflow-y-auto no-scrollbar space-y-1.5 pr-0.5">
+                <div className="max-h-[34dvh] overflow-y-auto no-scrollbar space-y-2 pr-0.5">
                   {activeWallets.map((w) => (
                     <div
                       key={w.id}
-                      className="finora-soft-box rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5"
+                      className="rounded-2xl bg-slate-50 border border-slate-200/90 px-3.5 py-3 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className="w-8 h-8 rounded-full ring-2 ring-white text-white flex items-center justify-center shrink-0 shadow-sm"
+                          className="w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm"
                           style={{ backgroundColor: w.color || '#0284c7' }}
                         >
                           <PeekWalletIcon type={w.wallet_type} />
@@ -295,12 +289,12 @@ export function PeekBalanceDrawer({
                           <p className="text-xs font-extrabold text-slate-900 truncate">
                             {w.name}
                           </p>
-                          <p className="text-[10px] font-bold text-slate-400">
+                          <p className="text-[10.5px] font-semibold text-slate-500">
                             {WALLET_TYPE_LABEL[w.wallet_type] || w.wallet_type}
                           </p>
                         </div>
                       </div>
-                      <p className="text-xs font-bold font-mono tabular-nums text-slate-900 shrink-0">
+                      <p className="text-xs font-extrabold font-mono tabular-nums text-slate-900 shrink-0">
                         {formatIDR(w.current_balance, masked)}
                       </p>
                     </div>
@@ -310,30 +304,30 @@ export function PeekBalanceDrawer({
                     excludedWallets.map((w) => (
                       <div
                         key={w.id}
-                        className="rounded-2xl px-3 py-2.5 bg-amber-50/50 border border-dashed border-amber-300/80 flex items-center justify-between gap-2.5"
+                        className="rounded-2xl px-3.5 py-3 bg-amber-50/90 border border-amber-200 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className="w-8 h-8 rounded-full ring-2 ring-white text-white/90 flex items-center justify-center shrink-0 shadow-sm opacity-80"
+                            className="w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-sm"
                             style={{ backgroundColor: w.color || '#d97706' }}
                           >
                             <PeekWalletIcon type={w.wallet_type} />
                           </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <p className="text-xs font-extrabold text-slate-800 truncate">
+                              <p className="text-xs font-extrabold text-slate-900 truncate">
                                 {w.name}
                               </p>
-                              <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-extrabold">
+                              <span className="px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300/80 text-amber-900 text-[9px] font-extrabold">
                                 Excl
                               </span>
                             </div>
-                            <p className="text-[10px] font-bold text-slate-400">
+                            <p className="text-[10.5px] font-semibold text-amber-800">
                               Dikecualikan dari Total
                             </p>
                           </div>
                         </div>
-                        <p className="text-xs font-bold font-mono tabular-nums text-slate-700 shrink-0">
+                        <p className="text-xs font-extrabold font-mono tabular-nums text-slate-800 shrink-0">
                           {formatIDR(w.current_balance, masked)}
                         </p>
                       </div>
@@ -342,16 +336,14 @@ export function PeekBalanceDrawer({
               )}
             </div>
 
-            {/* Bottom Swipe-Up Dismiss Indicator */}
+            {/* Clean Solid Bottom Dismiss Button */}
             <button
               type="button"
               onClick={onClose}
-              className="w-full pt-1 flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-[11px] font-extrabold"
             >
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider">
-                <ChevronUp size={12} /> Geser atas untuk tutup
-              </span>
-              <span className="w-10 h-1 rounded-full bg-slate-200" />
+              <ChevronUp size={14} />
+              <span>Geser ke atas atau ketuk untuk tutup</span>
             </button>
           </motion.div>
         </motion.div>
