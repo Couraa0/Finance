@@ -11,7 +11,7 @@ const MAX_OFFSET = 96;
 const REFRESH_HOLD_OFFSET = 54;
 const DAMPING_TAU = 128;
 const PULL_SLOP = 8;
-const GLYPH_STAGE_HEIGHT = 40;
+const GLYPH_STAGE_HEIGHT = 44;
 const MIN_REFRESH_MS = 620;
 const SPRING_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const POP_EASE = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
@@ -177,7 +177,7 @@ export function PullToRefresh({
       const clamped = Math.max(0, Math.min(1, offset / TRIGGER_OFFSET));
       const ready = offset >= TRIGGER_OFFSET;
       const stageY = offset * 0.5 - GLYPH_STAGE_HEIGHT * 0.5;
-      const opacity = offset <= 2 ? 0 : Math.min(1, clamped * 1.35);
+      const opacity = offset <= 2 ? 0 : Math.min(1, 0.2 + clamped * 1.35);
       const scale = 0.72 + clamped * 0.28;
 
       if (contentRef.current) {
@@ -425,33 +425,40 @@ export function PullToRefresh({
       >
         <div
           ref={stageRef}
-          className="w-full h-10 flex items-center justify-center opacity-0 -translate-y-5"
+          className="w-full h-11 flex items-center justify-center opacity-0 -translate-y-[22px]"
         >
           <div
             ref={glyphScaleRef}
-            style={{ contain: 'layout style paint' }}
-            className="w-10 h-10 flex items-center justify-center scale-[0.72]"
+            style={{ contain: 'layout style' }}
+            className="w-11 h-11 flex items-center justify-center scale-[0.72]"
           >
             <div
               ref={glyphPopRef}
               style={{ transition: `transform 200ms ${POP_EASE}` }}
-              className="relative w-10 h-10 flex items-center justify-center"
+              className="relative w-11 h-11 flex items-center justify-center"
             >
-              {/* Theme-aware GPU-friendly radial glow (replaces expensive CSS filter blur) */}
+              {/* Luminous GPU-friendly radial halo visible over colored sky backdrop */}
               <div
                 ref={haloRef}
                 aria-hidden="true"
                 style={{
                   background:
-                    'radial-gradient(circle, rgb(var(--rf-400) / 0.34) 0%, rgb(var(--rf-400) / 0.12) 48%, transparent 72%)',
+                    'radial-gradient(circle, rgba(255, 255, 255, 0.62) 0%, rgb(var(--rf-200) / 0.32) 50%, transparent 75%)',
                 }}
-                className="absolute -inset-1 rounded-full opacity-0 transition-opacity duration-200"
+                className="absolute -inset-2.5 rounded-full opacity-0 transition-opacity duration-200"
+              />
+
+              {/* High-contrast white medallion puck so icon stands out over finora-sky-backdrop across all themes */}
+              <div
+                aria-hidden="true"
+                data-testid="pull-refresh-medallion"
+                className="absolute inset-0.5 rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(15,23,42,0.28),0_2px_8px_-2px_rgba(15,23,42,0.14),0_0_0_1px_rgba(15,23,42,0.06)]"
               />
 
               {/* Outer orbital arc during active refresh */}
               <svg
                 viewBox="0 0 36 36"
-                className={`absolute inset-0 m-auto w-9 h-9 transition-opacity duration-150 ${
+                className={`absolute inset-0 m-auto w-8 h-8 transition-opacity duration-150 ${
                   refreshing ? 'opacity-100 animate-threads-orbit' : 'opacity-0'
                 }`}
                 fill="none"
@@ -463,7 +470,7 @@ export function PullToRefresh({
                   r="15.5"
                   pathLength={100}
                   stroke="rgb(var(--rf-600))"
-                  strokeWidth="1.75"
+                  strokeWidth="2.1"
                   strokeLinecap="round"
                   strokeDasharray="30 70"
                 />
@@ -472,7 +479,7 @@ export function PullToRefresh({
               {/* Main "$" glyph vector */}
               <svg
                 viewBox="0 0 36 36"
-                className="relative w-9 h-9 overflow-visible"
+                className="relative w-8 h-8 overflow-visible"
                 fill="none"
                 aria-hidden="true"
               >
@@ -481,8 +488,8 @@ export function PullToRefresh({
                   cx="18"
                   cy="18"
                   r="15.5"
-                  stroke="rgb(var(--rf-600) / 0.12)"
-                  strokeWidth="1.5"
+                  stroke="rgb(var(--rf-600) / 0.2)"
+                  strokeWidth="1.75"
                 />
 
                 {/* Pull progress arc */}
@@ -492,8 +499,8 @@ export function PullToRefresh({
                   cy="18"
                   r="15.5"
                   pathLength={100}
-                  stroke="rgb(var(--rf-600) / 0.55)"
-                  strokeWidth="1.65"
+                  stroke="rgb(var(--rf-600) / 0.85)"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   strokeDasharray={100}
                   strokeDashoffset={100}
@@ -507,14 +514,14 @@ export function PullToRefresh({
                   y1="4.6"
                   x2="18"
                   y2="31.4"
-                  stroke="rgb(var(--rf-600) / 0.16)"
-                  strokeWidth="2.3"
+                  stroke="rgb(var(--rf-600) / 0.22)"
+                  strokeWidth="2.35"
                   strokeLinecap="round"
                 />
                 <path
                   d={DOLLAR_CURVE_PATH}
-                  stroke="rgb(var(--rf-600) / 0.16)"
-                  strokeWidth="2.5"
+                  stroke="rgb(var(--rf-600) / 0.22)"
+                  strokeWidth="2.55"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -528,7 +535,7 @@ export function PullToRefresh({
                   y2="31.4"
                   pathLength={100}
                   stroke="rgb(var(--rf-600))"
-                  strokeWidth="2.3"
+                  strokeWidth="2.35"
                   strokeLinecap="round"
                   strokeDasharray={100}
                   strokeDashoffset={100}
@@ -541,7 +548,7 @@ export function PullToRefresh({
                   d={DOLLAR_CURVE_PATH}
                   pathLength={100}
                   stroke="rgb(var(--rf-600))"
-                  strokeWidth="2.65"
+                  strokeWidth="2.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeDasharray={100}
