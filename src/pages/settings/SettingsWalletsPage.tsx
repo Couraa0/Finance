@@ -230,7 +230,7 @@ export function SettingsWalletsPage() {
               >
                 <div
                   className={`finora-card relative overflow-hidden rounded-[22px] p-3.5 space-y-3 ${
-                    isExcluded ? 'border-dashed border-amber-300/90 bg-amber-50/25' : ''
+                    isExcluded ? 'border-dashed border-amber-300/90 !bg-amber-50' : ''
                   }`}
                 >
                   <div

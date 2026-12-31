@@ -205,7 +205,7 @@ export function SettingsBudgetPage() {
                   },
                 ]}
               >
-                <div className="py-2.5 px-3 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-sky-300 flex items-center justify-between gap-2 text-xs transition-colors">
+                <div className="py-2.5 px-3 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200/90 hover:border-sky-300 flex items-center justify-between gap-2 text-xs transition-colors">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className="w-9 h-9 rounded-full border border-black/5 ring-2 ring-white shadow-sm flex items-center justify-center shrink-0"
@@ -233,7 +233,7 @@ export function SettingsBudgetPage() {
                       setEditingCategory(c);
                       setCatModalOpen(true);
                     }}
-                    className="h-8 px-2.5 rounded-xl bg-white hover:bg-sky-50 hover:text-sky-600 border border-slate-200/80 text-slate-600 font-extrabold text-[11px] flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                    className="h-8 px-2.5 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-600 border border-slate-200/80 text-slate-600 font-extrabold text-[11px] flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                   >
                     <Pencil size={12} /> Edit
                   </button>
